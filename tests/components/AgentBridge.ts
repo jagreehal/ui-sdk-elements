@@ -35,9 +35,13 @@ export class AgentBridge {
     await this.page.waitForFunction((name) => name in window, this.example)
   }
 
+  /** The controls on the page. The "closed" entry only summarises closed tabs and sections, so it has no label. */
   async snapshot(): Promise<AgentEntry[]> {
     await this.ready()
-    return this.page.evaluate((name) => window[name]!.agent.snapshot().filter((entry) => !entry.offPage), this.example)
+    return this.page.evaluate(
+      (name) => window[name]!.agent.snapshot().filter((entry) => !entry.offPage && entry.component !== "closed"),
+      this.example
+    )
   }
 
   async act(steps: AgentStep[]): Promise<ActResult> {
