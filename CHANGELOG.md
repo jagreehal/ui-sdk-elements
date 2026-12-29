@@ -1,5 +1,11 @@
 # ui-sdk-elements
 
+## 0.2.0
+
+### Minor Changes
+
+- f1c0e23: `ui-step-grid` can show long notes (`held`) and group its shading by any beat (`beat`), and `setTrack` throws on characters it can't read and patterns longer than the grid. Adds a `textarea` entry, theme styles for native inputs and textareas, scrolling select lists and select group labels.
+
 ## 0.1.1
 
 ### Patch Changes
