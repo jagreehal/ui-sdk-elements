@@ -35,7 +35,7 @@ This package's own CDN: every component below, themed, from npm via jsDelivr. Pi
 
 The page above fetches the toggle and dialog chunks and nothing else. Tags added later, by a framework or an agent, load when they appear.
 
-Components: `accordion`, `button`, `checkbox`, `color-picker`, `dialog`, `field`, `input`, `menu`, `menubar`, `meter`, `popover`, `segmented-control`, `select`, `slider`, `switch`, `tabs`, `toast`, `toggle`, `toolbar`, `tooltip`, and the composed `step-grid`. Markup for each is in the [ui-sdk docs](https://ui-sdk.dev/docs).
+Components: `accordion`, `button`, `checkbox`, `color-picker`, `dialog`, `field`, `input`, `menu`, `menubar`, `meter`, `popover`, `segmented-control`, `select`, `slider`, `switch`, `tabs`, `textarea`, `toast`, `toggle`, `toolbar`, `tooltip`, and the composed `step-grid`. Markup for each is in the [ui-sdk docs](https://ui-sdk.dev/docs).
 
 ## Build your own CDN
 
@@ -120,6 +120,8 @@ grid.tracks = ["Kick", "Snare", "Hat"]
 grid.addEventListener("valuechange", (event) => (grid.value = event.detail.value))
 ```
 
+Set `steps` for the length of the bar and `beat` for the shading (6 for 6/8). List the cells a long note rings through in `held`, like `["0:1", "0:2"]`.
+
 ## Use with a bundler
 
 ```bash
@@ -155,6 +157,8 @@ const html = specToPage(spec, { title: "Fieldnote", assetsBase: "https://cdn.jsd
 
 Every control is named, so ui-sdk's agent bridge (`createAgent` from `@ui-sdk/web/agent`) can read and drive the components, and `registerTools` offers the same to a browser's agent over WebMCP. The examples and their stories show both.
 
+[Pulse](https://jagreehal.github.io/ui-sdk-elements/examples/pulse/) adds three WebMCP tools of its own. An agent calls `list_sounds` for the notation and the 139 instruments, `read_score` for the song on the page, and `write_score` to replace it. The song is plain text, and share links, undo and the score editor use the same text.
+
 ## Develop
 
 Requires Node 24 and pnpm.
@@ -170,7 +174,8 @@ pnpm quality    # types, lint, format, unit tests, stories
 | --- | --- |
 | `pnpm build` | npm `dist/`, the CDN in `dist/cdn/`, types |
 | `pnpm pages` | `docs/`: the site, this package's CDN, Acme's CDN and the examples |
-| `pnpm test` | Renderer unit tests |
+| `pnpm test` | Unit tests for the renderer and Pulse |
+| `pnpm pulse:loudness` | Measures every Pulse instrument and rewrites `examples/pulse/loudness.ts` |
 | `pnpm test:e2e` | Playwright executable stories against `docs/`, served under `/ui-sdk-elements/` as on Pages; writes `docs/report/` |
 | `BASE_URL=https://jagreehal.github.io/ui-sdk-elements/ pnpm test:e2e` | The same stories against the live site |
 

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 import { AgentBridge } from "../components/AgentBridge"
 import { StepGrid } from "../components/StepGrid"
 
-/** examples/pulse: the groovebox. */
+/** examples/pulse: the composer. */
 export class PulsePage {
   constructor(readonly page: Page) {}
 
@@ -20,6 +20,18 @@ export class PulsePage {
 
   get outputLevel() {
     return this.page.getByRole("meter", { name: "Output", exact: true })
+  }
+
+  /** The lowest and highest output level over a stretch of time. */
+  async outputOver(milliseconds: number) {
+    return this.outputLevel.evaluate(async (meter, wait) => {
+      const levels: number[] = []
+      for (const end = performance.now() + wait; performance.now() < end;) {
+        levels.push(Number(meter.getAttribute("aria-valuenow")))
+        await new Promise(requestAnimationFrame)
+      }
+      return { lowest: Math.min(...levels), highest: Math.max(...levels) }
+    }, milliseconds)
   }
 
   get tempoReadout() {
@@ -40,8 +52,63 @@ export class PulsePage {
     await this.playButton.click()
   }
 
-  async choosePattern(letter: "A" | "B" | "C" | "D") {
-    await this.page.getByRole("radiogroup", { name: "Active pattern" }).getByRole("radio", { name: letter }).click()
+  patternChoice(letter: "A" | "B" | "C" | "D" | "H") {
+    return this.page.getByRole("radiogroup", { name: "Active pattern" }).getByRole("radio", { name: letter })
+  }
+
+  async choosePattern(letter: "A" | "B" | "C" | "D" | "H") {
+    await this.patternChoice(letter).click()
+  }
+
+  /** The note editor: a row per pitch of the chosen track. */
+  get noteEditor() {
+    return new StepGrid(this.page.getByRole("grid", { name: "Note editor" }))
+  }
+
+  get barAsText() {
+    return this.page.getByRole("textbox", { name: "Bar as text" })
+  }
+
+  get score() {
+    return this.page.getByRole("textbox", { name: "The whole song as text" })
+  }
+
+  get songOrder() {
+    return this.page.getByRole("textbox", { name: "Song order" })
+  }
+
+  get position() {
+    return this.page.getByText(/^Bar \d+ of \d+$/)
+  }
+
+  picker(label: "Genre" | "Meter" | "Track" | "Instrument" | "Note length") {
+    return this.page.getByRole("combobox", { name: label, exact: true })
+  }
+
+  async pick(label: "Genre" | "Meter" | "Track" | "Instrument" | "Note length", option: string) {
+    await this.picker(label).click()
+    await this.page.getByRole("option", { name: option, exact: true }).click()
+  }
+
+  async chooseKit(name: string) {
+    await this.page.getByRole("menuitem", { name: "Kit", exact: true }).click()
+    await this.page.getByRole("menuitemradio", { name }).click()
+  }
+
+  kitChoice(name: string) {
+    return this.page.getByRole("menuitemradio", { name, includeHidden: true })
+  }
+
+  async undo() {
+    await this.page.getByRole("menuitem", { name: "Song", exact: true }).click()
+    await this.page.getByRole("menuitem", { name: "Undo", exact: true }).click()
+  }
+
+  async exportWav() {
+    const download = this.page.waitForEvent("download")
+    await this.page.getByRole("menuitem", { name: "Song", exact: true }).click()
+    await this.page.getByRole("menuitem", { name: "Export WAV", exact: true }).click()
+    return download
   }
 
   async reload() {
@@ -53,11 +120,18 @@ export class PulsePage {
     return this.page.evaluate(() => location.hash)
   }
 
-  /** One track of one pattern as the share link encodes it: 16 steps as 4 hex digits, step 1 in the lowest bit. */
-  async linkedTrack(pattern: "A" | "B" | "C" | "D", row: number) {
-    const params = new URLSearchParams((await this.shareHash()).slice(1))
-    const segment = params.get("p")?.split(".")["ABCD".indexOf(pattern)] ?? ""
-    return segment.slice(row * 4, row * 4 + 4)
+  /** The song as the share link holds it: its score. */
+  async linkedScore() {
+    return new URLSearchParams((await this.shareHash()).slice(1)).get("score") ?? ""
+  }
+
+  /** One track of one pattern as the share link's score writes it. */
+  async linkedTrack(pattern: "A" | "B" | "C" | "D", track: string) {
+    const bar = (await this.linkedScore()).split(`[${pattern}]\n`)[1]?.split("\n[")[0] ?? ""
+    return bar
+      .split("\n")
+      .find((line) => line.startsWith(`${track}: `))
+      ?.slice(track.length + 2)
   }
 
   /** The brand token and what two components actually paint with it. */

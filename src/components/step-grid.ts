@@ -18,15 +18,21 @@ type StepGridOptions = {
   value?: string[]
   defaultValue?: string[]
   onValueChange?: (value: string[], details: ChangeDetails<Reason>) => void
+  /** Cells a note rings through after the step that starts it, like `["0:1", "0:2"]`. Shown, not selected. */
+  held?: string[]
   tracks?: string[]
   steps?: number
+  /** Steps in a beat, for the shading: 4 by default, 6 for a compound meter like 6/8. */
+  beat?: number
   playhead?: number
 }
 
 type StepGridState = {
   value: string[]
+  held: string[]
   tracks: string[]
   steps: number
+  beat: number
   playhead: number
   active: GridCell | null
 }
@@ -39,15 +45,19 @@ const stepGrid = definePrimitive({
     value: "list",
     defaultValue: "list",
     onValueChange: "callback",
+    held: "list",
     tracks: "list",
     steps: "number",
+    beat: "number",
     playhead: "number"
   },
   controlled: ["value"],
   state: (options: StepGridOptions): StepGridState => ({
     value: options.value ?? options.defaultValue ?? [],
+    held: options.held ?? [],
     tracks: options.tracks ?? [],
     steps: options.steps ?? 16,
+    beat: options.beat ?? 4,
     playhead: options.playhead ?? -1,
     active: null
   }),
@@ -56,6 +66,8 @@ const stepGrid = definePrimitive({
     if (options.value !== undefined) next.value = options.value
     if (options.tracks !== undefined) next.tracks = options.tracks
     if (options.steps !== undefined) next.steps = options.steps
+    if (options.held !== undefined) next.held = options.held
+    if (options.beat !== undefined) next.beat = options.beat
     return next
   },
   api: (context) => {
@@ -80,21 +92,24 @@ const stepGrid = definePrimitive({
         const { value } = context.store.get()
         set(value.includes(id) ? value.filter((cell) => cell !== id) : [...value, id], reason, event)
       },
-      /** Writes one track from a step string like "x...x...x...x..." (x or 1 is a hit). */
+      /** Writes one track from a step string like "x...x...x...x..." (x, 1 or * is a hit; ., - or 0 is a rest). */
       setTrack(track: string, pattern: string) {
         const row = rowOf(track)
         const { value, steps } = context.store.get()
-        const hits = [...pattern.replace(/\s/g, "")]
-          .slice(0, steps)
-          .flatMap((c, col) => (/[x1*]/i.test(c) ? [cellId(row, col)] : []))
+        const marks = [...pattern.replace(/[\s|]/g, "")]
+        const typo = marks.find((c) => !/[x1*.\-_0]/i.test(c))
+        if (typo) throw new Error(`"${typo}" is not a step. Write x for a hit and . for a rest`)
+        if (marks.length > steps) throw new Error(`${marks.length} steps for a grid of ${steps}`)
+        const hits = marks.flatMap((c, col) => (/[x1*]/i.test(c) ? [cellId(row, col)] : []))
         set([...value.filter((cell) => !cell.startsWith(`${row}:`)), ...hits], "imperative")
       },
       clear: () => set([], "imperative"),
-      /** Each track as `Kick: x...x...` in setTrack's format, so an agent reads the pattern the way it writes one. */
+      /** Each track as `Kick: x...x--.`, with a `-` for each step a note is held. setTrack takes it back, reading `-` as a rest. */
       patterns: () => {
-        const { value, tracks, steps } = context.store.get()
+        const { value, held, tracks, steps } = context.store.get()
+        const mark = (cell: string) => (value.includes(cell) ? "x" : held.includes(cell) ? "-" : ".")
         return tracks.map((track, row) => {
-          const hits = Array.from({ length: steps }, (_, col) => (value.includes(cellId(row, col)) ? "x" : "."))
+          const hits = Array.from({ length: steps }, (_, col) => mark(cellId(row, col)))
           return { value: track, label: `${track}: ${hits.join("")}` }
         })
       }
@@ -141,7 +156,8 @@ const stepGrid = definePrimitive({
           "aria-label": `${state.tracks[props.row] ?? "Track"} step ${props.col + 1}`,
           "data-on": on ? "" : undefined,
           "data-playhead": state.playhead === props.col ? "" : undefined,
-          "data-downbeat": props.col % 4 === 0 ? "" : undefined
+          "data-held": !on && state.held.includes(cellId(props.row, props.col)) ? "" : undefined,
+          "data-downbeat": props.col % state.beat === 0 ? "" : undefined
         }
       },
       press: ({ api, props }, event) => api.toggle(props.row, props.col, event, "item-press"),

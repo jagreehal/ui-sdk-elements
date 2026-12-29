@@ -4,17 +4,24 @@ import type { ActResult, AgentEntry, AgentStep } from "./AgentBridge"
 
 export type WebMcpTool = { name: string; description: string; inputSchema: string }
 
-/** The input of ui-sdk's three tools: act takes steps, query takes text, within and kind, snapshot takes nothing. */
-export type ToolInput = { steps?: AgentStep[]; text?: string; within?: string; kind?: string }
-
-type ModelContext = {
-  getTools(): Promise<WebMcpTool[]>
-  executeTool(tool: { name: string }, input: string): Promise<string>
+/** What the tools take: act steps; query text, within and kind; Pulse's write_score a score and play. */
+export type ToolInput = {
+  steps?: AgentStep[]
+  text?: string
+  within?: string
+  kind?: string
+  score?: string
+  play?: boolean
 }
 
+export type Sounds = { notation: string; instruments: Record<string, string[]>; genres: string[]; example: string }
+export type Written = { ok: boolean; error?: string; tracks?: string[]; bars?: number; seconds?: number }
+
 declare global {
-  interface Document {
-    modelContext?: ModelContext
+  // Pulse declares what it registers with (examples/pulse/webmcp.ts); these are what a browser agent calls.
+  interface ModelContext {
+    getTools(): Promise<WebMcpTool[]>
+    executeTool(tool: { name: string }, input: string): Promise<string>
   }
 }
 
@@ -93,6 +100,22 @@ export class WebMcp {
   /** What a browser agent reads first: every named component, its state, actions and items. */
   async snapshot(): Promise<AgentEntry[]> {
     const result: AgentEntry[] = JSON.parse(await this.#call("snapshot", {}))
+    return result
+  }
+
+  /** Pulse's own tools: what a song can be made of, the song, and a new song. */
+  async listSounds(): Promise<Sounds> {
+    const result: Sounds = JSON.parse(await this.#call("list_sounds", {}))
+    return result
+  }
+
+  async readScore(): Promise<{ score: string; playing: boolean }> {
+    const result: { score: string; playing: boolean } = JSON.parse(await this.#call("read_score", {}))
+    return result
+  }
+
+  async writeScore(score: string, play = false): Promise<Written> {
+    const result: Written = JSON.parse(await this.#call("write_score", { score, play }))
     return result
   }
 

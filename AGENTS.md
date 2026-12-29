@@ -29,6 +29,12 @@ Demo: `/agent.html` (`provider/model` via `/api/generate` → Spec → dynamic e
 
 Shareable static demos live in `docs/` (GitHub Pages); `pnpm pages` builds them, and CI publishes them on `main`.
 
+## Pulse
+
+- `score.ts` defines the song as text. The UI, share links, undo, genres and WebMCP tools all go through `parseScore` and `formatScore`, so change the format there and describe it in `NOTATION` (`webmcp.ts`).
+- To add an instrument, write its recipe in `instruments.ts` or `percussion.ts`, add it to `loudness.ts` as 1, then run `pnpm pulse:loudness`.
+- To add a genre, write an original piece in the matching `genres/` file.
+
 ## Checks and releases
 
 - Use pnpm (`packageManager` is pinned). `pnpm quality` runs types, oxlint (with the anti-slop rules in `tools/oxlint`), oxfmt, unit tests and the Playwright stories. Fix lint by changing the code; a type assertion needs a `// SAFETY:` comment naming the checked invariant.

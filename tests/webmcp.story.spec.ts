@@ -12,14 +12,24 @@ story.feature({
 
 test.use({ webmcp: true })
 
-test("Pulse offers ui-sdk's three tools with parseable schemas", async ({ pulsePage, webMcp }, testInfo) => {
+test("Pulse offers ui-sdk's three tools and three for music, with parseable schemas", async ({
+  pulsePage,
+  webMcp
+}, testInfo) => {
   story.init(testInfo)
   story.given("Pulse in a browser with document.modelContext")
   await pulsePage.goto()
   await pulsePage.agent.ready()
-  story.then("snapshot, query and act are registered")
+  story.then("snapshot, query and act are registered, and tools to read, write and learn the score")
   const tools = await webMcp.tools()
-  expect(tools.map((tool) => tool.name)).toEqual(["act", "query", "snapshot"])
+  expect(tools.map((tool) => tool.name)).toEqual([
+    "act",
+    "list_sounds",
+    "query",
+    "read_score",
+    "snapshot",
+    "write_score"
+  ])
   story.and("act's input schema asks for steps")
   const act: { required?: string[] } = JSON.parse(tools.find((tool) => tool.name === "act")!.inputSchema)
   expect(act.required).toContain("steps")
@@ -79,6 +89,113 @@ test("a browser agent reads Pulse's beat from the snapshot and writes a new one 
   const after = (await webMcp.snapshot()).find((entry) => entry.component === "step-grid")!
   expect(after.items?.map((item) => item.label)).toContain("Snare: ........x.......")
   await story.screenshot({ page: pulsePage.page, alt: "A half-time beat written by a browser agent in one call" })
+})
+
+test("a browser agent composes from nothing, in a meter and band of its choosing", async ({
+  pulsePage,
+  webMcp
+}, testInfo) => {
+  story.init(testInfo)
+  story.given("an agent that has read what Pulse can play")
+  await pulsePage.goto()
+  await pulsePage.agent.ready()
+  const sounds = await webMcp.listSounds()
+  const instruments = Object.values(sounds.instruments).flat()
+  for (const needed of ["soprano", "clave", "fuzz", "tenor-sax", "timpani", "sitar", "muted-guitar", "church-organ"])
+    expect(instruments).toContain(needed)
+  story.kv({ label: "Instruments", value: String(instruments.length) })
+  story.kv({ label: "Genres", value: sounds.genres.join(", ") })
+
+  story.when("it writes a slow 6/8 lullaby for harp, flute and choir")
+  const score = `tempo 84
+meter 6/8
+hall 3
+song AAB
+track Harp: harp reverb=30
+track Flute: flute level=60 pan=20
+track Choir: choir-oo level=50
+[A]
+Harp: G3 D4 G4 B4 G4 D4 G3 E4 G4 C5 G4 E4
+Flute: B5:6 ~C6:4 A5:2
+[B]
+Harp: D3 A3 D4 F#4 D4 A3 G3+B3+D4+G4:6
+Flute: A5?:6 G5:6
+Choir: @D:6 @G:6`
+  const written = await webMcp.writeScore(score, true)
+  expect(written).toMatchObject({ ok: true, tracks: ["Harp", "Flute", "Choir"], bars: 3 })
+  story.then("the person sees it in the grid and hears it")
+  await expect(pulsePage.grid.cell("Flute", 7)).toHaveAttribute("aria-selected", "true")
+  await expect(pulsePage.picker("Meter")).toHaveText(/6\/8/)
+  await expect(pulsePage.position).toBeVisible()
+  await story.screenshot({ page: pulsePage.page, alt: "A lullaby written by a browser agent" })
+
+  story.when("it reads the song back, changes one line and writes it again")
+  const { score: read, playing } = await webMcp.readScore()
+  expect(playing).toBe(true)
+  expect(await webMcp.writeScore(read.replace("tempo 84", "tempo 72"))).toMatchObject({ ok: true })
+  await expect(pulsePage.tempoReadout).toHaveText("72")
+  story.then("the person can undo both, and has their own song again")
+  await pulsePage.undo()
+  await expect(pulsePage.tempoReadout).toHaveText("84")
+  await pulsePage.page.keyboard.press("Escape")
+  await pulsePage.undo()
+  await expect(pulsePage.grid.hits("Kick")).toHaveCount(4)
+})
+
+test("a score can change tempo and meter, and a new song starts from its first bar", async ({
+  pulsePage,
+  webMcp
+}, testInfo) => {
+  story.init(testInfo)
+  await pulsePage.goto()
+  await pulsePage.agent.ready()
+  story.given("a song already playing")
+  await pulsePage.play()
+  await expect(pulsePage.grid.playhead).toBeAttached()
+  story.when("an agent writes a recitative that becomes a 7/8 aria, with triplets and a quarter tone")
+  const written = await webMcp.writeScore(
+    `tempo 240
+song AB
+track Voice: tenor
+[A]
+Voice: C4:4/3 D4:4/3 E4:4/3 G4:12
+[B 7/8 60]
+Voice: E4v:14`,
+    true
+  )
+  expect(written).toMatchObject({ ok: true, bars: 2, seconds: 5 })
+  story.then("it plays from bar 1, then the page turns to seven eighths at its own tempo")
+  await expect(pulsePage.position).toHaveText("Bar 1 of 2")
+  await expect(pulsePage.position).toHaveText("Bar 2 of 2")
+  await expect(pulsePage.tempoReadout).toHaveText("60")
+  await expect(pulsePage.picker("Meter")).toHaveText(/7\/8/)
+  await expect(pulsePage.grid.cell("Voice", 14)).toBeVisible()
+  await expect(pulsePage.grid.cell("Voice", 15)).toHaveCount(0)
+})
+
+test("a score without a song order opens on the pattern it wrote", async ({ pulsePage, webMcp }, testInfo) => {
+  story.init(testInfo)
+  await pulsePage.goto()
+  story.when("an agent writes only pattern C")
+  await webMcp.writeScore("track Kick: kick\n[C]\nKick: x...x...x...x...", false)
+  story.then("the grid shows its notes")
+  await expect(pulsePage.grid.cell("Kick", 5)).toHaveAttribute("aria-selected", "true")
+})
+
+test("a score with a mistake comes back with the line and the fix", async ({ pulsePage, webMcp }, testInfo) => {
+  story.init(testInfo)
+  await pulsePage.goto()
+  await pulsePage.agent.ready()
+  story.when("an agent writes a chord that doesn't exist")
+  const result = await webMcp.writeScore("track Keys: piano\n[A]\nKeys: @Cwat:4")
+  story.then("nothing changes, and the answer says where and what would work")
+  expect(result.ok).toBe(false)
+  expect(result.error).toMatch(/^Line 3: "@Cwat" is not a chord\. Endings: /)
+  await expect(pulsePage.grid.hits("Kick")).toHaveCount(4)
+  story.and("a typo in the grid's own setTrack is an error too, not a silent bar")
+  const typo = await webMcp.act([{ ref: "Steps", action: "setTrack", args: ["Kick", "C4 E4"] }])
+  expect(typo.ok).toBe(false)
+  await expect(pulsePage.grid.hits("Kick")).toHaveCount(4)
 })
 
 test("when the browser holds the sound back, Pulse says so instead of showing a silent Play", async ({
