@@ -85,6 +85,7 @@
     "./menubar": "./dist/entries/menubar.js",
     "./meter": "./dist/entries/meter.js",
     "./segmented-control": "./dist/entries/segmented-control.js",
+    "./textarea": "./dist/entries/textarea.js",
     "./toast": "./dist/entries/toast.js",
     "./toolbar": "./dist/entries/toolbar.js"
   },
@@ -110,7 +111,8 @@
     "changeset": "changeset",
     "version-packages": "changeset version && pnpm install --lockfile-only",
     "release": "pnpm build && changeset publish",
-    "test": "node --test src/*.test.ts",
+    "test": "node --test src/*.test.ts examples/pulse/*.test.ts",
+    "pulse:loudness": "node scripts/pulse-loudness.ts",
     "test:e2e": "playwright test",
     "check-types": "tsc",
     "lint": "oxlint",

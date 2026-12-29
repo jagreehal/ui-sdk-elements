@@ -40,6 +40,18 @@ Outside Vite, call `createLoader({ entries: { "acme-badge": () => import("./acme
 
 Override `--ds-*` tokens after the theme: `--ds-accent`, `--ds-on-accent` (text on the accent), `--ds-ink`, `--ds-paper`, `--ds-surface`, `--ds-line`, `--ds-radius` and the rest listed in the README. Never restyle a component's parts to change the brand. Check contrast: text 4.5:1, controls 3:1.
 
+## Use the step grid
+
+`ui-step-grid` is a keyboard-ready grid of on/off cells: drum patterns, note editors, schedules. Build its markup with `stepGridHtml(rows, steps)` from `ui-sdk-elements/step-grid`, then set these properties on the element:
+
+- `tracks`: row names, which label each cell.
+- `value`: selected cells as `"row:step"`. Once you set it, write it back on every `valuechange`.
+- `steps` and `beat`: columns, and how many the shading groups (4 by default, 6 for 6/8).
+- `held`: cells a long note rings through, shown lighter.
+- `playhead`: the column to highlight.
+
+Agents call its `setTrack` action with a row name and a pattern like `x...x...`: `x` is on, `.` is off. A snapshot writes `-` for a held step, which `setTrack` reads as off. Other characters, and patterns longer than `steps`, throw an error that says what to change.
+
 ## Generate a page
 
 Read `catalog.prompt()` from `ui-sdk-elements/catalog`, emit a flat json-render Spec with only those types, check it with `catalog.validate`, and render it with `specToPage(spec, { title, assetsBase })` (static HTML) or `renderSpec(spec, mount)` (live DOM).

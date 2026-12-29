@@ -4,12 +4,68 @@ import { getLoadedEntries, onEntriesLoaded } from "../../src/loader.ts"
 import { registerShortcut, toast } from "@ui-sdk/web"
 import { createAgent, registerTools } from "@ui-sdk/web/agent"
 import { stepGridHtml } from "../../src/components/step-grid.ts"
-import { Engine, TRACKS, type Kit } from "./audio.ts"
+import {
+  cells,
+  changedRows,
+  octaveFor,
+  octaveKeys,
+  octaveNames,
+  randomBar,
+  setKey,
+  setMeter,
+  setSteps,
+  setTempo
+} from "./edit.ts"
+import type { Brush } from "./edit.ts"
+import { Engine } from "./engine.ts"
+import { renderSong, toWav } from "./export.ts"
+import { GENRE_GROUPS, GENRES, isGenre } from "./genres.ts"
+import { INSTRUMENT_GROUPS, INSTRUMENTS, isInstrument, isPitched } from "./instruments.ts"
+import { fromHash, toHash } from "./link.ts"
+import { dial, groups, items, select } from "./markup.ts"
+import {
+  barOf,
+  barSeconds,
+  formatNotes,
+  formatOrder,
+  formatScore,
+  isKit,
+  isMeter,
+  isOwn,
+  meterOf,
+  MAX_TRACKS,
+  METERS,
+  newTrack,
+  parseNotes,
+  parseOrder,
+  parseScore,
+  PATTERNS,
+  ScoreError,
+  SETTINGS,
+  tempoOf,
+  type Dynamic,
+  type Note,
+  type Setting,
+  type Song
+} from "./score.ts"
+import { drawScope } from "./scope.ts"
+import { registerMusicTools } from "./webmcp.ts"
 
 type El<T = object> = HTMLElement & T
 type Change<T> = { value: T; reason?: string }
+type GridProps = {
+  value: string[]
+  held: string[]
+  tracks: string[]
+  steps: number
+  beat: number
+  playhead: number
+}
+type Field = El<{ invalid: boolean | undefined }>
 
 const $ = <T = object>(selector: string) => document.querySelector<El<T>>(selector)!
+const setValue = (selector: string, value: string | number | null) =>
+  ($<{ value: string | number | null }>(selector).value = value)
 
 /** ui-sdk reports changes (valuechange, pressedchange, action) as a CustomEvent whose detail holds the value. */
 function onChange<T>(target: HTMLElement, type: string, listener: (change: Change<T>) => void) {
@@ -17,142 +73,280 @@ function onChange<T>(target: HTMLElement, type: string, listener: (change: Chang
     if (event instanceof CustomEvent) listener(event.detail)
   })
 }
-const STEPS = 16
-const PRESETS: string[][] = [
-  [
-    "x...x...x...x...",
-    "....x.......x...",
-    "............x..x",
-    "..x...x...x...x.",
-    ".......x.......x",
-    "x..x..x...x.x..."
-  ],
-  [
-    "x..x..x...x..x..",
-    "....x.......x...",
-    "....x..x....x...",
-    "x.xxx.xxx.xxx.x.",
-    ".......x........",
-    "x.x...x.x..x.x.."
-  ],
-  [
-    "x.........x.....",
-    "........x.......",
-    "........x......x",
-    "x.x.x.x.x.x.x.x.",
-    "......x.......x.",
-    "x...x..x..x...x."
-  ],
-  [
-    "x.......x.......",
-    "................",
-    "................",
-    "....x.......x...",
-    "................",
-    "x......x....x..."
-  ]
-]
 
-const engine = new Engine()
-const patterns: string[][] = PRESETS.map(toCells)
+/* —— State: one song, and where the person is in it —— */
+
+let song: Song = parseScore(GENRES.pulse.score)
 let current = 0
-let on = new Set(patterns[0])
+let selected = 0
+let octave = 4
+/** The meter the grids are drawn for; a pattern can have its own. */
+let shownMeter = song.meter
+let playhead = { step: -1, pattern: 0 }
+const brush: Brush = { len: 2, dynamic: "normal" }
+const engine = new Engine(song)
+const grid = $<GridProps>("#grid")
+const roll = $<GridProps>("#roll")
 
-function toCells(rows: string[]) {
-  return rows.flatMap((row, r) => [...row].flatMap((c, col) => (c === "x" ? [`${r}:${col}`] : [])))
+const notesAt = (row: number) => song.patterns[current]![row]!
+const homeOf = (row: number) => INSTRUMENTS[song.tracks[row]!.instrument].home
+
+/* —— Saving: the URL and undo both hold the score —— */
+
+const genreByScore = new Map(Object.entries(GENRES).map(([id, { score }]) => [formatScore(parseScore(score)), id]))
+const past: string[] = []
+let saved = ""
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+
+function save() {
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(flush, 200)
+}
+
+function flush() {
+  clearTimeout(saveTimer)
+  const text = formatScore(song)
+  if (text === saved) return
+  if (saved) past.push(saved)
+  if (past.length > 100) past.shift()
+  saved = text
+  history.replaceState(null, "", toHash(song))
+  // Named only while the song is still that genre's piece, note for note.
+  setValue("#genre", genreByScore.get(text) ?? null)
+  showScore()
+}
+
+function undo() {
+  flush()
+  const text = past.pop()
+  if (!text) return void toast("Nothing to undo")
+  saved = ""
+  show(parseScore(text))
+  flush()
+  toast("Undone")
+}
+
+const isWritten = (rows: Note[][]) => rows.some((notes) => notes.length)
+/** Where a song begins: its first bar, or the first pattern with notes when it has no order. */
+const firstPattern = (from: Song) => from.order[0] ?? Math.max(0, from.patterns.findIndex(isWritten))
+
+/** Opens another song, from its first bar if music is playing. The one before it stays in undo. */
+function open(next: Song) {
+  if (saved) flush()
+  current = firstPattern(next)
+  show(next)
+  engine.restart()
+  flush()
+}
+
+/** Puts a version of the song on the page. Music that is playing carries on from where it was. */
+function show(next: Song) {
+  song = next
+  engine.song = song
+  engine.refresh()
+  if (!isWritten(song.patterns[current]!)) current = firstPattern(song)
+  engine.pattern = current
+  selected = Math.min(selected, song.tracks.length - 1)
+  showSong()
+}
+
+/** After an edit to notes: what's on the page, the sound and the link all follow. */
+function edited() {
+  showPattern(current)
+  save()
 }
 
 /* —— Markup the loader upgrades —— */
 
-const grid = $<{ value: string[]; tracks: string[]; playhead: number }>("#grid")
-grid.innerHTML = stepGridHtml(TRACKS, STEPS)
-$(".ruler").innerHTML = Array.from(
-  { length: STEPS },
-  (_, i) => `<li${i % 4 ? "" : ' class="beat"'}>${i + 1}</li>`
-).join("")
-
-const slider = (id: string, label: string, min: number, max: number, value: number, vertical = false) => `
-  <ui-slider id="${id}" aria-label="${label}" class="dial${vertical ? " fader" : ""}" min="${min}" max="${max}" default-value="${value}"${vertical ? ' orientation="vertical"' : ""}>
-    <span class="dial-label" aria-hidden="true">${vertical ? label.replace(/ level$/, "") : label}</span>
-    <ui-slider-value></ui-slider-value>
-    <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="${label}"></ui-slider-thumb></ui-slider-track></ui-slider-control>
-  </ui-slider>`
-
-$("#mixer").innerHTML = TRACKS.map(
-  (track, row) => `
-  <div class="strip">
-    ${slider(`level-${row}`, `${track} level`, 0, 100, Math.round(engine.voices[row]!.level * 100), true)}
-    <ui-toggle class="mute" data-row="${row}"><button aria-label="Mute ${track}">M</button></ui-toggle>
-  </div>`
-).join("")
-
-$("#voice").innerHTML =
+$("#genre-slot").innerHTML = select("genre", "Genre", groups(GENRE_GROUPS), "pulse")
+$("#meter-slot").innerHTML = select(
+  "meter",
+  "Meter",
+  items(Object.keys(METERS).map((value) => ({ value, label: value }))),
+  "4/4"
+)
+$("#pattern").innerHTML =
   "<ui-segmented-control-indicator></ui-segmented-control-indicator>" +
-  TRACKS.map((track, row) => `<ui-segmented-control-item value="${row}">${track}</ui-segmented-control-item>`).join("")
-$("#voice-knobs").innerHTML = [
-  slider("pitch", "Pitch", -12, 12, 0),
-  slider("decay", "Decay", 30, 200, 100),
-  slider("send", "Echo send", 0, 100, 35)
-].join("")
+  [...PATTERNS]
+    .map((letter, i) => `<ui-segmented-control-item value="${i}">${letter}</ui-segmented-control-item>`)
+    .join("")
+$("#instrument-slot").innerHTML = select("instrument", "Instrument", groups(INSTRUMENT_GROUPS), "kick")
+$("#length-slot").innerHTML = select(
+  "length",
+  "Note length",
+  items([
+    { value: "1", label: "Sixteenth" },
+    { value: "2", label: "Eighth" },
+    { value: "3", label: "Dotted eighth" },
+    { value: "4", label: "Quarter" },
+    { value: "6", label: "Dotted quarter" },
+    { value: "8", label: "Half" },
+    { value: "12", label: "Dotted half" },
+    { value: "16", label: "Whole" }
+  ]),
+  "2"
+)
 
-/* —— State: patterns, tempo and kit live in the URL, so a link is the beat —— */
+/* —— Showing the song —— */
 
-const hex = (cells: string[]) =>
-  TRACKS.map((_, row) => {
-    let bits = 0
-    for (let col = 0; col < STEPS; col++) if (cells.includes(`${row}:${col}`)) bits |= 1 << col
-    return bits.toString(16).padStart(4, "0")
-  }).join("")
+function showSong() {
+  setValue("#swing", song.swing)
+  setValue("#kit", song.kit)
+  setValue("#echo", song.echo)
+  setValue("#feedback", song.feedback)
+  setValue("#hall", song.hall)
+  setValue("#order", formatOrder(song.order))
+  showTracks()
+}
 
-const unhex = (text: string) =>
-  TRACKS.flatMap((_, row) => {
-    const bits = parseInt(text.slice(row * 4, row * 4 + 4), 16) || 0
-    return Array.from({ length: STEPS }, (_, col) => col).flatMap((col) => (bits & (1 << col) ? [`${row}:${col}`] : []))
-  })
+/** The steps grid and the rulers, for the open pattern's meter. */
+function showGrid() {
+  const { steps, beat } = barOf(song, current)
+  shownMeter = meterOf(song, current)
+  const names = song.tracks.map((track) => track.name)
+  document.documentElement.style.setProperty("--steps", String(steps))
+  for (const ruler of document.querySelectorAll(".ruler"))
+    ruler.innerHTML = Array.from(
+      { length: steps },
+      (_, i) => `<li${i % beat ? "" : ' class="beat"'}>${i + 1}</li>`
+    ).join("")
+  grid.innerHTML = stepGridHtml(names, steps)
+  Object.assign(grid, { tracks: names, steps, beat })
+  Object.assign(roll, { steps, beat })
+}
 
-let saveTimer: ReturnType<typeof setTimeout> | undefined
-function save() {
-  clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => {
-    const params = new URLSearchParams({
-      t: String(engine.bpm),
-      s: String(Math.round(engine.swing * 100)),
-      k: engine.kit,
-      p: patterns.map(hex).join(".")
+/** The parts that depend on which tracks there are: grid rows, mixer strips and the track list. */
+function showTracks() {
+  showGrid()
+  $("#mixer").innerHTML = song.tracks
+    .map(
+      (track, row) => `
+    <div class="strip">
+      ${dial({ id: `level-${row}`, label: `${track.name} level`, caption: track.name, min: 0, max: 100, value: track.level }, "fader")}
+      <ui-toggle class="mute" id="mute-${row}"${track.muted ? " default-pressed" : ""}><button aria-label="Mute ${track.name}">M</button></ui-toggle>
+    </div>`
+    )
+    .join("")
+  for (const [row, track] of song.tracks.entries()) {
+    onChange<number>($(`#level-${row}`), "valuechange", ({ value }) => mix(() => (track.level = value)))
+    onChange<boolean>($(`#mute-${row}`), "pressedchange", ({ value }) => mix(() => (track.muted = value)))
+  }
+
+  $("#track-slot").innerHTML = select(
+    "track",
+    "Track",
+    items(song.tracks.map(({ name }, row) => ({ value: String(row), label: name }))),
+    String(selected)
+  )
+  onChange<string>($("#track"), "valuechange", ({ value }) => showTrack(Number(value)))
+  showTrack(selected)
+}
+
+/** The track the note editor and the sound controls work on. */
+function showTrack(row: number) {
+  selected = row
+  const track = song.tracks[row]!
+  setValue("#track", String(row))
+  setValue("#instrument", track.instrument)
+  octave = octaveFor(song, current, row)
+  setValue("#octave", String(octave))
+  const knobs: [Setting, string][] = [
+    ["pitch", "pitch"],
+    ["decay", "decay"],
+    ["pan", "pan"],
+    ["echo", "echo send"],
+    ["reverb", "reverb send"]
+  ]
+  $("#knobs").innerHTML = knobs
+    .map(([key, label]) => {
+      const [min, max] = SETTINGS[key]
+      const caption = label[0]!.toUpperCase() + label.slice(1)
+      return dial({ id: `knob-${key}`, label: `${track.name} ${label}`, caption, min, max, value: track[key] })
     })
-    history.replaceState(null, "", `#${params}`)
-  }, 150)
+    .join("")
+  for (const [key] of knobs)
+    onChange<number>($(`#knob-${key}`), "valuechange", ({ value }) => mix(() => (track[key] = value)))
+  $("#track-title").textContent = `Notes: ${track.name}`
+  const pitched = isPitched(track.instrument)
+  $("#roll-panel").hidden = !pitched
+  $("#roll-note").hidden = pitched
+  showRoll()
+  showPattern(current)
 }
 
-function load() {
-  const params = new URLSearchParams(location.hash.slice(1))
-  const p = params.get("p")?.split(".")
-  if (p?.length === 4 && p.every((text) => /^[0-9a-f]{24}$/.test(text)))
-    p.forEach((text, i) => (patterns[i] = unhex(text)))
-  const bpm = Number(params.get("t"))
-  if (bpm >= 60 && bpm <= 180) engine.bpm = bpm
-  const swing = Number(params.get("s") ?? NaN)
-  if (swing >= 0 && swing <= 60) engine.swing = swing / 100
-  const kit = params.get("k")
-  if (kit === "analog" || kit === "crisp" || kit === "dust") engine.kit = kit
+function showRoll() {
+  const names = octaveNames(octave)
+  roll.innerHTML = stepGridHtml(names, barOf(song, current).steps)
+  roll.tracks = names
 }
 
-/* —— Wiring —— */
-
+/** The open pattern in both grids and as text. */
 function showPattern(index: number) {
   current = index
-  on = new Set(patterns[index])
-  grid.value = patterns[index]!
-  const control = $<{ value: string }>("#pattern")
-  if (control.value !== String(index)) control.value = String(index)
+  engine.pattern = index
+  if (meterOf(song, index) !== shownMeter) {
+    showGrid()
+    showRoll()
+  }
+  setValue("#pattern", String(index))
+  setValue("#tempo", tempoOf(song, index))
+  setValue("#meter", shownMeter)
+  $<{ pressed: boolean }>("#own").pressed = isOwn(song, index)
+  const { steps } = barOf(song, index)
+  const all = song.patterns[index]!.map((notes, row) => cells(notes, steps, () => [row]))
+  grid.value = all.flatMap((track) => track.starts)
+  grid.held = all.flatMap((track) => track.held)
+  const keys = octaveKeys(octave)
+  const mine = cells(notesAt(selected), steps, (note) =>
+    note.keys.map((key) => keys.indexOf(Math.floor(key))).filter((row) => row >= 0)
+  )
+  roll.value = mine.starts
+  roll.held = mine.held
+  // Typing keeps the person's own text and caret; the grid beside it shows what it means.
+  if (!$("#line").contains(document.activeElement)) {
+    setValue("#line", formatNotes(notesAt(selected), steps, homeOf(selected)))
+    showProblem("#line-field")
+  }
+  showPlayhead()
 }
 
-function setCells(cells: string[]) {
-  patterns[current] = cells
-  on = new Set(cells)
-  grid.value = cells
+function showPlayhead() {
+  const step = playhead.pattern === current ? playhead.step : -1
+  grid.playhead = step
+  roll.playhead = step
+}
+
+function showScore() {
+  if ($("#score").contains(document.activeElement)) return
+  setValue("#score", saved)
+  showProblem("#score-field")
+}
+
+/** Shows what's wrong under a field, or clears it. */
+function showProblem(field: string, problem?: string) {
+  const element = document.querySelector<Field>(field)!
+  element.invalid = problem ? true : undefined
+  element.querySelector("ui-field-error")!.textContent = problem ?? ""
+}
+
+/** Runs an edit that reads text; a mistake is shown under its field and changes nothing. */
+function attempt(field: string, run: () => void) {
+  try {
+    run()
+    showProblem(field)
+  } catch (error) {
+    if (!(error instanceof ScoreError)) throw error
+    showProblem(field, error.message)
+  }
+}
+
+function mix(change: () => void) {
+  change()
+  engine.refresh()
   save()
 }
+
+/* —— Playing —— */
 
 function setPlaying(playing: boolean) {
   const toggle = $<{ pressed: boolean }>("#play")
@@ -167,233 +361,305 @@ function setPlaying(playing: boolean) {
     }, 500)
   } else {
     engine.stop()
-    queue.length = 0
-    grid.playhead = -1
+    playhead = { step: -1, pattern: current }
+    showPlayhead()
+    $("#where").textContent = ""
   }
+}
+
+function advance() {
+  const reached = engine.reached()
+  if (!reached) return
+  playhead = reached
+  const inOrder = song.order.length > 0 && !engine.loop
+  $("#where").textContent = inOrder ? `Bar ${reached.bar + 1} of ${song.order.length}` : ""
+  // The page turns with the music, unless someone is in the middle of writing.
+  const writing = $("#steps").contains(document.activeElement) || $("#notes").contains(document.activeElement)
+  if (inOrder && reached.pattern !== current && !writing) return showPattern(reached.pattern)
+  showPlayhead()
+}
+
+/** Hears one written note, when the song isn't already playing it. */
+function audition(row: number, note: Note | undefined, reason?: string) {
+  if (note && !engine.playing && reason !== "imperative") engine.audition(row, note)
+}
+
+/* —— Whole-song actions —— */
+
+function openGenre(id: string) {
+  if (!isGenre(id)) return
+  open(parseScore(GENRES[id].score))
+  toast(GENRES[id].name, { description: "Your last song is one Undo away." })
 }
 
 function randomize() {
-  const chance = (row: number, col: number) =>
-    [
-      col % 4 === 0 ? 0.85 : 0.1,
-      col === 4 || col === 12 ? 0.95 : 0.05,
-      col === 12 ? 0.45 : 0.08,
-      col % 2 === 0 ? 0.75 : 0.25,
-      col % 8 >= 6 ? 0.35 : 0.03,
-      0.32
-    ][row]!
-  setCells(
-    TRACKS.flatMap((_, row) =>
-      Array.from({ length: STEPS }, (_, col) => col).flatMap((col) =>
-        Math.random() < chance(row, col) ? [`${row}:${col}`] : []
-      )
-    )
-  )
-  toast(`Pattern ${"ABCD"[current]} randomized`, { description: "Press R again, or shape it by hand." })
+  song.patterns[current] = randomBar(song, current)
+  edited()
+  toast(`Pattern ${PATTERNS[current]} randomized`, { description: "Press R again, or shape it by hand." })
 }
 
-engine.isOn = (row, step) => on.has(`${row}:${step}`)
+async function exportWav() {
+  toast("Rendering your song")
+  const url = URL.createObjectURL(toWav(await renderSong(song, current)))
+  const link = Object.assign(document.createElement("a"), { href: url, download: "pulse.wav" })
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
 
-const queue: { step: number; time: number }[] = []
-engine.onStep = (step, time) => queue.push({ step, time })
+async function share() {
+  flush()
+  try {
+    await navigator.clipboard.writeText(location.href)
+    toast("Share link copied", { description: "The link holds the whole song: notes, instruments and mix." })
+  } catch {
+    toast("Your browser didn't allow copying", { description: "Copy the address bar instead: it is the share link." })
+  }
+}
+
+function writeScore(text: string, play: boolean) {
+  const next = parseScore(text)
+  open(next)
+  if (play) setPlaying(true)
+  const order = next.order.length ? next.order : [current]
+  const bars = order.length
+  const seconds = Math.round(order.reduce((sum, pattern) => sum + barSeconds(next, pattern), 0))
+  return { tracks: next.tracks.map((track) => track.name), bars, seconds }
+}
+
+const actions = {
+  randomize,
+  "copy-next": () => {
+    const next = (current + 1) % PATTERNS.length
+    song.patterns[next] = structuredClone(song.patterns[current]!)
+    song.changes[next] = { ...song.changes[current] }
+    save()
+    toast(`Copied ${PATTERNS[current]} to ${PATTERNS[next]}`)
+  },
+  clear: () => {
+    song.patterns[current] = song.tracks.map(() => [])
+    edited()
+    toast(`Pattern ${PATTERNS[current]} cleared`)
+  },
+  undo,
+  share,
+  export: exportWav,
+  new: () => open(parseScore("tempo 100\ntrack Kick: kick\ntrack Snare: snare\ntrack Hat: hat\ntrack Piano: piano"))
+}
+const isAction = (id: string): id is keyof typeof actions => Object.hasOwn(actions, id)
+
+/* —— Wiring —— */
+
+function wireTransport() {
+  onChange<boolean>($("#play"), "pressedchange", ({ value }) => setPlaying(value))
+  onChange<string>($("#genre"), "valuechange", ({ value }) => openGenre(value))
+  onChange<number>($("#tempo"), "valuechange", ({ value }) => mix(() => setTempo(song, current, value)))
+  onChange<number>($("#swing"), "valuechange", ({ value }) => mix(() => (song.swing = value)))
+  onChange<string>($("#meter"), "valuechange", ({ value }) => {
+    if (!isMeter(value) || value === meterOf(song, current)) return
+    setMeter(song, current, value)
+    edited()
+  })
+  onChange<boolean>($("#own"), "pressedchange", ({ value }) => {
+    const [tempo, meter] = [tempoOf(song, current), meterOf(song, current)]
+    song.changes[current] = value ? { tempo, meter } : {}
+    // Back on the song's meter, a longer bar loses what no longer fits.
+    if (!value) setMeter(song, current, song.meter)
+    edited()
+  })
+  onChange<string>($("#pattern"), "valuechange", ({ value }) => showPattern(Number(value)))
+  onChange<boolean>($("#loop"), "pressedchange", ({ value }) => {
+    engine.loop = value
+    $("#where").textContent = ""
+  })
+  onChange<string>($("#order"), "valuechange", ({ value }) =>
+    attempt("#order-field", () => {
+      song.order = parseOrder(value)
+      save()
+    })
+  )
+  onChange<string>($("#kit"), "valuechange", ({ value }) => {
+    if (!isKit(value) || value === song.kit) return
+    mix(() => (song.kit = value))
+    setValue("#kit", value)
+    toast(`${value[0]!.toUpperCase()}${value.slice(1)} kit`)
+  })
+  for (const menu of ["#pattern-menu", "#song-menu"])
+    onChange<string>($(menu), "action", ({ value }) => {
+      if (isAction(value)) void actions[value]()
+    })
+}
+
+function wireNotes() {
+  onChange<string[]>(grid, "valuechange", ({ value, reason }) => {
+    for (const { row, steps, isNew } of changedRows(grid.value, value)) {
+      const len = isPitched(song.tracks[row]!.instrument) ? brush.len : 1
+      song.patterns[current]![row] = setSteps(notesAt(row), steps, homeOf(row), { ...brush, len })
+      audition(row, notesAt(row).find(isNew), reason)
+    }
+    edited()
+  })
+  onChange<string[]>(roll, "valuechange", ({ value, reason }) => {
+    const keys = octaveKeys(octave)
+    for (const { row, steps, isNew } of changedRows(roll.value, value)) {
+      const key = keys[row]!
+      song.patterns[current]![selected] = setKey(notesAt(selected), key, steps, brush)
+      const added = notesAt(selected).find((note) => note.keys.includes(key) && isNew(note))
+      audition(selected, added && { ...added, keys: [key] }, reason)
+    }
+    edited()
+  })
+  onChange<string>($("#line"), "valuechange", ({ value }) =>
+    attempt("#line-field", () => {
+      const { steps } = barOf(song, current)
+      song.patterns[current]![selected] = parseNotes(value, steps, homeOf(selected))
+      edited()
+    })
+  )
+  // Leaving the field settles it: what was typed becomes the notation the song keeps.
+  $("#line").addEventListener("focusout", () => setTimeout(() => showPattern(current)))
+
+  onChange<string>($("#instrument"), "valuechange", ({ value }) => {
+    if (!isInstrument(value)) return
+    const track = song.tracks[selected]!
+    const from = homeOf(selected)
+    const taken = song.tracks.filter((other) => other !== track).map((other) => other.name)
+    // A track named after its instrument follows it. A name the person chose stays.
+    const usual = INSTRUMENTS[track.instrument].name
+    if (track.name.replace(/ \d+$/, "") === usual) track.name = newTrack(value, taken).name
+    track.instrument = value
+    // A row that only plays the old home note is a rhythm, so it moves to the new one. A melody keeps its pitches.
+    const home = homeOf(selected)
+    for (const rows of song.patterns)
+      if (rows[selected]!.every((note) => note.keys.length === 1 && note.keys[0] === from))
+        rows[selected] = rows[selected]!.map((note) => ({ ...note, keys: [home] }))
+    engine.refresh()
+    showTracks()
+    save()
+    audition(selected, { at: 0, len: 4, keys: [home], dynamic: "normal", slide: false })
+  })
+  onChange<string>($("#octave"), "valuechange", ({ value }) => {
+    octave = Number(value)
+    setValue("#octave", value)
+    showRoll()
+    showPattern(current)
+  })
+  onChange<string>($("#length"), "valuechange", ({ value }) => {
+    brush.len = Number(value)
+    setValue("#length", value)
+  })
+  onChange<Dynamic>($("#dynamic"), "valuechange", ({ value }) => (brush.dynamic = value))
+
+  $("#add-track button").addEventListener("click", () => {
+    if (song.tracks.length === MAX_TRACKS) return void toast(`A song has up to ${MAX_TRACKS} tracks`)
+    const track = newTrack(
+      "piano",
+      song.tracks.map((other) => other.name)
+    )
+    song.tracks.push(track)
+    for (const rows of song.patterns) rows.push([])
+    selected = song.tracks.length - 1
+    engine.refresh()
+    showTracks()
+    save()
+    toast(`${track.name} added`, { description: "Choose its instrument, then write its notes." })
+  })
+  $("#remove-track button").addEventListener("click", () => {
+    if (song.tracks.length === 1) return void toast("A song needs at least one track")
+    const [track] = song.tracks.splice(selected, 1)
+    for (const rows of song.patterns) rows.splice(selected, 1)
+    selected = Math.max(0, selected - 1)
+    engine.refresh()
+    showTracks()
+    save()
+    toast(`${track!.name} removed`, { description: "Undo brings it back." })
+  })
+}
+
+function wireSpaceAndScore() {
+  onChange<number>($("#echo"), "valuechange", ({ value }) => mix(() => (song.echo = value)))
+  onChange<number>($("#feedback"), "valuechange", ({ value }) => mix(() => (song.feedback = value)))
+  onChange<number>($("#hall"), "valuechange", ({ value }) => mix(() => (song.hall = value)))
+  onChange<string>($("#score"), "valuechange", ({ value }) =>
+    attempt("#score-field", () => {
+      if (value === formatScore(song)) return
+      const next = parseScore(value)
+      flush()
+      show(next)
+      save()
+    })
+  )
+  $("#score").addEventListener("focusout", () =>
+    setTimeout(() => {
+      if (!document.querySelector<Field>("#score-field")!.invalid) showScore()
+    })
+  )
+}
+
+function openLink() {
+  try {
+    const linked = fromHash(location.hash)
+    if (linked) open(linked)
+    return linked !== null
+  } catch (error) {
+    if (!(error instanceof ScoreError)) throw error
+    toast("This link's score can't be read", { description: error.message })
+    return false
+  }
+}
 
 async function boot() {
-  load()
   await Promise.all(
-    ["ui-step-grid", "ui-toggle", "ui-slider", "ui-segmented-control", "ui-menu"].map((tag) =>
-      customElements.whenDefined(tag)
-    )
+    [
+      "ui-step-grid",
+      "ui-toggle",
+      "ui-slider",
+      "ui-segmented-control",
+      "ui-menu",
+      "ui-select",
+      "ui-input",
+      "ui-textarea",
+      "ui-field",
+      "ui-button"
+    ].map((tag) => customElements.whenDefined(tag))
   )
+  if (!openLink()) open(song)
+  wireTransport()
+  wireNotes()
+  wireSpaceAndScore()
+  addEventListener("pagehide", flush)
+  // Someone pasted another song's link over this one.
+  addEventListener("hashchange", openLink)
 
-  grid.tracks = [...TRACKS]
-  showPattern(0)
-  onChange<string[]>(grid, "valuechange", ({ value, reason }) => {
-    const added = value.find((cell) => !on.has(cell))
-    setCells(value)
-    if (added && !engine.playing && reason !== "imperative") engine.audition(Number(added.split(":")[0]))
-  })
-
-  onChange<boolean>($("#play"), "pressedchange", ({ value }) => setPlaying(value))
-  onChange<string>($("#pattern"), "valuechange", ({ value }) => showPattern(Number(value)))
-
-  const tempo = $<{ value: number }>("#tempo")
-  tempo.value = engine.bpm
-  onChange<number>(tempo, "valuechange", ({ value }) => {
-    engine.bpm = value
-    engine.applySpace()
-    save()
-  })
-  const swing = $<{ value: number }>("#swing")
-  swing.value = Math.round(engine.swing * 100)
-  onChange<number>(swing, "valuechange", ({ value }) => {
-    engine.swing = value / 100
-    save()
-  })
-
-  TRACKS.forEach((_, row) => {
-    onChange<number>($(`#level-${row}`), "valuechange", ({ value }) => {
-      engine.voices[row]!.level = value / 100
-    })
-  })
-  for (const mute of document.querySelectorAll<El>(".mute")) {
-    onChange<boolean>(mute, "pressedchange", ({ value }) => {
-      engine.voices[Number(mute.dataset.row)]!.muted = value
-    })
-  }
-
-  let voice = 5
-  const knobs = {
-    pitch: $<{ value: number }>("#pitch"),
-    decay: $<{ value: number }>("#decay"),
-    send: $<{ value: number }>("#send")
-  }
-  const showVoice = () => {
-    const v = engine.voices[voice]!
-    knobs.pitch.value = v.pitch
-    knobs.decay.value = Math.round(v.decay * 100)
-    knobs.send.value = Math.round(v.send * 100)
-  }
-  onChange<string>($("#voice"), "valuechange", ({ value }) => {
-    voice = Number(value)
-    showVoice()
-  })
-  onChange<number>(knobs.pitch, "valuechange", ({ value }) => (engine.voices[voice]!.pitch = value))
-  onChange<number>(knobs.decay, "valuechange", ({ value }) => (engine.voices[voice]!.decay = value / 100))
-  onChange<number>(knobs.send, "valuechange", ({ value }) => (engine.voices[voice]!.send = value / 100))
-  showVoice()
-
-  onChange<string>($("#echo"), "valuechange", ({ value }) => {
-    engine.delayDivision = Number(value)
-    engine.applySpace()
-  })
-  onChange<number>($("#feedback"), "valuechange", ({ value }) => {
-    engine.feedback = value / 100
-    engine.applySpace()
-  })
-
-  const kit = $<{ value: string }>("#kit")
-  kit.value = engine.kit
-  onChange<Kit>(kit, "valuechange", ({ value }) => {
-    engine.kit = value
-    engine.applyKit()
-    save()
-    toast(`${engine.kit[0]!.toUpperCase()}${engine.kit.slice(1)} kit`)
-  })
-
-  onChange<string>($("#pattern-menu"), "action", async ({ value: action }) => {
-    if (action === "randomize") randomize()
-    if (action === "clear") {
-      setCells([])
-      toast(`Pattern ${"ABCD"[current]} cleared`)
-    }
-    if (action === "copy-next") {
-      const next = (current + 1) % 4
-      patterns[next] = [...patterns[current]!]
-      save()
-      toast(`Copied ${"ABCD"[current]} to ${"ABCD"[next]}`)
-    }
-    if (action === "share") {
-      save()
-      await new Promise((resolve) => setTimeout(resolve, 160))
-      await navigator.clipboard?.writeText(location.href).catch(() => {})
-      toast("Share link copied", { description: "The link holds all four patterns, tempo, swing and kit." })
-    }
-  })
-
-  registerShortcut("p", () => setPlaying(!engine.playing), { description: "Play or stop" })
+  registerShortcut("p", () => setPlaying(!$<{ pressed: boolean }>("#play").pressed), { description: "Play or stop" })
   registerShortcut("r", randomize, { description: "Randomize the pattern" })
-  for (const n of [1, 2, 3, 4])
-    registerShortcut(String(n), () => showPattern(n - 1), { description: `Pattern ${"ABCD"[n - 1]}` })
+  registerShortcut("u", undo, { description: "Undo" })
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8])
+    registerShortcut(String(n), () => showPattern(n - 1), { description: `Pattern ${PATTERNS[n - 1]}` })
 
   requestAnimationFrame(frame)
-  save()
 
   // Offered once the grid knows its tracks, so an agent's first step can name them.
   const agent = createAgent({ allow: (step) => (step.confirm ? window.confirm(step.confirm) : true) })
   registerTools(agent, { allow: () => true })
-  Object.assign(window, { pulse: { agent, engine, setPlaying } })
+  const composer = {
+    read: () => ({ score: formatScore(song), playing: engine.playing, openPattern: PATTERNS[current]! }),
+    write: writeScore
+  }
+  registerMusicTools(composer)
+  Object.assign(window, { pulse: { agent, engine, setPlaying, composer } })
 }
 
 /* —— Playhead, scope and level, drawn from the audio clock —— */
 
-const canvas = document.querySelector<HTMLCanvasElement>("#scope")!
-const pen = canvas.getContext("2d")!
-const level = $<{ value: number }>("#level")
 const calm = matchMedia("(prefers-reduced-motion: reduce)")
-let wave: Float32Array<ArrayBuffer> | undefined
-let bins: Uint8Array<ArrayBuffer> | undefined
-let lastLevel = 0
 let lastDraw = 0
 
 function frame(now: number) {
   requestAnimationFrame(frame)
-  const ctx = engine.context
-  if (ctx) {
-    while (queue.length && queue[0]!.time <= ctx.currentTime) grid.playhead = queue.shift()!.step
-  }
-  if (calm.matches && now - lastDraw < 160) return
+  advance()
+  if (now - lastDraw < (calm.matches ? 160 : 30)) return
   lastDraw = now
-  draw(now)
-}
-
-function draw(now: number) {
-  const ratio = devicePixelRatio || 1
-  const { clientWidth: w, clientHeight: h } = canvas
-  if (canvas.width !== Math.round(w * ratio)) {
-    canvas.width = Math.round(w * ratio)
-    canvas.height = Math.round(h * ratio)
-  }
-  pen.setTransform(ratio, 0, 0, ratio, 0, 0)
-  pen.clearRect(0, 0, w, h)
-  const style = getComputedStyle(canvas)
-  const accent = style.getPropertyValue("--ds-accent").trim()
-  const ink = style.getPropertyValue("--ds-ink-soft").trim()
-
-  const analyser = engine.context && engine.analyser
-  if (!analyser) {
-    pen.strokeStyle = ink
-    pen.globalAlpha = 0.5
-    pen.beginPath()
-    pen.moveTo(0, h / 2)
-    pen.lineTo(w, h / 2)
-    pen.stroke()
-    pen.globalAlpha = 1
-    return
-  }
-  wave ??= new Float32Array(analyser.fftSize)
-  bins ??= new Uint8Array(analyser.frequencyBinCount)
-  analyser.getFloatTimeDomainData(wave)
-  analyser.getByteFrequencyData(bins)
-
-  const bars = 48
-  const barWidth = w / bars
-  pen.fillStyle = accent
-  for (let i = 0; i < bars; i++) {
-    const bin = Math.floor((Math.pow(i / bars, 2) * bins.length) / 2)
-    const v = bins[bin]! / 255
-    pen.globalAlpha = 0.12 + v * 0.35
-    pen.fillRect(i * barWidth + 1, h - v * h * 0.9, barWidth - 2, v * h * 0.9)
-  }
-  pen.globalAlpha = 1
-
-  let sum = 0
-  pen.strokeStyle = accent
-  pen.lineWidth = 2
-  pen.beginPath()
-  for (let i = 0; i < wave.length; i++) {
-    const x = (i / (wave.length - 1)) * w
-    const y = h / 2 - wave[i]! * h * 0.42
-    if (i) pen.lineTo(x, y)
-    else pen.moveTo(x, y)
-    sum += wave[i]! * wave[i]!
-  }
-  pen.stroke()
-
-  if (now - lastLevel > 100) {
-    lastLevel = now
-    const db = 20 * Math.log10(Math.sqrt(sum / wave.length) || 1e-6)
-    level.value = Math.max(0, Math.min(100, Math.round(((db + 42) / 42) * 100)))
-  }
+  drawScope(engine.analyser, (level) => setValue("#level", level))
 }
 
 /* —— Agents: the same components, by name, through ui-sdk's bridge —— */

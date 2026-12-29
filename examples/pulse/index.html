@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pulse · a groovebox from ui-sdk-elements</title>
-    <meta name="description" content="A drum machine built from ui-sdk web components, a branded step grid composed from ui-sdk core, and Web Audio. No framework, no samples." />
+    <title>Pulse · compose any genre with ui-sdk-elements</title>
+    <meta name="description" content="Compose in any genre in the browser: 139 synthesized instruments, a note editor, song arrangement and WebMCP tools, built from ui-sdk web components and Web Audio. No framework, no samples." />
     <meta name="theme-color" content="#11100e" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,12 +20,21 @@
         </div>
 
         <ui-menubar aria-label="Pulse">
+          <ui-menu id="song-menu">
+            <ui-menu-trigger><button>Song</button></ui-menu-trigger>
+            <ui-menu-content>
+              <ui-menu-item value="undo" shortcut="U">Undo</ui-menu-item>
+              <ui-menu-item value="new">New song</ui-menu-item>
+              <ui-menu-separator></ui-menu-separator>
+              <ui-menu-item value="share">Copy share link</ui-menu-item>
+              <ui-menu-item value="export">Export WAV</ui-menu-item>
+            </ui-menu-content>
+          </ui-menu>
           <ui-menu id="pattern-menu">
             <ui-menu-trigger><button>Pattern</button></ui-menu-trigger>
             <ui-menu-content>
               <ui-menu-item value="randomize" shortcut="R">Randomize</ui-menu-item>
               <ui-menu-item value="copy-next">Copy to next pattern</ui-menu-item>
-              <ui-menu-item value="share">Copy share link</ui-menu-item>
               <ui-menu-separator></ui-menu-separator>
               <ui-menu-item value="clear" data-agent-confirm="Clears every step of the current pattern">Clear pattern</ui-menu-item>
             </ui-menu-content>
@@ -42,14 +51,14 @@
           </ui-menu>
         </ui-menubar>
 
-        <p class="keys" aria-hidden="true"><kbd>P</kbd> play <kbd>1</kbd>–<kbd>4</kbd> pattern <kbd>R</kbd> randomize</p>
+        <p class="keys"><kbd>P</kbd> play <kbd>1</kbd>–<kbd>8</kbd> pattern <kbd>R</kbd> randomize <kbd>U</kbd> undo</p>
       </header>
 
       <ui-toolbar class="transport" aria-label="Transport">
         <ui-toggle id="play"><button aria-keyshortcuts="P"><span class="play-icon" aria-hidden="true"></span><span class="play-label">Play</span></button></ui-toggle>
         <ui-toolbar-separator></ui-toolbar-separator>
 
-        <ui-slider id="tempo" aria-label="Tempo" class="dial" min="60" max="180" default-value="112">
+        <ui-slider id="tempo" aria-label="Tempo" class="dial" min="40" max="240" default-value="112">
           <span class="dial-label" aria-hidden="true">Tempo</span>
           <ui-slider-value></ui-slider-value>
           <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Tempo"></ui-slider-thumb></ui-slider-track></ui-slider-control>
@@ -59,15 +68,6 @@
           <ui-slider-value></ui-slider-value>
           <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Swing"></ui-slider-thumb></ui-slider-track></ui-slider-control>
         </ui-slider>
-        <ui-toolbar-separator></ui-toolbar-separator>
-
-        <ui-segmented-control id="pattern" aria-label="Active pattern" default-value="0">
-          <ui-segmented-control-indicator></ui-segmented-control-indicator>
-          <ui-segmented-control-item value="0">A</ui-segmented-control-item>
-          <ui-segmented-control-item value="1">B</ui-segmented-control-item>
-          <ui-segmented-control-item value="2">C</ui-segmented-control-item>
-          <ui-segmented-control-item value="3">D</ui-segmented-control-item>
-        </ui-segmented-control>
 
         <ui-meter id="level" class="level" value="0">
           <ui-meter-label>Output</ui-meter-label>
@@ -76,13 +76,81 @@
         </ui-meter>
       </ui-toolbar>
 
+      <section class="panel arrange" aria-label="Song">
+        <div class="picker" id="genre-slot"></div>
+        <div class="picker small" id="meter-slot"></div>
+        <ui-field id="order-field" class="order">
+          <ui-field-label>Song order</ui-field-label>
+          <ui-input id="order"><input autocomplete="off" spellcheck="false" placeholder="AABA" /></ui-input>
+          <ui-field-error match="true"></ui-field-error>
+        </ui-field>
+        <ui-toggle id="own" class="loop"><button>Own tempo and meter</button></ui-toggle>
+        <ui-toggle id="loop" class="loop"><button>Loop pattern</button></ui-toggle>
+        <p id="where" class="where"></p>
+        <ui-segmented-control id="pattern" aria-label="Active pattern" default-value="0"></ui-segmented-control>
+      </section>
+
       <main class="deck">
-        <section class="panel steps-panel" aria-labelledby="steps-title">
+        <section class="panel steps-panel" id="steps" aria-labelledby="steps-title">
           <h2 id="steps-title" class="panel-title">Steps</h2>
           <div class="steps-scroll">
             <ol class="ruler" aria-hidden="true"></ol>
-            <ui-step-grid id="grid" aria-labelledby="steps-title"></ui-step-grid>
+            <ui-step-grid id="grid" class="grid" aria-labelledby="steps-title"></ui-step-grid>
           </div>
+        </section>
+
+        <section class="panel steps-panel" id="notes" aria-labelledby="track-title">
+          <h2 id="track-title" class="panel-title">Notes</h2>
+          <div class="track-bar">
+            <div class="picker" id="track-slot"></div>
+            <div class="picker" id="instrument-slot"></div>
+            <div class="picker" id="length-slot"></div>
+            <div class="picker-field">
+              <span id="dynamic-label" class="picker-label">Dynamics</span>
+              <ui-segmented-control id="dynamic" aria-labelledby="dynamic-label" default-value="normal">
+                <ui-segmented-control-indicator></ui-segmented-control-indicator>
+                <ui-segmented-control-item value="ghost">Ghost</ui-segmented-control-item>
+                <ui-segmented-control-item value="normal">Normal</ui-segmented-control-item>
+                <ui-segmented-control-item value="accent">Accent</ui-segmented-control-item>
+              </ui-segmented-control>
+            </div>
+            <div class="track-actions">
+              <ui-button id="add-track"><button>Add track</button></ui-button>
+              <ui-button id="remove-track"><button>Remove track</button></ui-button>
+            </div>
+          </div>
+
+          <div id="roll-panel">
+            <div class="row-label octave">
+              <span id="octave-label">Octave</span>
+              <ui-segmented-control id="octave" aria-labelledby="octave-label" default-value="4">
+                <ui-segmented-control-indicator></ui-segmented-control-indicator>
+                <ui-segmented-control-item value="0">0</ui-segmented-control-item>
+                <ui-segmented-control-item value="1">1</ui-segmented-control-item>
+                <ui-segmented-control-item value="2">2</ui-segmented-control-item>
+                <ui-segmented-control-item value="3">3</ui-segmented-control-item>
+                <ui-segmented-control-item value="4">4</ui-segmented-control-item>
+                <ui-segmented-control-item value="5">5</ui-segmented-control-item>
+                <ui-segmented-control-item value="6">6</ui-segmented-control-item>
+                <ui-segmented-control-item value="7">7</ui-segmented-control-item>
+              </ui-segmented-control>
+            </div>
+            <div class="steps-scroll">
+              <ol class="ruler" aria-hidden="true"></ol>
+              <ui-step-grid id="roll" class="grid slim" aria-label="Note editor"></ui-step-grid>
+            </div>
+          </div>
+          <p id="roll-note" class="hint" hidden>This drum plays the pitch it has. Write its hits in Steps, or below.</p>
+
+          <ui-field id="line-field" class="line">
+            <ui-field-label>Bar as text</ui-field-label>
+            <ui-input id="line"><input autocomplete="off" spellcheck="false" /></ui-input>
+            <ui-field-description>
+              Hits: <code>x...X.o.</code> Notes: <code>E4:4 .:2 ~G4!</code> Chords: <code>C4+E4+G4:8</code> or
+              <code>@Dm7:8</code>. The number is the length in steps.
+            </ui-field-description>
+            <ui-field-error match="true"></ui-field-error>
+          </ui-field>
         </section>
 
         <section class="panel scope-panel" aria-label="Scope">
@@ -94,39 +162,44 @@
           <ui-tabs default-value="mixer" aria-label="Sound">
             <ui-tabs-list aria-label="Sound">
               <ui-tabs-tab value="mixer"><button>Mixer</button></ui-tabs-tab>
-              <ui-tabs-tab value="voice"><button>Voice</button></ui-tabs-tab>
+              <ui-tabs-tab value="voice"><button>Track</button></ui-tabs-tab>
               <ui-tabs-tab value="space"><button>Space</button></ui-tabs-tab>
             </ui-tabs-list>
 
             <ui-tabs-panel value="mixer"><div class="mixer" id="mixer"></div></ui-tabs-panel>
 
-            <ui-tabs-panel value="voice">
-              <div class="stack">
-                <ui-segmented-control id="voice" aria-label="Voice" default-value="5"></ui-segmented-control>
-                <div class="knobs" id="voice-knobs"></div>
-              </div>
-            </ui-tabs-panel>
+            <ui-tabs-panel value="voice"><div class="knobs" id="knobs"></div></ui-tabs-panel>
 
             <ui-tabs-panel value="space">
               <div class="stack">
-                <div class="row-label">
-                  <span id="echo-label">Echo time</span>
-                  <ui-segmented-control id="echo" aria-labelledby="echo-label" default-value="0.75">
-                    <ui-segmented-control-indicator></ui-segmented-control-indicator>
-                    <ui-segmented-control-item value="0.5">1/8</ui-segmented-control-item>
-                    <ui-segmented-control-item value="0.75">3/16</ui-segmented-control-item>
-                    <ui-segmented-control-item value="1">1/4</ui-segmented-control-item>
-                    <ui-segmented-control-item value="1.5">3/8</ui-segmented-control-item>
-                  </ui-segmented-control>
-                </div>
+                <ui-slider id="echo" aria-label="Echo time in quarter notes" class="dial wide" min="0.25" max="2" step="0.05" default-value="0.75">
+                  <span class="dial-label" aria-hidden="true">Echo time (quarter notes)</span>
+                  <ui-slider-value></ui-slider-value>
+                  <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Echo time in quarter notes"></ui-slider-thumb></ui-slider-track></ui-slider-control>
+                </ui-slider>
                 <ui-slider id="feedback" aria-label="Echo feedback" class="dial wide" min="0" max="85" default-value="38">
                   <span class="dial-label" aria-hidden="true">Echo feedback</span>
                   <ui-slider-value></ui-slider-value>
                   <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Echo feedback"></ui-slider-thumb></ui-slider-track></ui-slider-control>
                 </ui-slider>
+                <ui-slider id="hall" aria-label="Reverb seconds" class="dial wide" min="0.3" max="6" step="0.1" default-value="1.8">
+                  <span class="dial-label" aria-hidden="true">Reverb seconds</span>
+                  <ui-slider-value></ui-slider-value>
+                  <ui-slider-control><ui-slider-track><ui-slider-indicator></ui-slider-indicator><ui-slider-thumb aria-label="Reverb seconds"></ui-slider-thumb></ui-slider-track></ui-slider-control>
+                </ui-slider>
               </div>
             </ui-tabs-panel>
           </ui-tabs>
+        </section>
+
+        <section class="panel steps-panel" aria-labelledby="score-title">
+          <h2 id="score-title" class="panel-title">Score</h2>
+          <ui-field id="score-field">
+            <ui-field-label>The whole song as text</ui-field-label>
+            <ui-textarea id="score"><textarea rows="14" spellcheck="false" autocomplete="off"></textarea></ui-textarea>
+            <ui-field-description>Edit it, or paste one in. Every other control on the page writes here too.</ui-field-description>
+            <ui-field-error match="true"></ui-field-error>
+          </ui-field>
         </section>
       </main>
 
