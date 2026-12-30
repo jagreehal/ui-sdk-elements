@@ -6,8 +6,8 @@ const LOOKAHEAD = 0.12
 
 export class Engine {
   playing = false
-  /** The open pattern, which repeats when `loop` is on or the song has no order. */
-  pattern = 0
+  /** The open section, which repeats when `loop` is on or the song has no order. */
+  section = 0
   loop = false
 
   #synth?: Synth
@@ -81,17 +81,17 @@ export class Engine {
   audition(row: number, note: Note) {
     const { ctx, synth } = this.#setup()
     void ctx.resume()
-    synth.setEcho(this.song, this.pattern, ctx.currentTime)
-    synth.play(row, note, ctx.currentTime + 0.02, (note.len * 15) / tempoOf(this.song, this.pattern))
+    synth.setEcho(this.song, this.section, ctx.currentTime)
+    synth.play(row, note, ctx.currentTime + 0.02, (note.len * 15) / tempoOf(this.song, this.section))
   }
 
   // Schedules a little ahead on the audio clock, so timing never depends on the main thread.
   #schedule() {
     const { ctx, synth } = this.#setup()
     const now = ctx.currentTime
-    for (const tick of this.#clock.due(this.song, this.pattern, this.loop, now, now + LOOKAHEAD)) {
-      playStep(synth, this.song, tick.pattern, tick.step, tick.start)
-      this.#ahead.push({ ...tick, time: tick.start + timeOf(this.song, tick.pattern, tick.step) })
+    for (const tick of this.#clock.due(this.song, this.section, this.loop, now, now + LOOKAHEAD)) {
+      playStep(synth, this.song, tick.section, tick.step, tick.start)
+      this.#ahead.push({ ...tick, time: tick.start + timeOf(this.song, tick.section, tick.step) })
     }
   }
 }

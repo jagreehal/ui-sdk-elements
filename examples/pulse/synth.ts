@@ -115,9 +115,9 @@ export class Synth {
     }
   }
 
-  /** Times the echo to the pattern's own tempo. */
-  setEcho(song: Song, pattern: number, time: number) {
-    const delay = Math.min(3.9, (60 / tempoOf(song, pattern)) * song.echo)
+  /** Times the echo to the section's own tempo. */
+  setEcho(song: Song, section: number, time: number) {
+    const delay = Math.min(3.9, (60 / tempoOf(song, section)) * song.echo)
     if (delay === this.#delay) return
     if (this.#delay) this.#echo.delayTime.setTargetAtTime(delay, time, 0.08)
     else this.#echo.delayTime.value = delay
@@ -513,12 +513,12 @@ function driveTable(drive: number) {
 }
 
 /** Plays what starts within a step: a note on it, and any triplet or 32nd before the next. */
-export function playStep(synth: Synth, song: Song, pattern: number, step: number, bar: number) {
-  synth.setEcho(song, pattern, bar + timeOf(song, pattern, step))
-  for (const [row, notes] of song.patterns[pattern]!.entries())
+export function playStep(synth: Synth, song: Song, section: number, step: number, from: number) {
+  synth.setEcho(song, section, from + timeOf(song, section, step))
+  for (const [row, notes] of song.sections[section]!.notes.entries())
     for (const note of notes) {
       if (Math.floor(note.at) !== step) continue
-      const start = timeOf(song, pattern, note.at)
-      synth.play(row, note, bar + start, timeOf(song, pattern, note.at + note.len) - start)
+      const start = timeOf(song, section, note.at)
+      synth.play(row, note, from + start, timeOf(song, section, note.at + note.len) - start)
     }
 }

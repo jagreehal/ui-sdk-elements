@@ -655,6 +655,32 @@ export const INSTRUMENTS = {
 export type InstrumentId = keyof typeof INSTRUMENTS
 export const isInstrument = (text: string): text is InstrumentId => Object.hasOwn(INSTRUMENTS, text)
 
+const slug = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-")
+const BY_NAME = new Map(
+  Object.keys(INSTRUMENTS)
+    .filter(isInstrument)
+    .map((id) => [slug(INSTRUMENTS[id].name), id])
+)
+/** An instrument by its id or the name the picker shows, like `keys` or `electric-piano`. */
+export const findInstrument = (text: string) => (isInstrument(text) ? text : BY_NAME.get(slug(text)))
+
+/** Instruments that share a word with one that doesn't exist, to suggest instead. */
+export function similarInstruments(text: string) {
+  const words = slug(text).split("-")
+  return Object.keys(INSTRUMENTS)
+    .filter(isInstrument)
+    .filter((id) => {
+      const { name, group } = INSTRUMENTS[id]
+      const own = `${id}-${slug(name)}-${slug(group)}`.split("-")
+      return words.some((word) => own.some((other) => other === word || other === `${word}s` || `${other}s` === word))
+    })
+    .slice(0, 8)
+}
+
 export type InstrumentGroup = { label: string; items: { value: InstrumentId; label: string }[] }
 
 /** The instruments by family, for the picker and for agents. */

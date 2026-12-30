@@ -139,5 +139,76 @@ Ride: x...x.x...x.x...x.x...x.
 Bass: B1:4 B1:2 D#2:4 D#2:2 F#2:4 F#2:2 A2:4 F#2:2
 Piano: @B7:4 @B7:8 @B7#9:12
 Guitar: B4:2 D5:2 ~E5:2 G5!:6 E5:2 D5:2 B4:2 ~A4:4 G4:2`
+  },
+  pop: {
+    name: "Pop song",
+    score: `tempo 112
+swing 0
+hall 1.8
+echo 0.75 30
+song Intro Verse1 Lift Chorus Verse2 Lift Chorus Bridge Chorus Outro
+track Kick: kick level=88 reverb=0
+track Clap: clap level=60
+track Hat: hat level=46 pan=15
+track Crash: crash level=42 pan=-15 reverb=30
+track Bass: bass level=78 reverb=0
+track Guitar: clean-guitar level=50 pan=-35 echo=20
+track Keys: keys level=52 pan=20 reverb=20
+track Pad: pad level=40 reverb=35
+track Voice: soul-voice level=70 echo=12 reverb=22
+track Harmony: choir-oo level=42 pan=25 reverb=30
+[Intro 4 bars]
+Hat: ..x...x...x...x.
+Guitar: E4:2 B4:2 G#4:2 B4:2 E5:2 B4:2 G#4:4 | E4:2 A4:2 C#5:2 A4:2 E5:2 C#5:2 A4:4
+Pad: @E:16 | @A:16
+[Verse1 8 bars]
+Kick: x.......x.x.....
+Clap: ....x.......x...
+Hat: x.x.x.x.x.x.x.x. | x.x.x.x.x.x.x.xx
+Bass: E2:3 E2:3 E2:2 B1:4 E2:4 | A1:3 A1:3 A1:2 E2:4 A1:4 | C#2:3 C#2:3 C#2:2 G#1:4 C#2:4 | A1:3 A1:3 A1:2 B1:4 B1:4
+Keys: .:4 @E:4 .:4 @E:4 | .:4 @A:4 .:4 @A:4 | .:4 @C#m:4 .:4 @C#m:4 | .:4 @A:4 .:4 @B:4
+Voice: .:2 G#4:2 G#4:2 A4:2 B4:4 G#4:4 | F#4:2 E4:6 .:8 | .:2 E4:2 G#4:2 B4:2 C#5:4 B4:4 | A4:4 G#4:2 F#4:6 .:4 | .:2 G#4:2 G#4:2 A4:2 B4:4 E5:4 | C#5:2 B4:6 .:8 | .:2 E4:2 G#4:2 B4:2 C#5:2 B4:2 G#4:4 | A4:2 G#4:2 F#4:8 .:4
+[Verse2 8 bars]
+Kick: x.......x.x..... | x..x....x.x.....
+Clap: ....x.......x...
+Hat: x.xxx.x.x.xxx.x. | x.xxx.x.x.x.x.xx
+Bass: E2:3 E2:3 E2:2 B1:4 E2:4 | A1:3 A1:3 A1:2 E2:4 A1:4 | C#2:3 C#2:3 C#2:2 G#1:4 C#2:4 | A1:3 A1:3 A1:2 B1:4 B1:4
+Guitar: .:12 B4:2 E5:2 | .:12 A4:2 C#5:2 | .:12 G#4:2 C#5:2 | .:12 A4:2 B4:2
+Keys: .:4 @E:4 .:4 @E:4 | .:4 @A:4 .:4 @A:4 | .:4 @C#m:4 .:4 @C#m:4 | .:4 @A:4 .:4 @B:4
+Voice: B4:2 B4:2 G#4:2 A4:2 B4:6 .:2 | C#5:2 B4:2 A4:2 G#4:2 E4:8 | .:2 G#4:2 C#5:2 C#5:2 D#5:2 C#5:2 G#4:4 | A4:4 B4:2 F#4:6 .:4 | B4:2 B4:2 G#4:2 A4:2 B4:4 E5:4 | E5:2 C#5:2 B4:2 A4:2 C#5:8 | .:2 G#4:2 C#5:2 E5:2 D#5:4 C#5:4 | C#5:2 B4:2 A4:2 B4:6 .:4
+Harmony: @E:16 | @A:16 | @C#m:16 | @A:8 @B:8
+[Lift 4 bars]
+Kick: x...x...x...x... | % | % | x.x.x.x.xxxxxxxx
+Clap: . | . | ....x.......x... | ....x...x.x.xxxx
+Hat: x.x.x.x.x.x.x.x.
+Bass: F#1:16 | G#1:16 | A1:16 | B1:16
+Keys: @F#m:4 @F#m:4 @F#m:4 @F#m:4 | @C#m/G#:4 @C#m/G#:4 @C#m/G#:4 @C#m/G#:4 | @A:4 @A:4 @A:4 @A:4 | @Bsus4:8 @B:8
+Pad: @F#m:16 | @C#m:16 | @A:16 | @Bsus4:16
+Voice: A4:4 A4:2 G#4:2 A4:4 C#5:4 | B4:4 G#4:2 E4:2 G#4:8 | C#5:4 C#5:2 B4:2 C#5:4 E5:4 | F#5:12 .:4
+[Chorus 8 bars]
+Kick: x...x...x...x...
+Clap: ....x.......x... | % | % | ....x.......x.xx
+Hat: x.X.x.X.x.X.x.X.
+Crash: x............... | . | . | . | . | . | . | .
+Bass: A1:2 A2:2 A1:2 A2:2 A1:2 A2:2 A1:2 A2:2 | B1:2 B2:2 B1:2 B2:2 B1:2 B2:2 B1:2 B2:2 | G#1:2 G#2:2 G#1:2 G#2:2 G#1:2 G#2:2 G#1:2 G#2:2 | C#2:2 C#3:2 C#2:2 C#3:2 B1:2 B2:2 G#1:2 G#2:2
+Guitar: .:2 @A:2 .:2 @A:2 .:2 @A:2 .:2 @A:2 | .:2 @B:2 .:2 @B:2 .:2 @B:2 .:2 @B:2 | .:2 @G#m:2 .:2 @G#m:2 .:2 @G#m:2 .:2 @G#m:2 | .:2 @C#m:2 .:2 @C#m:2 .:2 @C#m:2 .:2 @C#m:2
+Keys: @Amaj7:16 | @B:16 | @G#m7:16 | @C#m7:16
+Pad: @A:16 | @B:16 | @G#m:16 | @C#m:16
+Voice: E5!:6 C#5:2 E5:4 F#5:4 | D#5:6 B4:2 F#4:8 | B4:2 B4:2 D#5:4 C#5:2 B4:6 | G#4:4 B4:4 C#5:8 | E5!:6 C#5:2 E5:4 G#5:4 | F#5:6 D#5:2 B4:8 | B4:2 D#5:2 F#5:4 E5:2 D#5:6 | C#5:12 .:4
+Harmony: C#5:16 | B4:16 | G#4:16 | G#4:16
+[Bridge 8 bars]
+Kick: . | . | . | . | x.......x....... | % | x...x...x...x... | x.x.x.x.xxxxxxxx
+Clap: . | . | . | . | . | . | ....x.......x... | ....x...x.x.xxxx
+Bass: F#1:16 | A1:16 | E2:16 | B1:16
+Keys: @F#m9:16 | @Amaj7:16 | @Eadd9:16 | @Bsus4:16
+Pad: @F#m:16 | @A:16 | @E:16 | @B:16
+Voice: .:4 C#5:4 B4:4 A4:4 | G#4:6 A4:2 E4:8 | .:4 B4:4 C#5:4 E5:4 | D#5:4 C#5:4 B4:8 | .:4 C#5:4 E5:4 F#5:4 | G#5:6 E5:2 C#5:8 | E5:4 F#5:4 G#5:4 E5:4 | F#5:16
+Harmony: . | . | . | . | A4:16 | C#5:16 | B4:16 | B4:16
+[Outro 4 bars]
+Hat: ..x...x...x...x. | % | . | .
+Bass: E2:16 | A1:16 | E2:32 | .
+Guitar: E4:2 B4:2 G#4:2 B4:2 E5:2 B4:2 G#4:4 | E4:2 A4:2 C#5:2 A4:2 E5:2 C#5:2 A4:4 | @E:32 | .
+Pad: @E:16 | @A:16 | @E:32 | .
+Voice: .:4 G#4:4 B4:8 | C#5:4 B4:4 A4:8 | G#4?:24 | .`
   }
 } satisfies Pieces

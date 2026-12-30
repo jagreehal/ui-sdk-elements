@@ -4,18 +4,33 @@ import type { ActResult, AgentEntry, AgentStep } from "./AgentBridge"
 
 export type WebMcpTool = { name: string; description: string; inputSchema: string }
 
-/** What the tools take: act steps; query text, within and kind; Pulse's write_score a score and play. */
+/** What the tools take: act steps; query text, within and kind; Pulse's write_score a score, edit_score its changes, and either play. */
 export type ToolInput = {
   steps?: AgentStep[]
   text?: string
   within?: string
   kind?: string
   score?: string
+  changes?: string
   play?: boolean
 }
 
-export type Sounds = { notation: string; instruments: Record<string, string[]>; genres: string[]; example: string }
-export type Written = { ok: boolean; error?: string; tracks?: string[]; bars?: number; seconds?: number }
+export type Sounds = {
+  notation: string
+  advice: string
+  instruments: Record<string, string[]>
+  genres: string[]
+  example: string
+}
+export type Written = {
+  ok: boolean
+  error?: string
+  tracks?: string[]
+  sections?: string[]
+  bars?: number
+  seconds?: number
+  warnings?: string[]
+}
 
 declare global {
   // Pulse declares what it registers with (examples/pulse/webmcp.ts); these are what a browser agent calls.
@@ -116,6 +131,11 @@ export class WebMcp {
 
   async writeScore(score: string, play = false): Promise<Written> {
     const result: Written = JSON.parse(await this.#call("write_score", { score, play }))
+    return result
+  }
+
+  async editScore(changes: string, play = false): Promise<Written> {
+    const result: Written = JSON.parse(await this.#call("edit_score", { changes, play }))
     return result
   }
 

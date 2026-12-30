@@ -1,7 +1,7 @@
 import { renderSong } from "./export.ts"
 import { INSTRUMENTS, isInstrument, type InstrumentId } from "./instruments.ts"
 import { LOUDNESS } from "./loudness.ts"
-import { emptySong, newTrack } from "./score.ts"
+import { emptySong, newTrack, type Note } from "./score.ts"
 
 // Runs in a browser for scripts/pulse-loudness.ts, which writes loudness.ts from what this returns.
 
@@ -49,7 +49,8 @@ async function loudest(id: InstrumentId) {
   const song = emptySong()
   song.hall = 0.3
   song.tracks = [{ ...newTrack(id, []), level: LEVEL, reverb: 0 }]
-  song.patterns[0] = [[{ at: 0, len: 12, keys: [INSTRUMENTS[id].home], dynamic: "normal", slide: false }]]
+  const note: Note = { at: 0, len: 12, keys: [INSTRUMENTS[id].home], dynamic: "normal", slide: false }
+  song.sections = [{ name: "A", bars: 1, notes: [[note]] }]
   const audio = await renderSong(song, 0)
   const data = audio.getChannelData(0)
   const size = Math.floor(audio.sampleRate * 0.12)

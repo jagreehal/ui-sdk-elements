@@ -11,8 +11,12 @@ import {
   octaveKeys,
   octaveNames,
   randomBar,
+  removeSection,
+  removeTrack,
+  setBars,
   setKey,
   setMeter,
+  setOwn,
   setSteps,
   setTempo
 } from "./edit.ts"
@@ -24,27 +28,36 @@ import { INSTRUMENT_GROUPS, INSTRUMENTS, isInstrument, isPitched } from "./instr
 import { fromHash, toHash } from "./link.ts"
 import { dial, groups, items, select } from "./markup.ts"
 import {
+  addTrack,
   barOf,
-  barSeconds,
   formatNotes,
   formatOrder,
   formatScore,
+  freeName,
+  inBar,
   isKit,
   isMeter,
   isOwn,
-  meterOf,
+  isSectionName,
+  MAX_SECTIONS,
   MAX_TRACKS,
+  meterOf,
   METERS,
+  newSection,
   newTrack,
   parseNotes,
   parseOrder,
   parseScore,
-  PATTERNS,
   ScoreError,
+  setInstrument,
   SETTINGS,
+  songBars,
+  songSeconds,
   tempoOf,
+  withBar,
   type Dynamic,
   type Note,
+  type Section,
   type Setting,
   type Song
 } from "./score.ts"
@@ -77,18 +90,26 @@ function onChange<T>(target: HTMLElement, type: string, listener: (change: Chang
 /* —— State: one song, and where the person is in it —— */
 
 let song: Song = parseScore(GENRES.pulse.score)
+/** The open section, and which of its bars the grids show. */
 let current = 0
+let view = 0
 let selected = 0
 let octave = 4
-/** The meter the grids are drawn for; a pattern can have its own. */
+/** The meter the grids are drawn for; a section can have its own. */
 let shownMeter = song.meter
-let playhead = { step: -1, pattern: 0 }
+let shownSections = ""
+let shownBars = 0
+let playhead = { step: -1, section: 0 }
 const brush: Brush = { len: 2, dynamic: "normal" }
 const engine = new Engine(song)
 const grid = $<GridProps>("#grid")
 const roll = $<GridProps>("#roll")
 
-const notesAt = (row: number) => song.patterns[current]![row]!
+const section = () => song.sections[current]!
+/** A track's notes in the bar on show, counted from its bar line. */
+const notesAt = (row: number) => inBar(section().notes[row]!, barOf(song, current).steps, view)
+const writeBar = (row: number, notes: Note[]) =>
+  (section().notes[row] = withBar(section().notes[row]!, barOf(song, current).steps, view, notes))
 const homeOf = (row: number) => INSTRUMENTS[song.tracks[row]!.instrument].home
 
 /* —— Saving: the URL and undo both hold the score —— */
@@ -126,14 +147,15 @@ function undo() {
   toast("Undone")
 }
 
-const isWritten = (rows: Note[][]) => rows.some((notes) => notes.length)
-/** Where a song begins: its first bar, or the first pattern with notes when it has no order. */
-const firstPattern = (from: Song) => from.order[0] ?? Math.max(0, from.patterns.findIndex(isWritten))
+const isWritten = ({ notes }: Section) => notes.some((row) => row.length)
+/** Where a song begins: the first in its order, or the first section with notes when it has no order. */
+const firstSection = (from: Song) => from.order[0] ?? Math.max(0, from.sections.findIndex(isWritten))
 
 /** Opens another song, from its first bar if music is playing. The one before it stays in undo. */
 function open(next: Song) {
   if (saved) flush()
-  current = firstPattern(next)
+  current = firstSection(next)
+  view = 0
   show(next)
   engine.restart()
   flush()
@@ -144,15 +166,15 @@ function show(next: Song) {
   song = next
   engine.song = song
   engine.refresh()
-  if (!isWritten(song.patterns[current]!)) current = firstPattern(song)
-  engine.pattern = current
+  if (!song.sections[current]) current = firstSection(song)
+  engine.section = current
   selected = Math.min(selected, song.tracks.length - 1)
   showSong()
 }
 
 /** After an edit to notes: what's on the page, the sound and the link all follow. */
 function edited() {
-  showPattern(current)
+  showBar(current)
   save()
 }
 
@@ -165,11 +187,6 @@ $("#meter-slot").innerHTML = select(
   items(Object.keys(METERS).map((value) => ({ value, label: value }))),
   "4/4"
 )
-$("#pattern").innerHTML =
-  "<ui-segmented-control-indicator></ui-segmented-control-indicator>" +
-  [...PATTERNS]
-    .map((letter, i) => `<ui-segmented-control-item value="${i}">${letter}</ui-segmented-control-item>`)
-    .join("")
 $("#instrument-slot").innerHTML = select("instrument", "Instrument", groups(INSTRUMENT_GROUPS), "kick")
 $("#length-slot").innerHTML = select(
   "length",
@@ -195,11 +212,12 @@ function showSong() {
   setValue("#echo", song.echo)
   setValue("#feedback", song.feedback)
   setValue("#hall", song.hall)
-  setValue("#order", formatOrder(song.order))
+  setValue("#order", formatOrder(song.order, song.sections))
+  showSections()
   showTracks()
 }
 
-/** The steps grid and the rulers, for the open pattern's meter. */
+/** The steps grid and the rulers, for the open section's meter. */
 function showGrid() {
   const { steps, beat } = barOf(song, current)
   shownMeter = meterOf(song, current)
@@ -271,7 +289,7 @@ function showTrack(row: number) {
   $("#roll-panel").hidden = !pitched
   $("#roll-note").hidden = pitched
   showRoll()
-  showPattern(current)
+  showBar(current)
 }
 
 function showRoll() {
@@ -280,24 +298,48 @@ function showRoll() {
   roll.tracks = names
 }
 
-/** The open pattern in both grids and as text. */
-function showPattern(index: number) {
+const choices = (labels: string[]) =>
+  "<ui-segmented-control-indicator></ui-segmented-control-indicator>" +
+  labels.map((label, i) => `<ui-segmented-control-item value="${i}">${label}</ui-segmented-control-item>`).join("")
+
+/** The section picker. Redrawn only when a name changes, so choosing one keeps the keyboard where it is. */
+function showSections() {
+  const names = song.sections.map(({ name }) => name)
+  if (names.join() !== shownSections) $("#section").innerHTML = choices(names)
+  shownSections = names.join()
+}
+
+/** One bar of a section, in both grids and as text. */
+function showBar(index: number, bar = view) {
   current = index
-  engine.pattern = index
+  const { name, bars, notes } = section()
+  view = Math.min(bar, bars - 1)
+  engine.section = index
   if (meterOf(song, index) !== shownMeter) {
     showGrid()
     showRoll()
   }
-  setValue("#pattern", String(index))
+  setValue("#section", String(index))
+  if (bars !== shownBars) $("#bar").innerHTML = choices(Array.from({ length: bars }, (_, i) => String(i + 1)))
+  shownBars = bars
+  $("#bar-panel").hidden = bars === 1
+  setValue("#bar", String(view))
+  setValue("#bars", bars)
+  if (!$("#name").contains(document.activeElement)) {
+    setValue("#name", name)
+    showProblem("#name-field")
+  }
   setValue("#tempo", tempoOf(song, index))
   setValue("#meter", shownMeter)
   $<{ pressed: boolean }>("#own").pressed = isOwn(song, index)
   const { steps } = barOf(song, index)
-  const all = song.patterns[index]!.map((notes, row) => cells(notes, steps, () => [row]))
+  // Every note counted from this bar line, so one held over from an earlier bar still shows.
+  const from = (row: number) => notes[row]!.map((note) => ({ ...note, at: note.at - view * steps }))
+  const all = song.tracks.map((_, row) => cells(from(row), steps, () => [row]))
   grid.value = all.flatMap((track) => track.starts)
   grid.held = all.flatMap((track) => track.held)
   const keys = octaveKeys(octave)
-  const mine = cells(notesAt(selected), steps, (note) =>
+  const mine = cells(from(selected), steps, (note) =>
     note.keys.map((key) => keys.indexOf(Math.floor(key))).filter((row) => row >= 0)
   )
   roll.value = mine.starts
@@ -311,7 +353,7 @@ function showPattern(index: number) {
 }
 
 function showPlayhead() {
-  const step = playhead.pattern === current ? playhead.step : -1
+  const step = playhead.section === current ? playhead.step - view * barOf(song, current).steps : -1
   grid.playhead = step
   roll.playhead = step
 }
@@ -361,7 +403,7 @@ function setPlaying(playing: boolean) {
     }, 500)
   } else {
     engine.stop()
-    playhead = { step: -1, pattern: current }
+    playhead = { step: -1, section: current }
     showPlayhead()
     $("#where").textContent = ""
   }
@@ -372,10 +414,16 @@ function advance() {
   if (!reached) return
   playhead = reached
   const inOrder = song.order.length > 0 && !engine.loop
-  $("#where").textContent = inOrder ? `Bar ${reached.bar + 1} of ${song.order.length}` : ""
+  const played = song.sections[reached.section]
+  if (!played) return
+  const bar = Math.floor(reached.step / barOf(song, reached.section).steps)
+  const before = song.order.slice(0, reached.turn).reduce((sum, index) => sum + song.sections[index]!.bars, 0)
+  const name = played.name.length > 1 ? `, ${played.name}` : ""
+  $("#where").textContent = inOrder ? `Bar ${before + bar + 1} of ${songBars(song, current)}${name}` : ""
   // The page turns with the music, unless someone is in the middle of writing.
   const writing = $("#steps").contains(document.activeElement) || $("#notes").contains(document.activeElement)
-  if (inOrder && reached.pattern !== current && !writing) return showPattern(reached.pattern)
+  const turned = inOrder ? reached.section !== current || bar !== view : reached.section === current && bar !== view
+  if (turned && !writing) return showBar(reached.section, bar)
   showPlayhead()
 }
 
@@ -393,12 +441,19 @@ function openGenre(id: string) {
 }
 
 function randomize() {
-  song.patterns[current] = randomBar(song, current)
+  for (const [row, notes] of randomBar(song, current).entries()) writeBar(row, notes)
   edited()
-  toast(`Pattern ${PATTERNS[current]} randomized`, { description: "Press R again, or shape it by hand." })
+  toast(`${place()} randomized`, { description: "Press R again, or shape it by hand." })
 }
 
+/** The bar on show, by name. */
+const place = () => (section().bars > 1 ? `${section().name}, bar ${view + 1}` : section().name)
+
+/** A long take is hundreds of megabytes of audio in memory. */
+const LONGEST_EXPORT = 15 * 60
+
 async function exportWav() {
+  if (songSeconds(song, current) > LONGEST_EXPORT) return void toast("A WAV can hold up to 15 minutes")
   toast("Rendering your song")
   const url = URL.createObjectURL(toWav(await renderSong(song, current)))
   const link = Object.assign(document.createElement("a"), { href: url, download: "pulse.wav" })
@@ -417,28 +472,47 @@ async function share() {
 }
 
 function writeScore(text: string, play: boolean) {
-  const next = parseScore(text)
-  open(next)
+  open(parseScore(text))
   if (play) setPlaying(true)
-  const order = next.order.length ? next.order : [current]
-  const bars = order.length
-  const seconds = Math.round(order.reduce((sum, pattern) => sum + barSeconds(next, pattern), 0))
-  return { tracks: next.tracks.map((track) => track.name), bars, seconds }
+}
+
+/** Changes the parts of the song the text names. Music that is playing carries on. */
+function editScore(text: string, play: boolean) {
+  const next = parseScore(text, song)
+  flush()
+  show(next)
+  flush()
+  if (play) setPlaying(true)
+}
+
+function addSection(next: Section) {
+  if (song.sections.length === MAX_SECTIONS) return void toast(`A song has up to ${MAX_SECTIONS} sections`)
+  song.sections.push(next)
+  showSections()
+  showBar(song.sections.length - 1, 0)
+  save()
+  toast(`${next.name} added`, {
+    description: song.order.length ? "Add its name to the song order to hear it in the song." : undefined
+  })
 }
 
 const actions = {
   randomize,
-  "copy-next": () => {
-    const next = (current + 1) % PATTERNS.length
-    song.patterns[next] = structuredClone(song.patterns[current]!)
-    song.changes[next] = { ...song.changes[current] }
-    save()
-    toast(`Copied ${PATTERNS[current]} to ${PATTERNS[next]}`)
-  },
+  add: () => addSection(newSection(freeName(song.sections), song.tracks.length)),
+  duplicate: () => addSection({ ...structuredClone(section()), name: freeName(song.sections, section().name) }),
   clear: () => {
-    song.patterns[current] = song.tracks.map(() => [])
+    section().notes = song.tracks.map(() => [])
     edited()
-    toast(`Pattern ${PATTERNS[current]} cleared`)
+    toast(`${section().name} cleared`)
+  },
+  remove: () => {
+    if (song.sections.length === 1) return void toast("A song needs at least one section")
+    const { name } = section()
+    removeSection(song, current)
+    current = Math.max(0, current - 1)
+    showSong()
+    save()
+    toast(`${name} removed`, { description: "Undo brings it back." })
   },
   undo,
   share,
@@ -460,20 +534,36 @@ function wireTransport() {
     edited()
   })
   onChange<boolean>($("#own"), "pressedchange", ({ value }) => {
-    const [tempo, meter] = [tempoOf(song, current), meterOf(song, current)]
-    song.changes[current] = value ? { tempo, meter } : {}
-    // Back on the song's meter, a longer bar loses what no longer fits.
-    if (!value) setMeter(song, current, song.meter)
+    setOwn(song, current, value)
     edited()
   })
-  onChange<string>($("#pattern"), "valuechange", ({ value }) => showPattern(Number(value)))
+  onChange<string>($("#section"), "valuechange", ({ value }) => showBar(Number(value), 0))
+  onChange<string>($("#bar"), "valuechange", ({ value }) => showBar(current, Number(value)))
+  onChange<number>($("#bars"), "valuechange", ({ value }) => {
+    setBars(song, current, value)
+    edited()
+  })
+  onChange<string>($("#name"), "valuechange", ({ value }) =>
+    attempt("#name-field", () => {
+      const name = value.trim()
+      if (!isSectionName(name)) throw new ScoreError("Start with a letter, then letters, digits or -, up to 16")
+      if (song.sections.some((other) => other !== section() && other.name.toLowerCase() === name.toLowerCase()))
+        throw new ScoreError(`Another section is named ${name}`)
+      section().name = name
+      showSections()
+      setValue("#section", String(current))
+      setValue("#order", formatOrder(song.order, song.sections))
+      save()
+    })
+  )
+  $("#name").addEventListener("focusout", () => setTimeout(() => showBar(current)))
   onChange<boolean>($("#loop"), "pressedchange", ({ value }) => {
     engine.loop = value
     $("#where").textContent = ""
   })
   onChange<string>($("#order"), "valuechange", ({ value }) =>
     attempt("#order-field", () => {
-      song.order = parseOrder(value)
+      song.order = parseOrder(value, song.sections)
       save()
     })
   )
@@ -483,7 +573,7 @@ function wireTransport() {
     setValue("#kit", value)
     toast(`${value[0]!.toUpperCase()}${value.slice(1)} kit`)
   })
-  for (const menu of ["#pattern-menu", "#song-menu"])
+  for (const menu of ["#section-menu", "#song-menu"])
     onChange<string>($(menu), "action", ({ value }) => {
       if (isAction(value)) void actions[value]()
     })
@@ -493,7 +583,7 @@ function wireNotes() {
   onChange<string[]>(grid, "valuechange", ({ value, reason }) => {
     for (const { row, steps, isNew } of changedRows(grid.value, value)) {
       const len = isPitched(song.tracks[row]!.instrument) ? brush.len : 1
-      song.patterns[current]![row] = setSteps(notesAt(row), steps, homeOf(row), { ...brush, len })
+      writeBar(row, setSteps(notesAt(row), steps, homeOf(row), { ...brush, len }))
       audition(row, notesAt(row).find(isNew), reason)
     }
     edited()
@@ -502,7 +592,7 @@ function wireNotes() {
     const keys = octaveKeys(octave)
     for (const { row, steps, isNew } of changedRows(roll.value, value)) {
       const key = keys[row]!
-      song.patterns[current]![selected] = setKey(notesAt(selected), key, steps, brush)
+      writeBar(selected, setKey(notesAt(selected), key, steps, brush))
       const added = notesAt(selected).find((note) => note.keys.includes(key) && isNew(note))
       audition(selected, added && { ...added, keys: [key] }, reason)
     }
@@ -511,27 +601,22 @@ function wireNotes() {
   onChange<string>($("#line"), "valuechange", ({ value }) =>
     attempt("#line-field", () => {
       const { steps } = barOf(song, current)
-      song.patterns[current]![selected] = parseNotes(value, steps, homeOf(selected))
+      writeBar(selected, parseNotes(value, steps, homeOf(selected)))
       edited()
     })
   )
   // Leaving the field settles it: what was typed becomes the notation the song keeps.
-  $("#line").addEventListener("focusout", () => setTimeout(() => showPattern(current)))
+  $("#line").addEventListener("focusout", () => setTimeout(() => showBar(current)))
 
   onChange<string>($("#instrument"), "valuechange", ({ value }) => {
     if (!isInstrument(value)) return
     const track = song.tracks[selected]!
-    const from = homeOf(selected)
     const taken = song.tracks.filter((other) => other !== track).map((other) => other.name)
     // A track named after its instrument follows it. A name the person chose stays.
     const usual = INSTRUMENTS[track.instrument].name
     if (track.name.replace(/ \d+$/, "") === usual) track.name = newTrack(value, taken).name
-    track.instrument = value
-    // A row that only plays the old home note is a rhythm, so it moves to the new one. A melody keeps its pitches.
+    setInstrument(song, selected, value)
     const home = homeOf(selected)
-    for (const rows of song.patterns)
-      if (rows[selected]!.every((note) => note.keys.length === 1 && note.keys[0] === from))
-        rows[selected] = rows[selected]!.map((note) => ({ ...note, keys: [home] }))
     engine.refresh()
     showTracks()
     save()
@@ -541,7 +626,7 @@ function wireNotes() {
     octave = Number(value)
     setValue("#octave", value)
     showRoll()
-    showPattern(current)
+    showBar(current)
   })
   onChange<string>($("#length"), "valuechange", ({ value }) => {
     brush.len = Number(value)
@@ -555,8 +640,7 @@ function wireNotes() {
       "piano",
       song.tracks.map((other) => other.name)
     )
-    song.tracks.push(track)
-    for (const rows of song.patterns) rows.push([])
+    addTrack(song, track)
     selected = song.tracks.length - 1
     engine.refresh()
     showTracks()
@@ -565,13 +649,13 @@ function wireNotes() {
   })
   $("#remove-track button").addEventListener("click", () => {
     if (song.tracks.length === 1) return void toast("A song needs at least one track")
-    const [track] = song.tracks.splice(selected, 1)
-    for (const rows of song.patterns) rows.splice(selected, 1)
+    const { name } = song.tracks[selected]!
+    removeTrack(song, selected)
     selected = Math.max(0, selected - 1)
     engine.refresh()
     showTracks()
     save()
-    toast(`${track!.name} removed`, { description: "Undo brings it back." })
+    toast(`${name} removed`, { description: "Undo brings it back." })
   })
 }
 
@@ -631,10 +715,12 @@ async function boot() {
   addEventListener("hashchange", openLink)
 
   registerShortcut("p", () => setPlaying(!$<{ pressed: boolean }>("#play").pressed), { description: "Play or stop" })
-  registerShortcut("r", randomize, { description: "Randomize the pattern" })
+  registerShortcut("r", randomize, { description: "Randomize the bar" })
   registerShortcut("u", undo, { description: "Undo" })
   for (const n of [1, 2, 3, 4, 5, 6, 7, 8])
-    registerShortcut(String(n), () => showPattern(n - 1), { description: `Pattern ${PATTERNS[n - 1]}` })
+    registerShortcut(String(n), () => song.sections[n - 1] && showBar(n - 1, 0), {
+      description: `Section ${n}`
+    })
 
   requestAnimationFrame(frame)
 
@@ -642,8 +728,9 @@ async function boot() {
   const agent = createAgent({ allow: (step) => (step.confirm ? window.confirm(step.confirm) : true) })
   registerTools(agent, { allow: () => true })
   const composer = {
-    read: () => ({ score: formatScore(song), playing: engine.playing, openPattern: PATTERNS[current]! }),
-    write: writeScore
+    state: () => ({ song, open: current, playing: engine.playing }),
+    write: writeScore,
+    edit: editScore
   }
   registerMusicTools(composer)
   Object.assign(window, { pulse: { agent, engine, setPlaying, composer } })

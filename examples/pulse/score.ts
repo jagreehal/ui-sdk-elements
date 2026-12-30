@@ -1,4 +1,4 @@
-import { INSTRUMENTS, isInstrument, type InstrumentId } from "./instruments.ts"
+import { findInstrument, INSTRUMENTS, similarInstruments, type InstrumentId } from "./instruments.ts"
 
 // The whole song as plain text. The grid, the note editor, share links, genres and agents all read and write this.
 
@@ -24,10 +24,11 @@ export const KITS = ["analog", "crisp", "dust"] as const
 export type Kit = (typeof KITS)[number]
 export const isKit = (text: string | null): text is Kit => KITS.some((kit) => kit === text)
 
-export const PATTERNS = "ABCDEFGHIJKLMNOP"
-export const MAX_TRACKS = 16
-const MAX_BARS = 128
-const MAX_LENGTH = 96
+export const MAX_TRACKS = 24
+export const MAX_SECTIONS = 64
+export const MAX_BARS = 32
+const MAX_ORDER = 256
+const MAX_LENGTH = 896
 /** A0, the lowest key on a piano. */
 export const LOWEST_KEY = 21
 
@@ -57,24 +58,30 @@ export type Song = {
   feedback: number
   /** Reverb length in seconds. */
   hall: number
-  /** Pattern indexes, played in turn. Empty: the open pattern loops. */
+  /** Section indexes, played in turn. Empty: the open section loops. */
   order: number[]
   tracks: Track[]
-  /** patterns[pattern][track] */
-  patterns: Note[][][]
-  /** Where a pattern leaves the song's tempo or meter: a recitative, a 7/8 riff, a last slow bar. */
-  changes: Change[]
+  sections: Section[]
 }
-export type Change = { tempo?: number; meter?: Meter }
+/** A verse, a chorus or a single bar. It can leave the song's tempo or meter: a recitative, a 7/8 riff, a slow end. */
+export type Section = { name: string; bars: number; tempo?: number; meter?: Meter; notes: Note[][] }
 
-/** Whether a pattern keeps its own tempo and meter, so changing them there leaves the rest of the song alone. */
-export const isOwn = (song: Song, pattern: number) =>
-  Boolean(song.changes[pattern]?.meter ?? song.changes[pattern]?.tempo)
-export const meterOf = (song: Song, pattern: number) => song.changes[pattern]?.meter ?? song.meter
-export const tempoOf = (song: Song, pattern: number) => song.changes[pattern]?.tempo ?? song.tempo
-export const barOf = (song: Song, pattern: number) => METERS[meterOf(song, pattern)]
-/** How long one pattern lasts, in seconds. */
-export const barSeconds = (song: Song, pattern: number) => (barOf(song, pattern).steps * 15) / tempoOf(song, pattern)
+/** Whether a section keeps its own tempo and meter, so changing them there leaves the rest of the song alone. */
+export const isOwn = (song: Song, section: number) =>
+  Boolean(song.sections[section]?.meter ?? song.sections[section]?.tempo)
+export const meterOf = (song: Song, section: number) => song.sections[section]?.meter ?? song.meter
+export const tempoOf = (song: Song, section: number) => song.sections[section]?.tempo ?? song.tempo
+export const barOf = (song: Song, section: number) => METERS[meterOf(song, section)]
+/** A section's length in steps. */
+export const lengthOf = (song: Song, section: number) => barOf(song, section).steps * song.sections[section]!.bars
+export const sectionSeconds = (song: Song, section: number) => (lengthOf(song, section) * 15) / tempoOf(song, section)
+
+/** The sections a song plays, in turn. One without an order plays the open section. */
+export const playOrder = (song: Song, open: number) => (song.order.length ? song.order : [open])
+export const songBars = (song: Song, open: number) =>
+  playOrder(song, open).reduce((sum, section) => sum + song.sections[section]!.bars, 0)
+export const songSeconds = (song: Song, open: number) =>
+  playOrder(song, open).reduce((sum, section) => sum + sectionSeconds(song, section), 0)
 
 export class ScoreError extends Error {}
 
@@ -176,7 +183,7 @@ export function parseNotes(text: string, steps: number, home: number): Note[] {
   }
   let at = 0
   for (const token of line.split(/\s+/)) {
-    const match = /^(~?)([^~:!?]+)([!?]?)(?::(\d{1,4})(?:\/([1-9]\d?))?)?$/.exec(token)
+    const match = /^(~?)([^~:!?]+)([!?]?)(?::(\d{1,5})(?:\/([1-9]\d?))?)?$/.exec(token)
     if (!match) throw new ScoreError(`Can't read "${token}". Write a note, then ! or ?, then :length, like E4!:4`)
     const head = match[2]!
     const divide = Number(match[5] ?? 1)
@@ -226,6 +233,66 @@ export function tidy(notes: Note[]): Note[] {
   })
 }
 
+/**
+ * One track of a section. `|` separates bars, and each bar starts on its bar line however the one before it counted up.
+ * `%` repeats the bar before. A line shorter than the section starts over, so one bar of drums fills a verse.
+ */
+export function parseLine(text: string, steps: number, bars: number, home: number): Note[] {
+  const written: Note[][] = []
+  for (const [i, bar] of splitBars(text).entries()) {
+    const repeat = /^%(?::(\d{1,2}))?$/.exec(bar)
+    if (!repeat) {
+      try {
+        written.push(parseNotes(bar, steps, home))
+      } catch (error) {
+        if (!(error instanceof ScoreError) || bars === 1) throw error
+        throw new ScoreError(`Bar ${i + 1}: ${error.message}`, { cause: error })
+      }
+      continue
+    }
+    const last = written.at(-1)
+    if (!last) throw new ScoreError("% repeats the bar before it, so it can't come first")
+    for (let n = 0; n < Number(repeat[1] ?? 1); n++) written.push(last)
+  }
+  if (written.length > bars) throw new ScoreError(`${written.length} bars in a section of ${bars}`)
+  return tidy(
+    Array.from({ length: bars }, (_, bar) =>
+      written[bar % written.length]!.map((note) => ({ ...note, at: toTicks(note.at + bar * steps) }))
+    ).flat()
+  )
+}
+
+const splitBars = (text: string) =>
+  text
+    .trim()
+    .replace(/^\||\|$/g, "")
+    .split("|")
+    .map((bar) => bar.trim())
+
+/** The notes that start in one bar, counted from its bar line. */
+export const inBar = (notes: Note[], steps: number, bar: number) =>
+  notes
+    .filter((note) => Math.floor(note.at / steps) === bar)
+    .map((note) => ({ ...note, at: toTicks(note.at - bar * steps) }))
+
+/** The notes with one bar replaced. */
+export const withBar = (notes: Note[], steps: number, bar: number, next: Note[]) =>
+  tidy([
+    ...notes.filter((note) => Math.floor(note.at / steps) !== bar),
+    ...next.map((note) => ({ ...note, at: toTicks(note.at + bar * steps) }))
+  ])
+
+export function formatLine(notes: Note[], steps: number, bars: number, home: number): string {
+  const written = Array.from({ length: bars }, (_, bar) => formatNotes(inBar(notes, steps, bar), steps, home))
+  // The shortest run of bars that fills the section by starting over.
+  let run = 1
+  while (written.some((bar, i) => bar !== written[i % run])) run++
+  return written
+    .slice(0, run)
+    .map((bar, i) => (i && bar === written[i - 1] ? "%" : bar))
+    .join(" | ")
+}
+
 /* —— The song —— */
 
 const NAME = /^[\p{L}\p{N}][\p{L}\p{N} '-]{0,23}$/u
@@ -257,8 +324,12 @@ function parseTrack(text: string, taken: string[]): Track {
     throw new ScoreError("Write a track as `track Name: instrument`; a name is up to 24 letters, digits and spaces")
   if (taken.some((other) => other.toLowerCase() === name.toLowerCase()))
     throw new ScoreError(`Two tracks are named ${name}`)
-  if (!isInstrument(instrument)) throw new ScoreError(`No instrument "${instrument}"`)
-  const track = { ...newTrack(instrument, []), name }
+  const found = findInstrument(instrument)
+  if (!found) {
+    const similar = similarInstruments(instrument)
+    throw new ScoreError(`No instrument "${instrument}"${similar.length ? `. Close: ${similar.join(", ")}` : ""}`)
+  }
+  const track = { ...newTrack(found, []), name }
   for (const setting of settings) {
     const [key = "", value] = setting.split("=")
     if (setting === "mute") track.muted = true
@@ -268,17 +339,53 @@ function parseTrack(text: string, taken: string[]): Track {
   return track
 }
 
-export function parseOrder(text: string): number[] {
-  const letters = [...text.toUpperCase().replace(/[\s,]/g, "")]
-  if (letters.length > MAX_BARS) throw new ScoreError(`A song is up to ${MAX_BARS} bars`)
-  return letters.map((letter) => {
-    const index = PATTERNS.indexOf(letter)
-    if (index < 0) throw new ScoreError(`"${letter}" is not a pattern. Patterns are A to P, like AABA`)
-    return index
-  })
+const SECTION_NAME = /^\p{L}[\p{L}\p{N}-]{0,15}$/u
+export const isSectionName = (text: string) => SECTION_NAME.test(text)
+/** People write "Verse 1"; the name is Verse1. A count of bars or a tempo after a name stays apart. */
+const joinNumbers = (text: string) => text.replace(/(\p{L}) +([1-9]|[12]\d|3\d)(?![\d/])(?! *bars?\b)/gu, "$1$2")
+
+const findSection = (sections: Section[], name: string) =>
+  sections.findIndex((section) => section.name.toLowerCase() === name.toLowerCase())
+
+/** Section names with spaces between, like `Verse Chorus Verse`. One-letter names can run together: AABA. */
+export function parseOrder(text: string, sections: Section[]): number[] {
+  const order = joinNumbers(text)
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .flatMap((word) => {
+      const whole = findSection(sections, word)
+      const found = whole < 0 ? [...word].map((letter) => findSection(sections, letter)) : [whole]
+      if (found.includes(-1))
+        throw new ScoreError(
+          `"${word}" is not a section. Sections: ${sections.map((section) => section.name).join(", ")}`
+        )
+      return found
+    })
+  if (order.length > MAX_ORDER) throw new ScoreError(`A song plays up to ${MAX_ORDER} sections in turn`)
+  return order
 }
 
-export const formatOrder = (order: number[]) => order.map((index) => PATTERNS[index]).join("")
+export const formatOrder = (order: number[], sections: Section[]) => {
+  const names = order.map((index) => sections[index]!.name)
+  const together = names.join("")
+  return names.every((name) => name.length === 1) && findSection(sections, together) < 0 ? together : names.join(" ")
+}
+
+export const newSection = (name: string, tracks: number): Section => ({
+  name,
+  bars: 1,
+  notes: Array.from({ length: tracks }, () => [])
+})
+
+/** A name no section has yet: the next free letter, or `base` with a number. */
+export function freeName(sections: Section[], base = "") {
+  const letter = base ? undefined : [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find((name) => findSection(sections, name) < 0)
+  if (letter) return letter
+  const stem = (base || "Part").replace(/\d+$/, "").slice(0, 13)
+  let n = 2
+  while (findSection(sections, `${stem}${n}`) >= 0) n++
+  return `${stem}${n}`
+}
 
 export function emptySong(): Song {
   return {
@@ -291,89 +398,208 @@ export function emptySong(): Song {
     hall: 1.8,
     order: [],
     tracks: [],
-    patterns: Array.from(PATTERNS, () => []),
-    changes: Array.from(PATTERNS, () => ({}))
+    sections: []
   }
 }
 
-export function parseScore(text: string): Song {
-  const song = emptySong()
-  let pattern = -1
-  const written = new Set<number>()
-  const lines = text.split(/\r?\n/)
-  const read = (line: string) => {
-    const section = /^\[(.+)\]$/.exec(line)
-    if (section) {
-      const [letter = "", ...words] = section[1]!.trim().split(/\s+/)
-      pattern = PATTERNS.indexOf(letter)
-      if (pattern < 0 || letter.length !== 1) throw new ScoreError("Patterns are [A] to [P]")
-      if (written.has(pattern))
-        throw new ScoreError(`[${letter}] is already written above. Put its tracks together there`)
-      written.add(pattern)
-      const change: Change = {}
-      for (const word of words) {
-        if (isMeter(word)) change.meter = word
-        else change.tempo = numberIn(word, 40, 240, "A pattern's own meter is like 6/8; its tempo")
-      }
-      song.changes[pattern] = change
-      return
-    }
-    if (pattern >= 0) {
-      const colon = line.indexOf(":")
-      const name = line.slice(0, colon).trim().toLowerCase()
-      const row = song.tracks.findIndex((track) => track.name.toLowerCase() === name)
-      if (colon < 0 || row < 0)
-        throw new ScoreError(`No such track here. Tracks: ${song.tracks.map((track) => track.name).join(", ")}`)
-      const { home } = INSTRUMENTS[song.tracks[row]!.instrument]
-      if (song.patterns[pattern]![row])
-        throw new ScoreError(
-          `${song.tracks[row]!.name} is already written in this pattern. Give a second line its own track`
-        )
-      song.patterns[pattern]![row] = parseNotes(line.slice(colon + 1), barOf(song, pattern).steps, home)
-      return
-    }
-    const space = line.search(/\s/)
-    const key = space < 0 ? line : line.slice(0, space)
-    const value = space < 0 ? "" : line.slice(space).trim()
-    if (key === "tempo") song.tempo = numberIn(value, 40, 240, "tempo")
-    else if (key === "swing") song.swing = numberIn(value, 0, 60, "swing")
-    else if (key === "hall") song.hall = numberIn(value, 0.3, 6, "hall")
-    else if (key === "echo") {
-      const [time, feedback] = value.split(/\s+/)
-      song.echo = numberIn(time, 0.25, 2, "echo time")
-      song.feedback = numberIn(feedback, 0, 85, "echo feedback")
-    } else if (key === "meter") {
-      if (!isMeter(value)) throw new ScoreError(`No meter "${value}". Meters: ${Object.keys(METERS).join(", ")}`)
-      song.meter = value
-    } else if (key === "kit") {
-      if (!isKit(value)) throw new ScoreError(`No kit "${value}". Kits: ${KITS.join(", ")}`)
-      song.kit = value
-    } else if (key === "song") song.order = parseOrder(value)
-    else if (key === "track") {
-      if (song.tracks.length === MAX_TRACKS) throw new ScoreError(`A song has up to ${MAX_TRACKS} tracks`)
-      song.tracks.push(
-        parseTrack(
-          value,
-          song.tracks.map((track) => track.name)
-        )
-      )
-    } else
-      throw new ScoreError(`Can't read "${key}". Expected tempo, swing, meter, kit, echo, hall, song, track or [A]`)
+/** Gives a track another instrument. A row that only plays the old home note is a rhythm, so it moves to the new one. */
+export function setInstrument(song: Song, row: number, instrument: InstrumentId) {
+  const track = song.tracks[row]!
+  const from = INSTRUMENTS[track.instrument].home
+  const { home } = INSTRUMENTS[instrument]
+  track.instrument = instrument
+  for (const { notes } of song.sections)
+    if (notes[row]!.every((note) => note.keys.length === 1 && note.keys[0] === from))
+      notes[row] = notes[row]!.map((note) => ({ ...note, keys: [home] }))
+}
+
+export function addTrack(song: Song, track: Track) {
+  song.tracks.push(track)
+  for (const { notes } of song.sections) notes.push([])
+}
+
+/** Runs a change to meters or bar counts, then refits the notes. Each bar keeps its place, and what no longer fits goes. */
+export function refit(song: Song, change: () => void) {
+  const before = song.sections.map((_, index) => barOf(song, index).steps)
+  change()
+  for (const [index, section] of song.sections.entries()) {
+    const from = before[index]!
+    const { steps } = barOf(song, index)
+    section.notes = section.notes.map((notes) =>
+      notes.flatMap((note) => {
+        const bar = Math.floor(note.at / from)
+        const at = note.at - bar * from
+        return bar < section.bars && at < steps ? [{ ...note, at: toTicks(bar * steps + at) }] : []
+      })
+    )
   }
-  for (const [i, raw] of lines.entries()) {
-    const line = raw.trim()
-    if (!line || line.startsWith("#")) continue
+}
+
+type Line = { number: number; text: string }
+type Draft = { header: Line; lines: Line[] }
+
+/** Reads one `[Name 8 bars 7/8 96]` header; what it leaves out stays as `section` has it. */
+function readHeader(text: string, section: Section) {
+  const words = text.replace(/(\d+) *bars?\b/i, (_, bars: string) => {
+    section.bars = numberIn(bars, 1, MAX_BARS, "The number of bars")
+    if (!Number.isInteger(section.bars)) throw new ScoreError("A section has a whole number of bars")
+    return ""
+  })
+  for (const word of words.trim().split(/\s+/).slice(1)) {
+    if (isMeter(word)) section.meter = word
+    else section.tempo = numberIn(word, 40, 240, `Can't read "${word}". After the name: 8 bars, 6/8, and a tempo that`)
+  }
+}
+
+/** Reads a line above the tracks and sections, like `tempo 96`. */
+function readSetting(song: Song, key: string, value: string) {
+  if (key === "tempo") song.tempo = numberIn(value, 40, 240, "tempo")
+  else if (key === "swing") song.swing = numberIn(value, 0, 60, "swing")
+  else if (key === "hall") song.hall = numberIn(value, 0.3, 6, "hall")
+  else if (key === "echo") {
+    const [time, feedback] = value.split(" ")
+    song.echo = numberIn(time, 0.25, 2, "echo time")
+    song.feedback = numberIn(feedback, 0, 85, "echo feedback")
+  } else if (key === "meter") {
+    if (!isMeter(value)) throw new ScoreError(`No meter "${value}". Meters: ${Object.keys(METERS).join(", ")}`)
+    refit(song, () => (song.meter = value))
+  } else if (key === "kit") {
+    if (!isKit(value)) throw new ScoreError(`No kit "${value}". Kits: ${KITS.join(", ")}`)
+    song.kit = value
+  } else
+    throw new ScoreError(
+      `Can't read "${key}". Expected tempo, swing, meter, kit, echo, hall, song, track or a section like [Verse 8 bars]`
+    )
+}
+
+/** Adds a track, or gives the one with its name this instrument and mix. */
+function readTrack(song: Song, value: string, written: Set<string>) {
+  const track = parseTrack(value, [...written])
+  written.add(track.name)
+  const row = song.tracks.findIndex((other) => other.name.toLowerCase() === track.name.toLowerCase())
+  if (row >= 0) {
+    setInstrument(song, row, track.instrument)
+    song.tracks[row] = track
+    return
+  }
+  if (song.tracks.length === MAX_TRACKS) throw new ScoreError(`A song has up to ${MAX_TRACKS} tracks`)
+  addTrack(song, track)
+}
+
+/** Reads `Name: bars` into a section. */
+function readLine(song: Song, index: number, name: string, bars: string, written: Set<number>) {
+  const section = song.sections[index]!
+  const row = song.tracks.findIndex((track) => track.name.toLowerCase() === name)
+  const track = song.tracks[row]
+  if (!track)
+    throw new ScoreError(
+      `No such track here. Tracks: ${song.tracks.map((other) => other.name).join(", ")}. Settings go above the first section`
+    )
+  if (written.has(row))
+    throw new ScoreError(`${track.name} is already written in [${section.name}]. Give a second line its own track`)
+  written.add(row)
+  section.notes[row] = parseLine(bars, barOf(song, index).steps, section.bars, INSTRUMENTS[track.instrument].home)
+}
+
+/** The section a header names, added to the song if it's new, with what the header says about it. */
+function readSection(song: Song, header: string, lines: Line[], written: Set<string>) {
+  const name = header.split(/\s+/)[0]!
+  if (!isSectionName(name))
+    throw new ScoreError(`"${name}" can't name a section. Use a letter, then letters, digits or -, up to 16`)
+  if (written.has(name.toLowerCase()))
+    throw new ScoreError(`[${name}] is already written above. Put its tracks together there`)
+  written.add(name.toLowerCase())
+  let index = findSection(song.sections, name)
+  if (index < 0) {
+    if (song.sections.length === MAX_SECTIONS) throw new ScoreError(`A song has up to ${MAX_SECTIONS} sections`)
+    const section = newSection(name, song.tracks.length)
+    // Without a count in the header, a section is as long as its longest line.
+    section.bars = Math.min(MAX_BARS, Math.max(1, ...lines.map((line) => countBars(line.text))))
+    index = song.sections.push(section) - 1
+  }
+  refit(song, () => readHeader(header, song.sections[index]!))
+  return index
+}
+
+/**
+ * Reads a score. With `base`, the text changes that song: only the settings, tracks and sections it names,
+ * and in a section only the tracks it writes.
+ */
+export function parseScore(text: string, base?: Song): Song {
+  const song = base ? structuredClone(base) : emptySong()
+  const problems: { number: number; message: string }[] = []
+  /** Runs one line's work, keeping what's wrong with it so every mistake is reported at once. */
+  const at = (number: number, run: () => void) => {
     try {
-      read(line)
+      run()
     } catch (error) {
-      if (error instanceof ScoreError) throw new ScoreError(`Line ${i + 1}: ${error.message}`, { cause: error })
-      throw error
+      if (!(error instanceof ScoreError)) throw error
+      problems.push({ number, message: error.message })
     }
   }
-  if (!song.tracks.length) throw new ScoreError("A song needs at least one track, like `track Piano: piano`")
-  for (const rows of song.patterns) for (let row = 0; row < song.tracks.length; row++) rows[row] ??= []
+  const drafts: Draft[] = []
+  const tracks = new Set<string>()
+  /** Tracks whose own line failed, so their notes aren't reported as a second mistake. */
+  const failed = new Set<string>()
+  let order: Line | undefined
+
+  for (const [i, raw] of text.split(/\r?\n/).entries()) {
+    const line = { number: i + 1, text: raw.trim() }
+    if (!line.text || line.text.startsWith("#")) continue
+    const header = /^\[(.+)\]$/.exec(line.text)
+    const [key = "", ...rest] = line.text.split(/\s+/)
+    const value = rest.join(" ")
+    if (header) drafts.push({ header: { ...line, text: joinNumbers(header[1]!.trim()) }, lines: [] })
+    else if (drafts.length) drafts.at(-1)!.lines.push(line)
+    else if (key === "song") order = { ...line, text: value }
+    else if (key === "track") {
+      const name = value.split(":")[0]!.trim().toLowerCase()
+      failed.add(name)
+      at(line.number, () => {
+        readTrack(song, value, tracks)
+        failed.delete(name)
+      })
+    } else at(line.number, () => readSetting(song, key, value))
+  }
+
+  const sections = new Set<string>()
+  for (const { header, lines } of drafts)
+    at(header.number, () => {
+      const index = readSection(song, header.text, lines, sections)
+      const rows = new Set<number>()
+      for (const line of lines) {
+        const [name = "", ...bars] = line.text.split(":")
+        const track = name.trim().toLowerCase()
+        if (!failed.has(track)) at(line.number, () => readLine(song, index, track, bars.join(":"), rows))
+      }
+    })
+
+  if (!song.tracks.length && !failed.size)
+    problems.push({ number: 0, message: "A song needs at least one track, like `track Piano: piano`" })
+  if (order) {
+    const { number, text: names } = order
+    // Links saved before sections had names left empty bars out, so their letters are added back.
+    if (/^[A-P]+$/.test(names) && song.sections.every(({ name }) => name.length === 1))
+      for (const letter of names)
+        if (findSection(song.sections, letter) < 0) song.sections.push(newSection(letter, song.tracks.length))
+    at(number, () => (song.order = parseOrder(names, song.sections)))
+  }
+  if (problems.length) {
+    problems.sort((a, b) => a.number - b.number)
+    const shown = problems.slice(0, 8).map(({ number, message }) => (number ? `Line ${number}: ${message}` : message))
+    if (problems.length > shown.length) shown.push(`And ${problems.length - shown.length} more`)
+    throw new ScoreError(shown.join("\n"))
+  }
+  if (!song.sections.length) song.sections.push(newSection("A", song.tracks.length))
   return song
 }
+
+/** How many bars a line writes out, counting `%:3` as three. */
+const countBars = (line: string) =>
+  splitBars(line.slice(line.indexOf(":") + 1)).reduce(
+    (sum, bar) => sum + Number(/^%:(\d{1,2})$/.exec(bar)?.[1] ?? 1),
+    0
+  )
 
 export function formatScore(song: Song): string {
   const settings = (track: Track) =>
@@ -387,19 +613,17 @@ export function formatScore(song: Song): string {
     `kit ${song.kit}`,
     `echo ${song.echo} ${song.feedback}`,
     `hall ${song.hall}`,
-    ...(song.order.length ? [`song ${formatOrder(song.order)}`] : []),
+    ...(song.order.length ? [`song ${formatOrder(song.order, song.sections)}`] : []),
     ...song.tracks.map(
       (track) => `track ${track.name}: ${track.instrument}${settings(track).join("")}${track.muted ? " mute" : ""}`
     )
   ]
-  for (const [index, rows] of song.patterns.entries()) {
-    const { meter, tempo } = song.changes[index]!
-    if (!rows.some((notes) => notes.length) && !meter && !tempo) continue
-    lines.push(`[${[PATTERNS[index], meter, tempo].filter(Boolean).join(" ")}]`)
-    for (const [row, notes] of rows.entries()) {
+  for (const [index, { name, bars, meter, tempo, notes }] of song.sections.entries()) {
+    lines.push(`[${[name, bars > 1 && `${bars} bars`, meter, tempo].filter(Boolean).join(" ")}]`)
+    for (const [row, line] of notes.entries()) {
       const track = song.tracks[row]!
-      if (notes.length)
-        lines.push(`${track.name}: ${formatNotes(notes, barOf(song, index).steps, INSTRUMENTS[track.instrument].home)}`)
+      const { home } = INSTRUMENTS[track.instrument]
+      if (line.length) lines.push(`${track.name}: ${formatLine(line, barOf(song, index).steps, bars, home)}`)
     }
   }
   return lines.join("\n")

@@ -3,12 +3,33 @@ import test from "node:test"
 import { GENRES, isGenre } from "./genres.ts"
 import { INSTRUMENTS } from "./instruments.ts"
 import { Clock, timeOf } from "./clock.ts"
-import { changedRows, octaveFor, octaveNames, setKey, setMeter, setSteps, setTempo } from "./edit.ts"
-import { barOf, barSeconds, formatNotes, formatScore, newTrack, parseNotes, parseScore, tidy } from "./score.ts"
+import {
+  changedRows,
+  octaveFor,
+  octaveNames,
+  removeSection,
+  setBars,
+  setKey,
+  setMeter,
+  setSteps,
+  setTempo
+} from "./edit.ts"
+import {
+  formatLine,
+  formatNotes,
+  formatScore,
+  lengthOf,
+  newTrack,
+  parseLine,
+  parseNotes,
+  parseScore,
+  sectionSeconds,
+  tidy
+} from "./score.ts"
 
 const lead = (line: string) => `track Lead: piano\n[A]\nLead: ${line}`
 
-test("every genre parses, fits its bars, plays only written patterns and survives a round trip", () => {
+test("every genre parses, fits its bars, plays only written sections and survives a round trip", () => {
   for (const id of Object.keys(GENRES)) {
     assert(isGenre(id))
     let song
@@ -18,10 +39,10 @@ test("every genre parses, fits its bars, plays only written patterns and survive
       throw new Error(`${id}: ${String(error)}`, { cause: error })
     }
     assert.deepEqual(parseScore(formatScore(song)), song, id)
-    for (const [letter, pattern] of song.patterns.entries()) {
-      const { steps } = barOf(song, letter)
-      for (const [row, notes] of pattern.entries()) {
-        const label: string = `${id} ${"ABCDEFGHIJKLMNOP"[letter]} ${song.tracks[row]!.name}`
+    for (const [index, section] of song.sections.entries()) {
+      const steps = lengthOf(song, index)
+      for (const [row, notes] of section.notes.entries()) {
+        const label: string = `${id} ${section.name} ${song.tracks[row]!.name}`
         assert.deepEqual(tidy(notes), notes, `${label}: overlapping notes`)
         const last = notes.at(-1)
         // The longest pieces let a final note ring on, but a miscounted bar lands far outside.
@@ -30,12 +51,12 @@ test("every genre parses, fits its bars, plays only written patterns and survive
     }
     for (const index of song.order)
       assert(
-        song.patterns[index]!.some((notes) => notes.length),
+        song.sections[index]!.notes.some((notes) => notes.length),
         `${id}: empty bar`
       )
     for (const [row, track] of song.tracks.entries())
       assert(
-        song.patterns.some((pattern) => pattern[row]!.length),
+        song.sections.some(({ notes }) => notes[row]!.length),
         `${id}: ${track.name} never plays`
       )
   }
@@ -64,12 +85,12 @@ test("triplets, 32nds and quarter tones are exact, and read back as written", ()
   assert.throws(() => parseNotes("C4:4/5", 16, 60), /divide a length by 2, 3/)
 })
 
-test("a pattern can keep its own tempo and meter", () => {
+test("a section can keep its own tempo and meter", () => {
   const text = "tempo 120\nsong AB\ntrack Lead: tenor\n[A]\nLead: C4:16\n[B 7/8 60]\nLead: D4:14"
   const song = parseScore(text)
-  assert.deepEqual([barSeconds(song, 0), barSeconds(song, 1)], [2, 3.5])
+  assert.deepEqual([sectionSeconds(song, 0), sectionSeconds(song, 1)], [2, 3.5])
   assert.deepEqual(parseScore(formatScore(song)), song)
-  assert.throws(() => parseScore("track Lead: tenor\n[A 9/9]"), /Line 2: .*like 6\/8/)
+  assert.throws(() => parseScore("track Lead: tenor\n[A 9/9]"), /Line 2: Can.t read "9\/9".*6\/8/)
 })
 
 test("hits read as they look, with accents and ghosts", () => {
@@ -108,12 +129,12 @@ test("whatever the editor writes, the score reads back", () => {
   assert.throws(() => parseScore("track Kick: kick\n[A]\nKick: x\n[A 2/4]"), /Line 4: \[A\] is already written/)
 })
 
-test("a pattern with its own tempo keeps meter edits to itself", () => {
+test("a section with its own tempo keeps meter edits to itself", () => {
   const song = parseScore("track Kick: kick\n[A]\nKick: ...............x\n[B 96]")
   setMeter(song, 1, "2/4")
   setTempo(song, 1, 60)
-  assert.deepEqual([song.meter, song.changes[1]], ["4/4", { meter: "2/4", tempo: 60 }])
-  assert.equal(song.patterns[0]![0]!.length, 1)
+  assert.deepEqual([song.meter, song.sections[1]!.meter, song.sections[1]!.tempo], ["4/4", "2/4", 60])
+  assert.equal(song.sections[0]!.notes[0]!.length, 1)
 })
 
 test("a grid edit reports only the rows and notes it changed", () => {
@@ -149,9 +170,9 @@ test("the clock follows the song order and picks up from now after a sleep", () 
   const clock = new Clock()
   clock.rewind(0)
   const ticks = [...clock.due(song, 0, false, 0, 1.51)]
-  assert.deepEqual([ticks[8]!.step, ticks[8]!.pattern, ticks.at(-1)!.pattern], [0, 1, 0])
+  assert.deepEqual([ticks[8]!.step, ticks[8]!.section, ticks.at(-1)!.section], [0, 1, 0])
   const [next] = clock.due(song, 0, false, 60, 60.12)
-  assert.ok(next!.start + timeOf(song, next!.pattern, next!.step) >= 60)
+  assert.ok(next!.start + timeOf(song, next!.section, next!.step) >= 60)
 })
 
 test("a note editor click adds its pitch once, and a second click takes it away", () => {
@@ -161,7 +182,7 @@ test("a note editor click adds its pitch once, and a second click takes it away"
   assert.deepEqual(setKey(added, 64, new Set(), { len: 1, dynamic: "normal" }), notes)
 })
 
-test("a track is written once in each pattern", () => {
+test("a track is written once in each section", () => {
   assert.throws(() => parseScore("track Lead: tenor\n[A]\nLead: C4\nLead: D4"), /Line 4: Lead is already written/)
 })
 
@@ -178,4 +199,122 @@ test("a note before the first one starts on the instrument's home note", () => {
 test("mute is a bare word, so mute=false is a mistake and not a mute", () => {
   assert.throws(() => parseScore("track Kick: kick mute=false"), /Line 1/)
   assert.equal(parseScore("track Kick: kick mute").tracks[0]!.muted, true)
+})
+
+test("a section of several bars reads bar by bar, with repeats", () => {
+  const starts = (line: string, bars: number) => parseLine(line, 16, bars, 60).map((note) => note.at)
+  assert.deepEqual(starts("x | . | x | %", 4), [0, 32, 48])
+  assert.deepEqual(starts("x | %:2 | .", 4), [0, 16, 32])
+  assert.deepEqual(starts("x | ....x", 4), [0, 20, 32, 52], "a short line starts over")
+  assert.deepEqual(starts("C4:4 | D4:4", 2), [0, 16], "a short bar leaves the next on its bar line")
+  const held = parseLine("C4:32 | .", 16, 2, 60)
+  assert.equal(held[0]!.len, 32)
+  assert.deepEqual(parseLine(formatLine(held, 16, 2, 60), 16, 2, 60), held)
+  assert.equal(formatLine(parseLine("x...x...", 16, 8, 60), 16, 8, 60), "x...x...........")
+  assert.throws(() => parseLine("x | y", 16, 2, 60), /Bar 2: /)
+  assert.throws(() => parseLine("% | x", 16, 2, 60), /can't come first/)
+  assert.throws(() => parseLine("x | x | x", 16, 2, 60), /3 bars in a section of 2/)
+})
+
+test("sections have names, play in a named order and count their own bars", () => {
+  const song = parseScore(
+    "song verse 1 Chorus Verse1\ntrack Kick: kick\n[Verse 1]\nKick: x | %:3\n[Chorus 8 bars 6/8 90]\nKick: x"
+  )
+  assert.deepEqual(
+    song.sections.map(({ name, bars, meter, tempo }) => [name, bars, meter, tempo]),
+    [
+      ["Verse1", 4, undefined, undefined],
+      ["Chorus", 8, "6/8", 90]
+    ]
+  )
+  assert.deepEqual(song.order, [0, 1, 0])
+  assert.equal(song.sections[1]!.notes[0]!.length, 8)
+  assert.deepEqual(parseScore(formatScore(song)), song)
+  assert.throws(() => parseScore("song Verse Bridge\ntrack Kick: kick\n[Verse]"), /Line 1: "Bridge" is not a section/)
+})
+
+test("links from before sections had names keep their silent bars", () => {
+  const song = parseScore("song AABD\ntrack Kick: kick\n[A]\nKick: x")
+  assert.deepEqual(
+    song.order.map((index) => song.sections[index]!.name),
+    ["A", "A", "B", "D"]
+  )
+})
+
+test("every mistake is reported at once, and one mistake is reported once", () => {
+  const text = "track Lead: electric guitar\ntrack Bass: bass\ntempo 900\n[A]\nLead: C4\nBass: H2\n[B 99 bars]"
+  assert.throws(
+    () => parseScore(text),
+    ({ message }: Error) => {
+      assert.deepEqual(
+        message.split("\n").map((line) => line.split(":")[0]),
+        ["Line 1", "Line 3", "Line 6", "Line 7"]
+      )
+      assert.match(message, /Close: .*guitar/)
+      return true
+    }
+  )
+})
+
+test("a track too many is one mistake, however often it plays", () => {
+  const tracks = Array.from({ length: 25 }, (_, i) => `track T${i}: piano`).join("\n")
+  assert.throws(() => parseScore(`${tracks}\n[A]\nT24: C4\n[B]\nT24: C4`), {
+    message: "Line 25: A song has up to 24 tracks"
+  })
+})
+
+test("an edit changes only what it names", () => {
+  const song = parseScore(
+    "tempo 100\nsong Verse\ntrack Kick: kick\ntrack Bass: bass\n[Verse 2 bars]\nKick: x\nBass: C2:4 | D2:4"
+  )
+  const next = parseScore(
+    "song Verse Chorus\ntrack Lead: tenor\n[Verse]\nBass: E2:4\n[Chorus 4 bars]\nLead: C4:16",
+    song
+  )
+  assert.equal(next.tempo, 100)
+  assert.deepEqual(next.sections[0]!.notes[0], song.sections[0]!.notes[0])
+  assert.deepEqual(
+    next.sections[0]!.notes[1]!.map((note) => note.keys[0]),
+    [40, 40]
+  )
+  assert.deepEqual([next.order, next.sections[1]!.bars, next.tracks.length], [[0, 1], 4, 3])
+  assert.equal(song.sections.length, 1, "the song it started from is untouched")
+  assert.deepEqual(parseScore(formatScore(next)), next)
+})
+
+test("changing a section's length or meter keeps each note in its bar", () => {
+  const song = parseScore("song AB\ntrack Kick: kick\n[A 4 bars]\nKick: x...........x...\n[B]\nKick: x")
+  setMeter(song, 0, "3/4")
+  assert.deepEqual(
+    song.sections[0]!.notes[0]!.map((note) => note.at),
+    [0, 12, 24, 36]
+  )
+  setBars(song, 0, 2)
+  assert.equal(song.sections[0]!.notes[0]!.length, 2)
+  removeSection(song, 0)
+  assert.deepEqual([song.sections[0]!.name, song.order], ["B", [0]])
+})
+
+test("an edit that changes the meter keeps every section's notes in their bars", () => {
+  const song = parseScore("track Kick: kick\n[A 3 bars]\nKick: x...........x...\n[B 2 bars 6/8]\nKick: x")
+  const next = parseScore("meter 3/4", song)
+  assert.deepEqual(
+    next.sections.map(({ notes }) => notes[0]!.map((note) => note.at)),
+    [
+      [0, 12, 24],
+      [0, 12]
+    ]
+  )
+})
+
+test("a one-bar section takes one bar", () => {
+  const song = parseScore("track Lead: piano\n[A]\nLead: C4:4")
+  assert.throws(() => parseScore("[A]\nLead: C4:4 | D4:4", song), /Line 2: 2 bars in a section of 1/)
+  assert.equal(parseScore("[A 2 bars]\nLead: C4:4 | D4:4", song).sections[0]!.notes[0]![1]!.at, 16)
+})
+
+test("a song order reads back as the sections it names", () => {
+  const song = parseScore("song A B\ntrack Kick: kick\n[A]\n[B]\n[AB]")
+  assert.deepEqual(parseScore(formatScore(song)).order, [0, 1])
+  assert.throws(() => parseScore("song CODA\ntrack Kick: kick\n[Verse]"), /"CODA" is not a section/)
 })

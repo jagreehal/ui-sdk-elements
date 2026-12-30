@@ -14,7 +14,7 @@ test("it plays: the playhead sweeps the composed grid and the meter reads the ou
   pulsePage
 }, testInfo) => {
   story.init(testInfo)
-  story.given("Pulse with pattern A")
+  story.given("Pulse with section A")
   await pulsePage.goto()
   await expect(pulsePage.grid.cell("Kick", 1)).toHaveAttribute("aria-selected", "true")
   story.when("Play is pressed")
@@ -25,7 +25,7 @@ test("it plays: the playhead sweeps the composed grid and the meter reads the ou
   await expect.poll(() => pulsePage.grid.playhead.getAttribute("col")).not.toBe(first)
   story.and("the output meter shows signal")
   await expect.poll(async () => Number(await pulsePage.outputLevel.getAttribute("aria-valuenow"))).toBeGreaterThan(0)
-  await story.screenshot({ page: pulsePage.page, alt: "Pulse playing pattern A" })
+  await story.screenshot({ page: pulsePage.page, alt: "Pulse playing section A" })
 })
 
 test("the step grid is one tab stop: arrows move, Space toggles, and the URL keeps the beat", async ({
@@ -33,9 +33,9 @@ test("the step grid is one tab stop: arrows move, Space toggles, and the URL kee
   page
 }, testInfo) => {
   story.init(testInfo)
-  story.given("pattern D, where Kick step 2 is off")
+  story.given("section D, where Kick step 2 is off")
   await pulsePage.goto()
-  await pulsePage.choosePattern("D")
+  await pulsePage.chooseSection("D")
   await expect(pulsePage.grid.cell("Kick", 2)).toHaveAttribute("aria-selected", "false")
   story.when("Kick step 1 is focused, then Right arrow and Space")
   await pulsePage.grid.focusCell("Kick", 1)
@@ -51,7 +51,7 @@ test("the step grid is one tab stop: arrows move, Space toggles, and the URL kee
   await expect.poll(() => pulsePage.linkedTrack("D", "Kick")).toBe("xx......x.......")
   story.when("the page is reloaded from its URL")
   await pulsePage.reload()
-  await pulsePage.choosePattern("D")
+  await pulsePage.chooseSection("D")
   story.then("the beat is still there: the link is the beat")
   await expect(pulsePage.grid.cell("Kick", 2)).toHaveAttribute("aria-selected", "true")
 })
@@ -60,7 +60,7 @@ test("a genre brings its own instruments and meter, and one Undo returns your so
   pulsePage
 }, testInfo) => {
   story.init(testInfo)
-  story.given("Pulse with one step of its own added to pattern A")
+  story.given("Pulse with one step of its own added to section A")
   await pulsePage.goto()
   await pulsePage.grid.toggle("Kick", 2)
   await expect(pulsePage.grid.hits("Kick")).toHaveCount(5)
@@ -86,9 +86,9 @@ test("a genre brings its own instruments and meter, and one Undo returns your so
 
 test("a person writes a melody: instrument, pitch, length and chords", async ({ pulsePage }, testInfo) => {
   story.init(testInfo)
-  story.given("the Pluck track of an empty pattern")
+  story.given("the Pluck track of an empty section")
   await pulsePage.goto()
-  await pulsePage.choosePattern("H")
+  await pulsePage.sectionMenu("Add section")
   await pulsePage.pick("Track", "Pluck")
   story.when("it becomes a Cello and a quarter-note G3 is written in the note editor")
   await pulsePage.pick("Instrument", "Cello")
@@ -134,7 +134,9 @@ test("song order, tracks and the mix are part of the link", async ({ pulsePage, 
   await page.getByRole("button", { name: "Add track" }).click()
   await page.getByRole("button", { name: "Mute Snare" }).click()
   await pulsePage.chooseKit("Crisp")
-  await expect.poll(() => pulsePage.linkedScore()).toMatch(/song AABD[^]*track Snare: snare mute[^]*track Piano: piano/)
+  await expect
+    .poll(() => pulsePage.linkedScore())
+    .toMatch(/kit crisp[^]*song AABD[^]*track Snare: snare mute[^]*track Piano: piano/)
   story.and("the page is reloaded")
   await pulsePage.reload()
   story.then("all of it is still there")
@@ -142,6 +144,41 @@ test("song order, tracks and the mix are part of the link", async ({ pulsePage, 
   await expect(pulsePage.grid.cell("Piano", 1)).toBeVisible()
   await expect(page.getByRole("button", { name: "Mute Snare" })).toHaveAttribute("aria-pressed", "true")
   await expect(pulsePage.kitChoice("Crisp")).toHaveAttribute("aria-checked", "true")
+})
+
+test("a person builds a song from sections of several bars", async ({ pulsePage, page }, testInfo) => {
+  story.init(testInfo)
+  await pulsePage.goto()
+  story.when("a section is added, named Chorus and made two bars long")
+  await pulsePage.sectionMenu("Add section")
+  await pulsePage.sectionName.fill("Chorus")
+  await pulsePage.barsInSection.press("ArrowRight")
+  await expect(pulsePage.sectionChoice("Chorus")).toBeChecked()
+  story.and("a kick is written on step 5 of its second bar")
+  await pulsePage.barChoice(2).click()
+  await pulsePage.grid.toggle("Kick", 5)
+  story.then("the first bar is still empty, and the score has both")
+  await pulsePage.barChoice(1).click()
+  await expect(pulsePage.grid.hits("Kick")).toHaveCount(0)
+  await expect.poll(() => pulsePage.linkedTrack("Chorus 2 bars", "Kick")).toBe("................ | ....x...........")
+  story.when("the song order names it, and it plays")
+  await pulsePage.songOrder.fill("A chorus")
+  await pulsePage.play()
+  story.then("the page follows the song from section to section and bar to bar")
+  await expect(pulsePage.position).toHaveText("Bar 1 of 3")
+  await expect(pulsePage.position).toHaveText("Bar 3 of 3, Chorus")
+  await expect(pulsePage.barChoice(2)).toBeChecked()
+  await story.screenshot({ page, alt: "A two-bar chorus, playing" })
+  await pulsePage.play()
+  story.when("the section is removed")
+  await pulsePage.sectionMenu("Remove section")
+  story.then("it leaves the song order too, and Undo brings both back")
+  await expect(pulsePage.sectionChoice("Chorus")).toHaveCount(0)
+  await expect(pulsePage.songOrder).toHaveValue("A")
+  await page.keyboard.press("Escape")
+  await pulsePage.undo()
+  await expect(pulsePage.sectionChoice("Chorus")).toBeVisible()
+  await expect(pulsePage.songOrder).toHaveValue("A Chorus")
 })
 
 test("Stop is silence, even in the middle of long notes", async ({ pulsePage }, testInfo) => {
@@ -215,15 +252,15 @@ test("a held chord rings on through an undo and a removed track", async ({ pulse
   expect((await pulsePage.outputOver(1000)).lowest).toBeGreaterThan(5)
 })
 
-test("a new song opens on its first pattern", async ({ pulsePage }, testInfo) => {
+test("a new song opens on its first section", async ({ pulsePage }, testInfo) => {
   story.init(testInfo)
   await pulsePage.goto()
-  story.given("the page on pattern D")
-  await pulsePage.choosePattern("D")
+  story.given("the page on section D")
+  await pulsePage.chooseSection("D")
   story.when("a genre that writes D and begins on A is chosen")
   await pulsePage.pick("Genre", "Bossa nova")
-  story.then("pattern A is open")
-  await expect(pulsePage.patternChoice("A")).toBeChecked()
+  story.then("section A is open")
+  await expect(pulsePage.sectionChoice("A")).toBeChecked()
 })
 
 test("a named track keeps its name when its instrument changes", async ({ pulsePage }, testInfo) => {
