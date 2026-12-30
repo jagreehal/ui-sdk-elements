@@ -12,7 +12,7 @@ story.feature({
 
 test.use({ webmcp: true })
 
-test("Pulse offers ui-sdk's three tools and three for music, with parseable schemas", async ({
+test("Pulse offers ui-sdk's three tools and four for music, with parseable schemas", async ({
   pulsePage,
   webMcp
 }, testInfo) => {
@@ -24,6 +24,7 @@ test("Pulse offers ui-sdk's three tools and three for music, with parseable sche
   const tools = await webMcp.tools()
   expect(tools.map((tool) => tool.name)).toEqual([
     "act",
+    "edit_score",
     "list_sounds",
     "query",
     "read_score",
@@ -42,7 +43,7 @@ test("Pulse offers ui-sdk's three tools and three for music, with parseable sche
 
 test("a browser agent programs Pulse's grid through act", async ({ pulsePage, webMcp }, testInfo) => {
   story.init(testInfo)
-  story.given("Pulse, pattern A")
+  story.given("Pulse, section A")
   await pulsePage.goto()
   await pulsePage.agent.ready()
   story.when('the browser agent calls act to set Hat to "xxxxxxxxxxxxxxxx"')
@@ -57,7 +58,7 @@ test("a browser agent reads Pulse's beat from the snapshot and writes a new one 
   webMcp
 }, testInfo) => {
   story.init(testInfo)
-  story.given("Pulse, pattern A, as a browser agent first reads it")
+  story.given("Pulse, section A, as a browser agent first reads it")
   await pulsePage.goto()
   await pulsePage.agent.ready()
   const grid = (await webMcp.snapshot()).find((entry) => entry.component === "step-grid")!
@@ -142,6 +143,35 @@ Choir: @D:6 @G:6`
   await expect(pulsePage.grid.hits("Kick")).toHaveCount(4)
 })
 
+test("a browser agent writes a full-length song, then changes only its chorus", async ({
+  pulsePage,
+  webMcp
+}, testInfo) => {
+  story.init(testInfo)
+  await pulsePage.goto()
+  story.given("an agent that writes the example song list_sounds gives it")
+  const { example } = await webMcp.listSounds()
+  const written = await webMcp.writeScore(example, true)
+  story.then("it is over two minutes long, for ten instruments")
+  expect(written).toMatchObject({ ok: true, bars: 64, warnings: [] })
+  expect(written.seconds).toBeGreaterThan(120)
+  expect(written.tracks).toHaveLength(10)
+  await expect(pulsePage.position).toHaveText(/^Bar 1 of 64, Intro$/)
+  story.when("the agent adds strings to the chorus while the song plays")
+  const edited = await webMcp.editScore("track Strings: strings\n[Chorus]\nStrings: @A:16 | @B:16 | @G#m:16 | @C#m:16")
+  expect(edited).toMatchObject({ ok: true, bars: 64 })
+  story.then("the song plays on, and only the chorus changed")
+  await expect(pulsePage.playButton).toHaveAttribute("aria-pressed", "true")
+  await pulsePage.play()
+  const { score } = await webMcp.readScore()
+  expect(score.match(/^Strings: /gm)).toHaveLength(1)
+  expect(score).toContain("[Verse2 8 bars]")
+  await pulsePage.chooseSection("Chorus")
+  await pulsePage.barChoice(2).click()
+  await expect(pulsePage.grid.cell("Strings", 1)).toHaveAttribute("aria-selected", "true")
+  await story.screenshot({ page: pulsePage.page, alt: "A full-length song written by a browser agent" })
+})
+
 test("a score can change tempo and meter, and a new song starts from its first bar", async ({
   pulsePage,
   webMcp
@@ -173,10 +203,10 @@ Voice: E4v:14`,
   await expect(pulsePage.grid.cell("Voice", 15)).toHaveCount(0)
 })
 
-test("a score without a song order opens on the pattern it wrote", async ({ pulsePage, webMcp }, testInfo) => {
+test("a score without a song order opens on the section it wrote", async ({ pulsePage, webMcp }, testInfo) => {
   story.init(testInfo)
   await pulsePage.goto()
-  story.when("an agent writes only pattern C")
+  story.when("an agent writes only section C")
   await webMcp.writeScore("track Kick: kick\n[C]\nKick: x...x...x...x...", false)
   story.then("the grid shows its notes")
   await expect(pulsePage.grid.cell("Kick", 5)).toHaveAttribute("aria-selected", "true")

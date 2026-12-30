@@ -157,7 +157,16 @@ const html = specToPage(spec, { title: "Fieldnote", assetsBase: "https://cdn.jsd
 
 Every control is named, so ui-sdk's agent bridge (`createAgent` from `@ui-sdk/web/agent`) can read and drive the components, and `registerTools` offers the same to a browser's agent over WebMCP. The examples and their stories show both.
 
-[Pulse](https://jagreehal.github.io/ui-sdk-elements/examples/pulse/) adds three WebMCP tools of its own. An agent calls `list_sounds` for the notation and the 139 instruments, `read_score` for the song on the page, and `write_score` to replace it. The song is plain text, and share links, undo and the score editor use the same text.
+[Pulse](https://jagreehal.github.io/ui-sdk-elements/examples/pulse/) adds four WebMCP tools of its own. Ask your browser's agent to "write a three-minute synthwave song with a big chorus", then to "add strings to the bridge".
+
+| Tool | What it does |
+| --- | --- |
+| `list_sounds` | Gives the notation, advice for long songs, 139 instruments and an example song |
+| `read_score` | Gives the song on the page as text |
+| `write_score` | Writes a new song: up to 24 tracks, and 64 named sections of up to 32 bars |
+| `edit_score` | Changes the parts it names, such as one chorus or the tempo, while the music plays |
+
+Share links, undo and the score editor use the same text.
 
 ## Develop
 

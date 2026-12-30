@@ -52,12 +52,32 @@ export class PulsePage {
     await this.playButton.click()
   }
 
-  patternChoice(letter: "A" | "B" | "C" | "D" | "H") {
-    return this.page.getByRole("radiogroup", { name: "Active pattern" }).getByRole("radio", { name: letter })
+  sectionChoice(name: string) {
+    return this.page.getByRole("radiogroup", { name: "Active section" }).getByRole("radio", { name, exact: true })
   }
 
-  async choosePattern(letter: "A" | "B" | "C" | "D" | "H") {
-    await this.patternChoice(letter).click()
+  async chooseSection(name: string) {
+    await this.sectionChoice(name).click()
+  }
+
+  barChoice(bar: number) {
+    return this.page
+      .getByRole("radiogroup", { name: "Bar", exact: true })
+      .getByRole("radio", { name: String(bar), exact: true })
+  }
+
+  async sectionMenu(item: "Add section" | "Duplicate section" | "Remove section") {
+    await this.page.getByRole("menuitem", { name: "Section", exact: true }).click()
+    await this.page.getByRole("menuitem", { name: item, exact: true }).click()
+  }
+
+  get sectionName() {
+    return this.page.getByRole("textbox", { name: "Section name" })
+  }
+
+  /** The slider that sets how many bars the open section has. */
+  get barsInSection() {
+    return this.page.getByRole("slider", { name: "Bars in section" })
   }
 
   /** The note editor: a row per pitch of the chosen track. */
@@ -78,7 +98,7 @@ export class PulsePage {
   }
 
   get position() {
-    return this.page.getByText(/^Bar \d+ of \d+$/)
+    return this.page.getByText(/^Bar \d+ of \d+/)
   }
 
   picker(label: "Genre" | "Meter" | "Track" | "Instrument" | "Note length") {
@@ -125,9 +145,9 @@ export class PulsePage {
     return new URLSearchParams((await this.shareHash()).slice(1)).get("score") ?? ""
   }
 
-  /** One track of one pattern as the share link's score writes it. */
-  async linkedTrack(pattern: "A" | "B" | "C" | "D", track: string) {
-    const bar = (await this.linkedScore()).split(`[${pattern}]\n`)[1]?.split("\n[")[0] ?? ""
+  /** One track of one section as the share link's score writes it. */
+  async linkedTrack(section: string, track: string) {
+    const bar = (await this.linkedScore()).split(`[${section}]\n`)[1]?.split("\n[")[0] ?? ""
     return bar
       .split("\n")
       .find((line) => line.startsWith(`${track}: `))

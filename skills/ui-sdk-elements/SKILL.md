@@ -55,3 +55,9 @@ Agents call its `setTrack` action with a row name and a pattern like `x...x...`:
 ## Generate a page
 
 Read `catalog.prompt()` from `ui-sdk-elements/catalog`, emit a flat json-render Spec with only those types, check it with `catalog.validate`, and render it with `specToPage(spec, { title, assetsBase })` (static HTML) or `renderSpec(spec, mount)` (live DOM).
+
+## Offer a page to a browser's agent
+
+Call `registerTools(createAgent())` from `@ui-sdk/web/agent` once your components have loaded. A browser with WebMCP can then read and drive each named control.
+
+When the page holds a document (a song, a layout, a form), register tools for the document too, on `document.modelContext`. Pulse (`examples/pulse/webmcp.ts`) is the example to copy: one tool gives the notation and a complete example, one reads the document, one replaces it, and one changes the parts the agent names. Return mistakes as an answer with each line to fix.

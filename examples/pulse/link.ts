@@ -1,7 +1,7 @@
 import { formatScore, isKit, METERS, parseScore, tidy, type Note, type Song } from "./score.ts"
 
 // The song lives in the URL as its score, so a link is the music and anyone (or any agent) can read it.
-// A song that fills all 16 patterns makes a link of about 10 KB.
+// A three-minute song with ten tracks makes a link of about 10 KB.
 
 export const toHash = (song: Song) => `#${new URLSearchParams({ score: formatScore(song) })}`
 
@@ -39,8 +39,10 @@ function fromFirst(params: URLSearchParams, patterns: string[]): Song {
   const kit = params.get("k")
   if (isKit(kit)) song.kit = kit
   const { steps } = METERS[song.meter]
-  for (const [index, text] of patterns.entries())
-    song.patterns[index] = song.tracks.map((_, row) => {
+  song.sections = patterns.map((text, index) => ({
+    name: "ABCD"[index]!,
+    bars: 1,
+    notes: song.tracks.map((_, row) => {
       const bits = parseInt(text.slice(row * 4, row * 4 + 4), 16) || 0
       const notes = Array.from({ length: steps }, (_, at) => at).flatMap((at): Note[] => {
         // Pluck had no pitches of its own: it walked this scale by step number.
@@ -49,5 +51,6 @@ function fromFirst(params: URLSearchParams, patterns: string[]): Song {
       })
       return tidy(notes)
     })
+  }))
   return song
 }

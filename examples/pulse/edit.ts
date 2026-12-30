@@ -1,20 +1,32 @@
 import { INSTRUMENTS } from "./instruments.ts"
-import { barOf, isOwn, LOWEST_KEY, noteName, tidy, type Dynamic, type Note, type Song } from "./score.ts"
+import {
+  barOf,
+  isOwn,
+  LOWEST_KEY,
+  meterOf,
+  noteName,
+  refit,
+  tempoOf,
+  tidy,
+  type Dynamic,
+  type Note,
+  type Song
+} from "./score.ts"
 
 // Edits to one bar, as the two grids make them: the steps grid has a row per track, the note editor a row per pitch.
 // A note between steps (a triplet, a 32nd) shows in the cell it starts in, and a quarter tone in the key below it.
 
 export type Brush = { len: number; dynamic: Dynamic }
 
-/** Cells that start a note (`starts`) and the cells it rings through (`held`), given each note's rows. */
+/** Cells of one bar that start a note (`starts`) and the cells it rings through (`held`), given each note's rows. */
 export function cells(notes: Note[], steps: number, rows: (note: Note) => number[]) {
   const starts: string[] = []
   const held: string[] = []
   for (const note of notes)
     for (const row of rows(note)) {
       const start = Math.floor(note.at)
-      starts.push(`${row}:${start}`)
-      for (let at = start + 1; at < Math.min(steps, note.at + note.len); at++) held.push(`${row}:${at}`)
+      if (start >= 0) starts.push(`${row}:${start}`)
+      for (let at = Math.max(0, start + 1); at < Math.min(steps, note.at + note.len); at++) held.push(`${row}:${at}`)
     }
   return { starts, held }
 }
@@ -76,9 +88,9 @@ export const octaveKeys = (octave: number) =>
 export const octaveNames = (octave: number) => octaveKeys(octave).map(noteName)
 
 /** The octave holding most of the track's notes, so choosing a track shows its music. */
-export function octaveFor(song: Song, pattern: number, row: number) {
+export function octaveFor(song: Song, section: number, row: number) {
   const { instrument } = song.tracks[row]!
-  const written = [song.patterns[pattern]![row]!, ...song.patterns.map((rows) => rows[row]!)].find((n) => n.length)
+  const written = [song.sections[section]!, ...song.sections].map(({ notes }) => notes[row]!).find((n) => n.length)
   const keys = written?.flatMap((note) => note.keys).sort((a, b) => a - b) ?? [INSTRUMENTS[instrument].home]
   return Math.min(7, Math.max(0, Math.floor(keys[Math.floor(keys.length / 2)]! / 12) - 1))
 }
@@ -93,10 +105,10 @@ function chance(instrument: string, beat: number, backbeat: boolean) {
 }
 
 /** A new bar for every track. Tuned tracks draw on the notes the song already gives them, so it stays in key. */
-export function randomBar(song: Song, pattern: number): Note[][] {
-  const { steps, beat } = barOf(song, pattern)
+export function randomBar(song: Song, section: number): Note[][] {
+  const { steps, beat } = barOf(song, section)
   return song.tracks.map((track, row) => {
-    const phrases = song.patterns.flatMap((rows) => rows[row]!)
+    const phrases = song.sections.flatMap(({ notes }) => notes[row]!)
     const { home } = INSTRUMENTS[track.instrument]
     const notes: Note[] = []
     for (let at = 0; at < steps; at++) {
@@ -115,17 +127,42 @@ export function randomBar(song: Song, pattern: number): Note[][] {
   })
 }
 
-/** Sets the song's tempo, or only the pattern's if it keeps its own. */
-export function setTempo(song: Song, pattern: number, tempo: number) {
-  if (isOwn(song, pattern)) song.changes[pattern]!.tempo = tempo
+/** Sets the song's tempo, or only the section's if it keeps its own. */
+export function setTempo(song: Song, section: number, tempo: number) {
+  if (isOwn(song, section)) song.sections[section]!.tempo = tempo
   else song.tempo = tempo
 }
 
-/** Sets the song's meter, or only the pattern's if it keeps its own. Notes past a new bar line go. */
-export function setMeter(song: Song, pattern: number, meter: Song["meter"]) {
-  if (isOwn(song, pattern)) song.changes[pattern]!.meter = meter
-  else song.meter = meter
-  song.patterns = song.patterns.map((rows, index) =>
-    rows.map((notes) => notes.filter((note) => note.at < barOf(song, index).steps))
-  )
+/** Sets the song's meter, or only the section's if it keeps its own. Notes past a new bar line go. */
+export function setMeter(song: Song, section: number, meter: Song["meter"]) {
+  refit(song, () => {
+    if (isOwn(song, section)) song.sections[section]!.meter = meter
+    else song.meter = meter
+  })
+}
+
+/** Gives a section its own tempo and meter, or puts it back on the song's. */
+export function setOwn(song: Song, section: number, own: boolean) {
+  const part = song.sections[section]!
+  const [tempo, meter] = [tempoOf(song, section), meterOf(song, section)]
+  refit(song, () => {
+    delete part.tempo
+    delete part.meter
+    if (own) Object.assign(part, { tempo, meter })
+  })
+}
+
+/** Makes a section longer, with empty bars, or shorter. */
+export const setBars = (song: Song, section: number, bars: number) =>
+  refit(song, () => (song.sections[section]!.bars = bars))
+
+export function removeTrack(song: Song, row: number) {
+  song.tracks.splice(row, 1)
+  for (const { notes } of song.sections) notes.splice(row, 1)
+}
+
+/** Takes a section out of the song and its order. */
+export function removeSection(song: Song, section: number) {
+  song.sections.splice(section, 1)
+  song.order = song.order.filter((index) => index !== section).map((index) => (index > section ? index - 1 : index))
 }

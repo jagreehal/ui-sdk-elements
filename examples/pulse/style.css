@@ -275,9 +275,32 @@ kbd {
   flex: 1 1 12rem;
 }
 
-#order input {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.sections {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.875rem 1rem;
+}
+
+.sections [data-slot="segmented-control"] {
+  flex: 0 1 auto;
+}
+
+.name {
+  width: 10rem;
+}
+
+.bars {
+  margin-bottom: 0.75rem;
+}
+
+.bars[hidden] {
+  display: none;
+}
+
+.bars [data-slot="segmented-control"] {
+  flex-wrap: wrap;
 }
 
 #order input::placeholder {

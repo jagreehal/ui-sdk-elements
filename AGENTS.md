@@ -32,6 +32,8 @@ Shareable static demos live in `docs/` (GitHub Pages); `pnpm pages` builds them,
 ## Pulse
 
 - `score.ts` defines the song as text. The UI, share links, undo, genres and WebMCP tools all go through `parseScore` and `formatScore`, so change the format there and describe it in `NOTATION` (`webmcp.ts`).
+- A song is named sections of one or more bars, played in `order`. Notes count steps from the start of their section; the grids show one bar at a time through `inBar` and `withBar`. Change a meter or a bar count inside `refit`, which moves the notes to match.
+- `parseScore(text, song)` applies a partial score to a song. `edit_score` uses it.
 - To add an instrument, write its recipe in `instruments.ts` or `percussion.ts`, add it to `loudness.ts` as 1, then run `pnpm pulse:loudness`.
 - To add a genre, write an original piece in the matching `genres/` file.
 
