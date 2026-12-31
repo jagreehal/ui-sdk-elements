@@ -1,0 +1,122 @@
+/* Type table: `<div data-slot="type-table">` around a heading row and a `<ui-accordion multiple>` */
+
+[data-slot="type-table"] {
+  padding: 0.25rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  font-size: 0.875rem;
+}
+
+[data-slot="type-table-head"] {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 0.8125rem;
+  color: var(--ds-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+[data-slot="type-table"] [data-slot="accordion"] {
+  border: 0;
+}
+
+[data-slot="type-table"] [data-slot="accordion-item"] {
+  display: block;
+  margin-block: 0.125rem;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius);
+}
+
+[data-slot="type-table"] [data-slot="accordion-item"][data-open] {
+  border-color: var(--ds-line);
+  background: var(--ds-paper);
+}
+
+[data-slot="type-table"] h3 {
+  margin: 0;
+  font: inherit;
+}
+
+[data-slot="type-table"] button[data-slot="accordion-trigger"] {
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: calc(var(--ds-radius) - 1px);
+  font: 0.8125rem/1.5 var(--ds-font-mono);
+}
+
+[data-slot="type-table"] button[data-slot="accordion-trigger"][data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+[data-slot="type-table"] button > svg[data-icon] {
+  transition: rotate 150ms;
+}
+
+[data-slot="type-table"] button[aria-expanded="true"] > svg[data-icon] {
+  rotate: 180deg;
+}
+
+/* The column names line up with the rows, and so do the details. */
+[data-slot="type-table-name"],
+[data-slot="type-table"] dt {
+  flex: 0 0 40%;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-slot="type-table-name"][data-deprecated] {
+  color: var(--ds-ink-soft);
+  text-decoration: line-through;
+}
+
+[data-slot="type-table-type"] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ds-ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="type-table"] [data-slot="accordion-panel"] {
+  padding: 0.75rem;
+  border-top: 1px solid var(--ds-line);
+}
+
+[data-slot="type-table"] :is(p, dl, dd) {
+  margin: 0;
+}
+
+[data-slot="type-table"] dl {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+[data-slot="type-table"] dl > div {
+  display: flex;
+  gap: 1rem;
+}
+
+[data-slot="type-table"] dd {
+  min-width: 0;
+}
+
+[data-slot="type-table"] dd code {
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--ds-paper-2);
+  color: var(--ds-ink);
+  font: 0.75rem/1.6 var(--ds-font-mono);
+  box-decoration-break: clone;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="type-table"] button > svg[data-icon] {
+    transition: none;
+  }
+}

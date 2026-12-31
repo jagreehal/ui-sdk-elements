@@ -66,6 +66,10 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
 
+      # Each component imported alone still defines its tag, within its size limit.
+      - name: Bundle check
+        run: pnpm check:bundles
+
       # Builds the package, the CDNs and docs/ (pnpm pages) via the Playwright webServer, then writes docs/report/.
       - name: End-to-end stories
         run: pnpm test:e2e

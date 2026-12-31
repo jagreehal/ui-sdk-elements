@@ -1,0 +1,27 @@
+<!-- Pagination | Navigation | Page numbers with Previous and Next, and dots for the pages in between. -->
+<ui-pagination id="orders" aria-label="Orders" total="236" page-size="20" default-page="2">
+  <ui-pagination-list>
+    <ui-pagination-item><ui-pagination-previous><button aria-label="Previous page"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg><span data-slot="pagination-step-text">Previous</span></button></ui-pagination-previous></ui-pagination-item>
+    <template><ui-pagination-item><ui-pagination-link><button></button></ui-pagination-link></ui-pagination-item></template>
+    <template data-ellipsis><ui-pagination-item><span data-slot="pagination-ellipsis" aria-hidden="true">…</span></ui-pagination-item></template>
+    <ui-pagination-item><ui-pagination-next><button aria-label="Next page"><span data-slot="pagination-step-text">Next</span><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-pagination-next></ui-pagination-item>
+  </ui-pagination-list>
+</ui-pagination>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem">
+  <output id="orders-shown" style="min-width: 12rem">Orders 21 to 40 of 236</output>
+  <ui-pagination id="orders-arrows" aria-label="Orders, arrows only" total="236" page-size="20" default-page="2">
+    <ui-pagination-list>
+      <ui-pagination-item><ui-pagination-previous><button aria-label="Previous page"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button></ui-pagination-previous></ui-pagination-item>
+      <ui-pagination-item><ui-pagination-next><button aria-label="Next page"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-pagination-next></ui-pagination-item>
+    </ui-pagination-list>
+  </ui-pagination>
+</div>
+<script type="module">
+  const both = document.querySelectorAll("ui-pagination")
+  for (const pagination of both)
+    pagination.addEventListener("pagechange", (event) => {
+      const page = event.detail.value
+      for (const other of both) if (other !== pagination) other.page = page
+      document.querySelector("#orders-shown").textContent = `Orders ${page * 20 - 19} to ${Math.min(page * 20, 236)} of 236`
+    })
+</script>

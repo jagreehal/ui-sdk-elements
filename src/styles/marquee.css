@@ -1,0 +1,94 @@
+/* Marquee: --marquee-duration is one loop, --marquee-gap the space between items */
+
+ui-marquee {
+  --marquee-end: calc(-100% - var(--marquee-gap, 1rem));
+  display: flex;
+  gap: var(--marquee-gap, 1rem);
+  overflow: hidden;
+  mask: linear-gradient(to right, transparent, #000 12% 88%, transparent);
+}
+
+ui-marquee:dir(rtl) {
+  --marquee-end: calc(100% + var(--marquee-gap, 1rem));
+}
+
+/* min-width spreads a short set over the frame, so no gap opens in the loop. */
+ui-marquee > [data-slot="marquee-set"] {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--marquee-gap, 1rem);
+  min-width: 100%;
+  animation: marquee-x var(--marquee-duration, 30s) linear infinite;
+}
+
+ui-marquee[vertical] {
+  flex-direction: column;
+  max-width: 12rem;
+  height: 16rem;
+  margin-inline: auto;
+  mask: linear-gradient(transparent, #000 12% 88%, transparent);
+}
+
+ui-marquee[vertical] > [data-slot="marquee-set"] {
+  flex-direction: column;
+  min-height: 100%;
+  animation-name: marquee-y;
+}
+
+ui-marquee[reverse] > [data-slot="marquee-set"] {
+  animation-direction: reverse;
+}
+
+ui-marquee:is(:focus-within, [paused]) > [data-slot="marquee-set"] {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  ui-marquee:hover > [data-slot="marquee-set"] {
+    animation-play-state: paused;
+  }
+}
+
+[data-slot="marquee-item"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: 11rem;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  font-weight: 500;
+}
+
+@keyframes marquee-x {
+  to {
+    translate: var(--marquee-end) 0;
+  }
+}
+
+@keyframes marquee-y {
+  to {
+    translate: 0 calc(-100% - var(--marquee-gap, 1rem));
+  }
+}
+
+/* A still row that people scroll. */
+@media (prefers-reduced-motion: reduce) {
+  ui-marquee {
+    overflow: auto;
+    mask: none;
+  }
+
+  ui-marquee > [data-slot="marquee-set"] {
+    animation: none;
+  }
+
+  ui-marquee > [data-copy] {
+    display: none;
+  }
+}

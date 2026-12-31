@@ -1,0 +1,16 @@
+/* Stack trace: drawn with Trace's lines */
+
+[data-slot="stack-trace"] > pre {
+  overflow: auto;
+}
+
+[data-slot="stack-trace-message"] {
+  color: var(--ds-danger);
+  font: 0.75rem/1.6 var(--ds-font-mono);
+  white-space: pre-wrap;
+}
+
+[data-slot="stack-trace-frames"] {
+  color: var(--ds-ink);
+  font: 0.75rem/1.6 var(--ds-font-mono);
+}

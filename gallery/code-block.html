@@ -1,0 +1,52 @@
+<!-- Code Block | Typography | Code in a frame, with a title, actions, line numbers, wrapping and marked lines. -->
+<div data-demo="code-block" style="display: grid; gap: 0.75rem; max-width: 34rem">
+  <ui-code-block data-slot="code-block" line-numbers highlighted="7-10">
+    <div data-slot="code-block-header">
+      <span data-slot="code-block-title"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /></svg>src/nextHighTide.ts</span>
+      <div data-slot="code-block-actions">
+        <ui-button><button type="button" data-variant="ghost" data-size="icon-sm" aria-label="Wrap lines" aria-pressed="false"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m16 16-3 3 3 3" /><path d="M3 12h14.5a1 1 0 0 1 0 7H13" /><path d="M3 19h6" /><path d="M3 5h18" /></svg></button></ui-button>
+        <ui-button><button type="button" data-variant="ghost" data-size="icon-sm" aria-label="Download"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg></button></ui-button>
+        <ui-button><button type="button" data-variant="ghost" data-size="icon-sm" aria-label="Copy"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></ui-button>
+      </div>
+    </div>
+    <pre tabindex="0" role="region" aria-label="src/nextHighTide.ts" dir="ltr"><code>import { retry } from "./retry.ts"
+import { tidesFor } from "./tides.ts"
+
+// The tide service drops a request now and then.
+export const nextHighTide = async (port: string) =&gt; {
+  const signal = AbortSignal.timeout(5000)
+  const today = await retry(() =&gt; tidesFor(port, { signal }), {
+    times: 3,
+    wait: 200
+  })
+
+  return today.find(({ kind }) =&gt; kind === "high")
+}</code></pre>
+  </ui-code-block>
+  <output>Lines 7 to 10 try again three times.</output>
+  <ui-code-block data-slot="code-block" removed="1" added="2">
+    <pre tabindex="0" role="region" aria-label="The fix" dir="ltr"><code>const signal = AbortSignal.timeout(500)
+const signal = AbortSignal.timeout(5000)</code></pre>
+  </ui-code-block>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=code-block]")
+  const block = demo.querySelector("ui-code-block")
+  const status = demo.querySelector("output")
+  const [wrap, download, copy] = block.querySelectorAll("button")
+  const code = () => block.querySelector("code").textContent
+  wrap.addEventListener("click", () => wrap.setAttribute("aria-pressed", block.toggleAttribute("wrap")))
+  download.addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([code()], { type: "text/plain" }))
+    Object.assign(document.createElement("a"), { href: url, download: "nextHighTide.ts" }).click()
+    setTimeout(() => URL.revokeObjectURL(url))
+  })
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code())
+      status.textContent = "Copied."
+    } catch {
+      status.textContent = "The browser blocked the clipboard."
+    }
+  })
+</script>

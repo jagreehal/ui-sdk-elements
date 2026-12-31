@@ -1,0 +1,29 @@
+<!-- Frame | Layout | A tinted shell that groups bordered panels under one header, with a footer below. -->
+<form data-slot="frame" id="billing" style="max-width: 28rem">
+  <header data-slot="frame-header">
+    <h2 data-slot="frame-title">Billing</h2>
+    <p data-slot="frame-description">Both panels save together.</p>
+  </header>
+  <div data-slot="frame-panel" style="display: flex; align-items: center; justify-content: space-between; gap: 1rem">
+    <span><strong id="yearly-label">Pay yearly</strong><br />Two months free</span>
+    <ui-switch name="yearly" aria-labelledby="yearly-label"><ui-switch-thumb></ui-switch-thumb></ui-switch>
+  </div>
+  <div data-slot="frame-panel">
+    <ui-field>
+      <ui-field-label>Send invoices to</ui-field-label>
+      <ui-input><input type="email" name="email" required autocomplete="email" placeholder="accounts@example.com" /></ui-input>
+    </ui-field>
+  </div>
+  <footer data-slot="frame-footer">
+    <output id="billing-note">Not saved yet.</output>
+    <ui-button><button type="submit" data-variant="solid" data-size="sm">Save</button></ui-button>
+  </footer>
+</form>
+<script type="module">
+  document.getElementById("billing").addEventListener("submit", (event) => {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const pace = data.has("yearly") ? "Yearly" : "Monthly"
+    document.getElementById("billing-note").textContent = `Saved. ${pace} invoices go to ${data.get("email")}.`
+  })
+</script>

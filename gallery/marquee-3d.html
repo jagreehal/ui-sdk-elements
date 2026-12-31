@@ -1,0 +1,28 @@
+<!-- 3D Marquee | Effects | A wall of tiles laid back at an angle, with columns that scroll in opposite directions. -->
+<div style="position: relative; height: 24rem; overflow: hidden">
+  <ui-marquee-3d>
+    <svg viewBox="0 0 80 60"><path fill="#fdba74" d="M0 0H80V60H0Z" /><circle cx="16" cy="16" r="7" fill="#fff7ed" /><path fill="#c2410c" d="M0 42L22 20L40 38L58 24L80 44V60H0Z" /><path fill="#7c2d12" d="M0 52L18 40L44 54L66 40L80 48V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#7dd3fc" d="M0 0H80V60H0Z" /><circle cx="28" cy="21" r="7" fill="#fef9c3" /><path fill="#0369a1" d="M0 34Q20 18 42 34T80 30V60H0Z" /><path fill="#0c4a6e" d="M0 50Q26 34 48 48T80 44V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#f9a8d4" d="M0 0H80V60H0Z" /><circle cx="40" cy="26" r="7" fill="#fff1f2" /><path fill="#be185d" d="M0 42L22 20L40 38L58 24L80 44V60H0Z" /><path fill="#831843" d="M0 52L18 40L44 54L66 40L80 48V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#86efac" d="M0 0H80V60H0Z" /><circle cx="52" cy="16" r="7" fill="#fefce8" /><path fill="#15803d" d="M0 34Q20 18 42 34T80 30V60H0Z" /><path fill="#14532d" d="M0 50Q26 34 48 48T80 44V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#312e81" d="M0 0H80V60H0Z" /><circle cx="64" cy="21" r="7" fill="#e0e7ff" /><path fill="#4338ca" d="M0 42L22 20L40 38L58 24L80 44V60H0Z" /><path fill="#1e1b4b" d="M0 52L18 40L44 54L66 40L80 48V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#fde68a" d="M0 0H80V60H0Z" /><circle cx="16" cy="26" r="7" fill="#ffffff" /><path fill="#b45309" d="M0 34Q20 18 42 34T80 30V60H0Z" /><path fill="#78350f" d="M0 50Q26 34 48 48T80 44V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#5eead4" d="M0 0H80V60H0Z" /><circle cx="28" cy="16" r="7" fill="#f0fdfa" /><path fill="#0f766e" d="M0 42L22 20L40 38L58 24L80 44V60H0Z" /><path fill="#134e4a" d="M0 52L18 40L44 54L66 40L80 48V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#c4b5fd" d="M0 0H80V60H0Z" /><circle cx="40" cy="21" r="7" fill="#fdf4ff" /><path fill="#7e22ce" d="M0 34Q20 18 42 34T80 30V60H0Z" /><path fill="#581c87" d="M0 50Q26 34 48 48T80 44V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#1e293b" d="M0 0H80V60H0Z" /><circle cx="52" cy="26" r="7" fill="#fcd34d" /><path fill="#475569" d="M0 42L22 20L40 38L58 24L80 44V60H0Z" /><path fill="#0f172a" d="M0 52L18 40L44 54L66 40L80 48V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#fca5a5" d="M0 0H80V60H0Z" /><circle cx="64" cy="16" r="7" fill="#fef2f2" /><path fill="#b91c1c" d="M0 34Q20 18 42 34T80 30V60H0Z" /><path fill="#7f1d1d" d="M0 50Q26 34 48 48T80 44V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#bae6fd" d="M0 0H80V60H0Z" /><circle cx="16" cy="21" r="7" fill="#fdba74" /><path fill="#475569" d="M0 42L22 20L40 38L58 24L80 44V60H0Z" /><path fill="#334155" d="M0 52L18 40L44 54L66 40L80 48V60H0Z" /></svg>
+    <svg viewBox="0 0 80 60"><path fill="#fecdd3" d="M0 0H80V60H0Z" /><circle cx="28" cy="26" r="7" fill="#fb923c" /><path fill="#6d28d9" d="M0 34Q20 18 42 34T80 30V60H0Z" /><path fill="#4c1d95" d="M0 50Q26 34 48 48T80 44V60H0Z" /></svg>
+  </ui-marquee-3d>
+  <div style="position: absolute; inset: 0; display: grid; place-content: center; gap: 0.5rem; text-align: center; background: radial-gradient(closest-side, var(--ds-surface) 60%, transparent)">
+    <h2 style="margin: 0 auto; max-width: 16rem">Postcards from everywhere</h2>
+    <p style="margin: 0 auto; max-width: 14rem">Twelve drawn views, sent by nobody in particular.</p>
+  </div>
+  <div style="position: absolute; inset-inline-end: 0; bottom: 0"><ui-button><button data-size="sm" id="wall-motion" style="min-width: 4rem">Pause</button></ui-button></div>
+</div>
+<script type="module">
+  document.getElementById("wall-motion").addEventListener("click", ({ currentTarget: button }) => {
+    const paused = document.querySelector("ui-marquee-3d").toggleAttribute("paused")
+    button.textContent = paused ? "Play" : "Pause"
+  })
+</script>

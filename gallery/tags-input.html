@@ -1,0 +1,24 @@
+<!-- Tags Input | Inputs | A field that holds a list of tags, added by typing or pasting and removed by key or button. -->
+<div data-demo="tags-input" style="display: grid; gap: 0.5rem; max-width: 24rem; font-size: 0.875rem">
+  <ui-tags-input label="Labels" default-value="recipe,bread,slow" max="5">
+    <ui-tags-input-control>
+      <ui-tags-input-list>recipe, bread, slow</ui-tags-input-list>
+      <ui-tags-input-field><input placeholder="Add a label" aria-label="Labels" /></ui-tags-input-field>
+      <ui-tags-input-clear><button aria-label="Clear Labels"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-tags-input-clear>
+    </ui-tags-input-control>
+    <ui-tags-input-status></ui-tags-input-status>
+  </ui-tags-input>
+  <output>Every post keeps its recipe label.</output>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=tags-input]")
+
+  demo.querySelector("ui-tags-input").addEventListener("valuechange", (event) => {
+    const labels = event.detail.value
+    const kept = labels.includes("recipe")
+    if (!kept) event.preventDefault()
+    demo.querySelector("output").textContent = kept
+      ? `${labels.length} of 5 labels.`
+      : "The recipe label stays, so nothing was removed."
+  })
+</script>

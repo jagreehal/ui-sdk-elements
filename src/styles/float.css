@@ -1,0 +1,44 @@
+/* Float: sits half outside its anchor. `data-placement="top-end"` by default: top | middle | bottom, start | center | end */
+
+[data-slot="float-anchor"] {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: fit-content;
+}
+
+[data-slot="float"]:not([hidden]) {
+  --float-x: 50%;
+  --float-y: -50%;
+  --float-turn: 1;
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  display: flex;
+  width: max-content;
+  translate: calc(var(--float-x) * var(--float-turn)) var(--float-y);
+}
+
+[data-slot="float"]:dir(rtl) {
+  --float-turn: -1;
+}
+
+[data-slot="float"][data-placement^="middle"] {
+  top: 50%;
+}
+
+[data-slot="float"][data-placement^="bottom"] {
+  --float-y: 50%;
+  top: auto;
+  bottom: 0;
+}
+
+[data-slot="float"]:is([data-placement$="start"], [data-placement$="center"]) {
+  --float-x: -50%;
+  inset-inline: 0 auto;
+}
+
+[data-slot="float"][data-placement$="center"] {
+  inset-inline-start: 50%;
+}

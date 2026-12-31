@@ -1,0 +1,62 @@
+/* Comparison: a slider over two pictures, the first inside the slider's indicator */
+
+[data-slot="comparison"] {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--ds-radius-lg);
+  user-select: none;
+}
+
+[data-slot="comparison"] :is(ui-slider, [data-slot="slider-control"], [data-slot="slider-track"]) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+[data-slot="comparison"] [data-slot="slider-control"] {
+  cursor: ew-resize;
+  /* A finger still scrolls the page up and down. */
+  touch-action: pan-y !important;
+}
+
+[data-slot="comparison"] [data-slot="slider-track"] {
+  container-type: size;
+}
+
+[data-slot="comparison"] [data-slot="slider-indicator"] {
+  overflow: hidden;
+  border-radius: 0;
+}
+
+[data-slot="comparison"] img {
+  display: block;
+  width: 100cqw;
+  height: 100cqh;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+[data-slot="comparison"] [data-slot="slider-thumb"] {
+  display: grid;
+  place-content: center;
+  width: 0.25rem;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--ds-surface);
+}
+
+[data-slot="comparison"] [data-slot="slider-thumb"] > svg {
+  width: 0.875rem;
+  height: 1.5rem;
+  border-radius: 0.25rem;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+}
+
+[data-slot="comparison"]:has(:focus-visible) {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}

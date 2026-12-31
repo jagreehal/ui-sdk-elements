@@ -1,0 +1,41 @@
+[data-slot="hover-card-trigger"]:focus-visible {
+  border-radius: 0.125rem;
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+[data-slot="hover-card-content"] {
+  z-index: 50;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(18rem, var(--available-width, 18rem));
+  padding: 1rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  box-shadow: var(--ds-shadow);
+  transform-origin: var(--transform-origin);
+  transition: opacity 150ms, scale 150ms;
+}
+
+[data-slot="hover-card-content"]:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  scale: 0.96;
+}
+
+[data-slot="hover-card-content"] p {
+  margin: 0;
+}
+
+[data-slot="hover-card-content"] small {
+  color: var(--ds-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="hover-card-content"] {
+    transition: none;
+  }
+}

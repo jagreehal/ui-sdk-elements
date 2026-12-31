@@ -1,0 +1,39 @@
+<!-- File Upload | Inputs | Takes files by drop, paste or picker, and says why it refused any. -->
+<ui-file-input data-demo="file-upload" multiple accept="image/png,image/jpeg,.pdf" max-size="1048576" max-files="3" style="max-width: 24rem">
+  <ui-file-input-dropzone>
+    <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+    <strong>Add your receipts</strong>
+    <span>Drop, paste or browse. PNG, JPG or PDF, up to 1 MB each, 3 at most.</span>
+    <ui-file-input-trigger><ui-button><button data-size="sm">Browse files</button></ui-button></ui-file-input-trigger>
+  </ui-file-input-dropzone>
+  <ui-file-input-list aria-label="Receipts">
+    <template>
+      <ui-file-input-item>
+        <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /></svg>
+        <span data-file="name"></span>
+        <span data-file="size"></span>
+        <ui-file-input-item-remove><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-file-input-item-remove>
+      </ui-file-input-item>
+    </template>
+  </ui-file-input-list>
+  <p data-slot="file-input-status">0 of 3 added.</p>
+</ui-file-input>
+<script type="module">
+  const upload = document.querySelector("[data-demo=file-upload]")
+  const status = upload.querySelector("[data-slot=file-input-status]")
+  const reasons = {
+    "file-type": "isn't a PNG, JPG or PDF",
+    "file-too-large": "is over 1 MB",
+    "too-many-files": "would make more than 3"
+  }
+
+  upload.addEventListener("valuechange", (event) => {
+    status.textContent = `${event.detail.value.length} of 3 added.`
+  })
+  upload.addEventListener("reject", (event) => {
+    const refused = event.detail.value.map(
+      ({ file, reasons: why }) => `${file.name} ${why.map((key) => reasons[key] ?? key).join(" and ")}.`
+    )
+    status.textContent = [`${upload.value.length} of 3 added.`, ...refused].join(" ")
+  })
+</script>

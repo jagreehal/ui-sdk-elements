@@ -1,6 +1,6 @@
 ---
 name: ui-sdk-elements
-description: Ship branded web components from a CDN with ui-sdk-elements. Use when someone wants ui-sdk components on a page with no build step, wants to build their own component CDN (stock ui-sdk tags, their own custom elements, or both) with elementsCdn() or createLoader, re-brands components with --ds-* tokens, composes a new component from @ui-sdk/core, or renders agent-generated pages from the json-render catalog.
+description: Ship branded web components from a CDN with ui-sdk-elements. Use when someone wants ui-sdk components, or one of the gallery's 174 (cards, chat, calendars, Gantt charts, timers), on a page with no build step or through a bundler, wants to build their own component CDN (stock ui-sdk tags, their own custom elements, or both) with elementsCdn() or createLoader, re-brands components with --ds-* tokens, composes a new component from @ui-sdk/core, or renders agent-generated pages from the json-render catalog.
 ---
 
 # ui-sdk-elements
@@ -9,12 +9,16 @@ Components load the first time their tag appears on a page, so a page pays only 
 
 ## Put components on a page
 
-Two tags, then ui-sdk markup. Pin a version (`ui-sdk-elements@0.1`) to keep a page on the release you tested.
+Two tags, then ui-sdk markup. Pin a version (`ui-sdk-elements@0.3`) to keep a page on the release you tested.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ui-sdk-elements@0.1/dist/cdn/theme.css" />
-<script type="module" src="https://cdn.jsdelivr.net/npm/ui-sdk-elements@0.1/dist/cdn/loader.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ui-sdk-elements@0.3/dist/cdn/theme.css" />
+<script type="module" src="https://cdn.jsdelivr.net/npm/ui-sdk-elements@0.3/dist/cdn/loader.js"></script>
 ```
+
+For a component beyond ui-sdk's own (a card, a timer, a Gantt chart), copy the markup from its page in the gallery, https://jagreehal.github.io/ui-sdk-elements/gallery/, and link the `styles/<name>.css` files that page lists, beside `theme.css`. Link those files one by one and keep `gallery.css`, which styles all 174, for prototypes.
+
+With a bundler, import `ui-sdk-elements/theme.css`, then per component `ui-sdk-elements/styles/<name>.css` and its entry, `ui-sdk-elements/<name>`. The gallery page has these imports to copy.
 
 Write each component's markup as ui-sdk documents it (https://ui-sdk.dev/docs): parts nested inside the root, native `<button>` and `<input>` inside the parts that wrap them. Name every control: an `aria-label` on a slider, tabs or accordion root, a label part elsewhere. Change events (`valuechange`, `openchange`, `pressedchange`) don't bubble: listen on the element.
 
@@ -38,7 +42,7 @@ Outside Vite, call `createLoader({ entries: { "acme-badge": () => import("./acme
 
 ## Re-brand
 
-Override `--ds-*` tokens after the theme: `--ds-accent`, `--ds-on-accent` (text on the accent), `--ds-ink`, `--ds-paper`, `--ds-surface`, `--ds-line`, `--ds-radius` and the rest listed in the README. Never restyle a component's parts to change the brand. Check contrast: text 4.5:1, controls 3:1.
+Override `--ds-*` tokens after the theme: `--ds-accent`, `--ds-on-accent` (text on the accent), `--ds-ink`, `--ds-paper`, `--ds-surface`, `--ds-line`, `--ds-danger`, `--ds-ok`, `--ds-radius` and the rest listed in the README. Never restyle a component's parts to change the brand. Check contrast: text 4.5:1, controls 3:1.
 
 ## Use the step grid
 

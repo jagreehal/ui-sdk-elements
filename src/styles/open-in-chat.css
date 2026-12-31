@@ -1,0 +1,15 @@
+/* Open in Chat: a menu whose items are links */
+
+[data-slot="open-in-chat"] a[data-slot="menu-item"] {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+[data-slot="open-in-chat"] a[data-slot="menu-item"]:not([data-highlighted]) {
+  color: var(--ds-ink);
+}
+
+[data-slot="open-in-chat"] a[data-slot="menu-item"] svg:last-child {
+  margin-inline-start: auto;
+  color: var(--ds-ink-soft);
+}

@@ -1,0 +1,9 @@
+/* Slider: the theme fills a track from its start; upright, it fills from the bottom */
+
+[data-slot="slider-indicator"][data-orientation="vertical"] {
+  top: auto;
+}
+
+[data-slot="slider"][data-disabled] {
+  opacity: 0.5;
+}

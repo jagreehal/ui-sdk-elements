@@ -1,0 +1,51 @@
+<!-- Checkpoint | AI | A labeled rule after an agent's turn, with a button that takes the chat back to it. -->
+<div style="display: grid; align-content: start; gap: 1rem; max-width: 24rem; min-height: 26rem">
+  <div class="turn" style="display: grid; gap: 1rem">
+    <div data-slot="bubble" data-variant="muted" data-align="end"><div data-slot="bubble-content">Turn my notes into an outline.</div></div>
+    <p style="margin: 0">Done: five sections, with your three quotes in the second.</p>
+    <div data-slot="marker" data-variant="separator"><span>Outline written</span><ui-button><button type="button" data-size="sm" aria-label="Restore to Outline written">Restore</button></ui-button></div>
+  </div>
+  <div class="turn" style="display: grid; gap: 1rem">
+    <div data-slot="bubble" data-variant="muted" data-align="end"><div data-slot="bubble-content">Cut it to one page.</div></div>
+    <p style="margin: 0">Cut the history section and joined the last two.</p>
+    <div data-slot="marker" data-variant="separator"><span>Cut to a page</span><ui-button><button type="button" data-size="sm" aria-label="Restore to Cut to a page">Restore</button></ui-button></div>
+  </div>
+  <div class="turn" style="display: grid; gap: 1rem">
+    <div data-slot="bubble" data-variant="muted" data-align="end"><div data-slot="bubble-content">Make it friendlier.</div></div>
+    <p style="margin: 0">Rewrote the opening, and swapped the jargon for plain words.</p>
+    <div data-slot="marker" data-variant="separator"><span>Tone softened</span><ui-button hidden><button type="button" data-size="sm" aria-label="Restore to Tone softened">Restore</button></ui-button></div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 0.75rem">
+    <ui-button><button id="continue" type="button">Continue</button></ui-button>
+    <output id="note">Restore takes the chat back to a turn.</output>
+  </div>
+</div>
+<script type="module">
+  const turns = [...document.querySelectorAll(".turn")]
+  const next = document.querySelector("#continue")
+  const say = (words) => (document.querySelector("#note").textContent = words)
+  const text = (turn, selector) => turn.querySelector(selector).textContent
+  let count = turns.length
+  const show = (shown) => {
+    count = shown
+    turns.forEach((turn, index) => {
+      turn.style.display = index < count ? "grid" : "none"
+      // The last turn has nothing to undo.
+      turn.querySelector("ui-button").hidden = index === count - 1
+    })
+  }
+  turns.forEach((turn, index) => {
+    turn.querySelector("button").addEventListener("click", () => {
+      const dropped = count - index - 1
+      show(index + 1)
+      say(`Back at “${text(turn, "[data-slot=marker] span")}”: ${dropped} turn${dropped === 1 ? "" : "s"} dropped.`)
+      // Restore leaves with the turns it dropped.
+      next.focus()
+    })
+  })
+  next.addEventListener("click", () => {
+    if (count === turns.length) return say("That's the last turn. Restore one first.")
+    show(count + 1)
+    say(`Sent “${text(turns[count - 1], "[data-slot=bubble-content]")}”`)
+  })
+</script>

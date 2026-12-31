@@ -1,0 +1,33 @@
+<!-- Commit | AI | A commit's message, author and hash, opening onto the files it changed. -->
+<div data-slot="commit" style="max-width: 32rem">
+<ui-collapsible default-open>
+  <div data-slot="commit-header">
+    <div>
+      <p data-slot="commit-title">Hold a berth while its payment clears</p>
+      <p data-slot="commit-meta"><span>Ines Duarte</span><time datetime="2026-10-04T09:12">2 hours ago</time><code>7c41e0b</code></p>
+    </div>
+    <ui-button><button id="copy" type="button" data-variant="ghost" data-size="icon" aria-label="Copy the commit's hash"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></ui-button>
+    <ui-collapsible-trigger><button type="button" aria-label="Files changed"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-collapsible-trigger>
+  </div>
+  <ui-collapsible-panel>
+    <ul data-slot="commit-files">
+      <li><span data-slot="commit-status" data-status="added" aria-hidden="true">A</span><code>src/booking/hold.ts</code><span data-sr-only>added,</span><span data-slot="commit-status" data-status="added">+64</span></li>
+      <li><span data-slot="commit-status" data-status="modified" aria-hidden="true">M</span><code>src/booking/checkout.ts</code><span data-sr-only>modified,</span><span data-slot="commit-status" data-status="added">+18</span><span data-slot="commit-status" data-status="deleted">−7</span></li>
+      <li><span data-slot="commit-status" data-status="renamed" aria-hidden="true">R</span><code>src/booking/berth.ts</code><span data-sr-only>renamed</span></li>
+      <li><span data-slot="commit-status" data-status="deleted" aria-hidden="true">D</span><code>src/booking/legacy-lock.ts</code><span data-sr-only>deleted,</span><span data-slot="commit-status" data-status="deleted">−41</span></li>
+    </ul>
+  </ui-collapsible-panel>
+</ui-collapsible>
+</div>
+<p><output id="note"></output></p>
+<script type="module">
+  document.querySelector("#copy").addEventListener("click", async () => {
+    const note = document.querySelector("#note")
+    try {
+      await navigator.clipboard.writeText("7c41e0b95d2f83a6e1c07b4f92d85a3e6f10bc27")
+      note.textContent = "Copied all 40 characters of the hash."
+    } catch {
+      note.textContent = "The browser blocked the clipboard."
+    }
+  })
+</script>

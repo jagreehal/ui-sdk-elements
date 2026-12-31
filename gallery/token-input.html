@@ -1,0 +1,25 @@
+<!-- Token Input | Inputs | A text field that holds tokens, like mentions, inline with the text. -->
+<div data-demo="token-input" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 26rem">
+  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+    <ui-button><button type="button" data-size="sm" value="front-desk">Mention Front desk</button></ui-button>
+    <ui-button><button type="button" data-size="sm" value="kitchen">Mention Kitchen</button></ui-button>
+  </div>
+  <ui-token-input value="Send the menu to ">
+    <ui-token-input-editor aria-label="Message" placeholder="Write a message"></ui-token-input-editor>
+  </ui-token-input>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=token-input]")
+  const input = demo.querySelector("ui-token-input")
+  const buttons = demo.querySelectorAll("button")
+
+  // Each team is mentioned once.
+  input.addEventListener("valuechange", (event) => {
+    for (const button of buttons) button.disabled = event.detail.value.some((part) => part.value === button.value)
+  })
+  for (const button of buttons)
+    button.addEventListener("click", () => {
+      const label = button.textContent.replace("Mention ", "")
+      input.api.insert([{ type: "mention", value: button.value, label }, " "], { at: "end" })
+    })
+</script>

@@ -13,8 +13,17 @@ Distribution is the package's core: `src/create-loader.ts` (`createLoader`, any 
 ## Branded components
 
 - Style only through `--ds-*` tokens in `src/theme.css`; a brand is token overrides, never forked component CSS. Use the semantic tokens (`--ds-surface`, `--ds-on-accent`, `--ds-scrim`), not `--ds-white`, for surfaces and text on the accent.
-- A component ui-sdk doesn't ship is composed from `@ui-sdk/core` in `src/components/<name>.ts` (copy `step-grid.ts`), exposed by `src/entries/<name>.ts` with a `ui-<name>` tag so the loader finds it, styled in `theme.css`, and given `agent.actions`.
+- A component ui-sdk doesn't ship is composed from `@ui-sdk/core` in `src/components/<name>.ts` (copy `step-grid.ts`), exposed by `src/entries/<name>.ts` with a `ui-<name>` tag so the loader finds it, styled in `src/styles/<name>.css`, and given `agent.actions`.
 - Name every control (root `aria-label` on sliders, tabs and accordions) so `createAgent().snapshot()` has no unnamed entries; `examples/*` stories check this.
+
+## The gallery
+
+- One page per component: `gallery/<name>.html`, whose first line is `<!-- Title | Category | What it is -->` and the rest is the markup to copy. `pnpm dev` serves them at `/gallery/`; `pnpm pages` builds them into `docs/gallery/`.
+- Take the first that works: plain HTML with `data-slot`s (Card), ui-sdk's own tags (Radio Group), or a new element in `src/components/` with an entry.
+- Styles go in `src/styles/<name>.css`, so each page loads only its own; `theme.css` is for what every page needs. Start each selector with the component's own slot: `needsOf` in `scripts/gallery.ts` reads those to list the stylesheets a page needs.
+- Built for touch too: put a hover color inside `@media (hover: hover)`, give small controls a hit area of 24px or more, and time movement with `--ds-ease-out`. A button whose label changes gets a `min-width` that fits the longest one. `theme.css` sets 16px fields and the pressed state.
+- An entry imports its module for its side effect (`import "../components/x.ts"`), so bundlers keep the tag. `pnpm check:bundles` checks each one.
+- Behaviour tests are in `tests/gallery/`; `tests/gallery.story.spec.ts` checks every page.
 
 ## Generative pages (catalog)
 
@@ -39,6 +48,10 @@ Shareable static demos live in `docs/` (GitHub Pages); `pnpm pages` builds them,
 
 ## Checks and releases
 
-- Use pnpm (`packageManager` is pinned). `pnpm quality` runs types, oxlint (with the anti-slop rules in `tools/oxlint`), oxfmt, unit tests and the Playwright stories. Fix lint by changing the code; a type assertion needs a `// SAFETY:` comment naming the checked invariant.
+- Use pnpm (`packageManager` is pinned). `pnpm quality` runs types, oxlint (the `auto-anti-slop` preset; `oxlint-suppressions.json` lists findings in older code: keep new code out of it), oxfmt, unit tests and the Playwright stories, after `pnpm check:bundles`, which imports each entry alone, then checks its tag and its size. Fix lint by changing the code; a type assertion needs a `// SAFETY:` comment naming the checked invariant.
 - Stories follow `tests/`: specs ask `fixtures.ts` for page objects (`tests/pages/`) and components (`tests/components/`), assert web-first, and fail on any browser error or same-origin 4xx/5xx.
 - Every user-facing change gets a changeset (`pnpm changeset`). Releases go through the Release workflow, never `npm publish` from a laptop.
+
+## Linting
+
+Lint the files you changed with `npx oxlint <file>`; `--fix` applies autofixes. Each rule is explained, with a fix, in `node_modules/auto-anti-slop/docs/rules/`. Change the code to satisfy a rule, and ask before you disable one.

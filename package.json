@@ -47,6 +47,8 @@
     },
     "./cdn/loader": "./dist/cdn/loader.js",
     "./theme.css": "./dist/theme.css",
+    "./gallery.css": "./dist/cdn/gallery.css",
+    "./styles/*.css": "./dist/cdn/styles/*.css",
     "./catalog": {
       "types": "./dist/catalog.d.ts",
       "default": "./dist/catalog.js"
@@ -63,38 +65,21 @@
       "types": "./dist/runtime.d.ts",
       "default": "./dist/runtime.js"
     },
-    "./step-grid": {
-      "types": "./dist/entries/step-grid.d.ts",
-      "default": "./dist/entries/step-grid.js"
-    },
-    "./accordion": "./dist/entries/accordion.js",
-    "./checkbox": "./dist/entries/checkbox.js",
-    "./dialog": "./dist/entries/dialog.js",
-    "./field": "./dist/entries/field.js",
-    "./input": "./dist/entries/input.js",
-    "./menu": "./dist/entries/menu.js",
-    "./popover": "./dist/entries/popover.js",
-    "./select": "./dist/entries/select.js",
-    "./slider": "./dist/entries/slider.js",
-    "./switch": "./dist/entries/switch.js",
-    "./tabs": "./dist/entries/tabs.js",
-    "./toggle": "./dist/entries/toggle.js",
-    "./tooltip": "./dist/entries/tooltip.js",
-    "./button": "./dist/entries/button.js",
-    "./color-picker": "./dist/entries/color-picker.js",
-    "./menubar": "./dist/entries/menubar.js",
-    "./meter": "./dist/entries/meter.js",
-    "./segmented-control": "./dist/entries/segmented-control.js",
-    "./textarea": "./dist/entries/textarea.js",
-    "./toast": "./dist/entries/toast.js",
-    "./toolbar": "./dist/entries/toolbar.js"
+    "./*": {
+      "types": "./dist/entries/*.d.ts",
+      "default": "./dist/entries/*.js"
+    }
   },
   "sideEffects": [
     "./dist/loader.js",
     "./dist/entries/*.js",
+    "./dist/assets/*.js",
     "./dist/cdn/**/*.js",
     "./dist/theme.css",
+    "./dist/cdn/gallery.css",
+    "./dist/cdn/styles/*.css",
     "./src/entries/*.ts",
+    "./src/components/*.ts",
     "./src/loader.ts",
     "./src/theme.css"
   ],
@@ -111,14 +96,15 @@
     "changeset": "changeset",
     "version-packages": "changeset version && pnpm install --lockfile-only",
     "release": "pnpm build && changeset publish",
-    "test": "node --test src/*.test.ts examples/pulse/*.test.ts",
+    "test": "node --test src/*.test.ts scripts/*.test.ts examples/pulse/*.test.ts",
     "pulse:loudness": "node scripts/pulse-loudness.ts",
     "test:e2e": "playwright test",
+    "check:bundles": "pnpm build && node scripts/check-bundles.ts",
     "check-types": "tsc",
     "lint": "oxlint",
-    "format": "oxfmt src tests examples scripts *.config.ts *.config.js vite-plugin-generate.ts",
-    "format:check": "oxfmt --check src tests examples scripts *.config.ts *.config.js vite-plugin-generate.ts",
-    "quality": "pnpm check-types && pnpm lint && pnpm format:check && pnpm test && pnpm test:e2e"
+    "format": "oxfmt src tests examples scripts *.config.ts *.config.js vite-plugin-*.ts",
+    "format:check": "oxfmt --check src tests examples scripts *.config.ts *.config.js vite-plugin-*.ts",
+    "quality": "pnpm check-types && pnpm lint && pnpm format:check && pnpm test && pnpm check:bundles && pnpm test:e2e"
   },
   "dependencies": {
     "@json-render/core": "^0.24.0",
@@ -132,18 +118,19 @@
   "devDependencies": {
     "@ai-sdk/openai-compatible": "^3.0.112",
     "@changesets/cli": "^3.2.0",
-    "@oxlint/plugins": "1.99.0",
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@ui-sdk/core": "^0.1.0-beta.26",
     "@ui-sdk/web": "^0.1.0-beta.26",
-    "ai": "^7.1.20",
-    "executable-stories-formatters": "^2.5.0",
-    "executable-stories-playwright": "^9.4.0",
-    "oxfmt": "0.84.0",
-    "oxlint": "1.99.0",
+    "ai": "^7.1.23",
+    "auto-anti-slop": "0.4.0",
+    "executable-stories-formatters": "^2.5.1",
+    "executable-stories-playwright": "^9.4.1",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
     "tailwindcss": "^4.3.5",
+    "tsrs": "7.1.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },

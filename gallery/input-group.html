@@ -1,0 +1,35 @@
+<!-- Input Group | Inputs | Puts icons, text and small buttons inside a field's border. -->
+<form data-demo="input-group" style="display: grid; gap: 1rem; max-width: 22rem; font-size: 0.875rem">
+  <ui-input-group>
+    <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
+    <ui-input><input aria-label="Search birds" placeholder="Search birds" /></ui-input>
+    <ui-input-clear><button type="button" aria-label="Clear search"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-input-clear>
+  </ui-input-group>
+  <ui-input-group>
+    <span>https://</span>
+    <ui-input><input aria-label="Website" placeholder="tidewatch" /></ui-input>
+    <span>.example</span>
+  </ui-input-group>
+  <ui-input-group>
+    <ui-textarea><textarea name="sighting" aria-label="Sighting" maxlength="80" rows="2" placeholder="What did you see?"></textarea></ui-textarea>
+    <div data-align="block-end">
+      <span data-count>80 left</span>
+      <ui-button><button type="submit" data-variant="solid" data-size="icon-sm" aria-label="Send"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></svg></button></ui-button>
+    </div>
+  </ui-input-group>
+  <output>Nothing sent yet.</output>
+</form>
+<script type="module">
+  const form = document.querySelector("[data-demo=input-group]")
+  const note = form.elements.sighting
+  const count = () => (form.querySelector("[data-count]").textContent = `${80 - note.value.length} left`)
+
+  note.addEventListener("input", count)
+  form.addEventListener("submit", (event) => {
+    event.preventDefault()
+    const text = note.value.trim()
+    form.querySelector("output").textContent = text ? `Sent: ${text}` : "Write a sighting first."
+    form.querySelector("ui-textarea").value = ""
+    count()
+  })
+</script>

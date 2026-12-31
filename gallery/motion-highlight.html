@@ -1,0 +1,22 @@
+<!-- Motion Highlight | Effects | One background that slides to the hovered, focused or chosen item and takes its size. -->
+<div style="display: grid; gap: 1.5rem; max-width: 32rem">
+  <ui-motion-highlight data-variant="segmented" role="group" aria-label="Range">
+    <button data-motion-item aria-pressed="false">Day</button>
+    <button data-motion-item aria-pressed="true">Week</button>
+    <button data-motion-item aria-pressed="false">Month</button>
+    <button data-motion-item aria-pressed="false">All time</button>
+  </ui-motion-highlight>
+  <ui-motion-highlight hover role="group" aria-label="Settings" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.25rem">
+    <button data-motion-item aria-pressed="false"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg><span><strong>Profile</strong><br />Your name and picture</span></button>
+    <button data-motion-item aria-pressed="false"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><span><strong>Security</strong><br />Passkeys and devices</span></button>
+    <button data-motion-item aria-pressed="false"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2" /><path d="M2 10h20M6 14h2" /></svg><span><strong>Billing</strong><br />Plan and invoices</span></button>
+    <button data-motion-item aria-pressed="false"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg><span><strong>Alerts</strong><br />What reaches you, and when</span></button>
+  </ui-motion-highlight>
+</div>
+<script type="module">
+  for (const group of document.querySelectorAll("ui-motion-highlight"))
+    group.addEventListener("click", ({ target }) => {
+      const chosen = target.closest("button")
+      if (chosen) for (const button of group.querySelectorAll("button")) button.ariaPressed = String(button === chosen)
+    })
+</script>

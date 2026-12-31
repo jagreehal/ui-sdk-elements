@@ -1,0 +1,44 @@
+/* Button group: `<div data-slot="button-group" role="group">`. Its buttons sit one or more elements deep */
+
+[data-slot="button-group"] {
+  display: inline-flex;
+  width: fit-content;
+}
+
+[data-slot="button-group-row"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Above its neighbour, so the whole ring shows. */
+[data-slot="button-group"] button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+[data-slot="button-group"] > :not(:first-child) button:is([data-slot]) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-inline-start: 0;
+}
+
+[data-slot="button-group"] > :not(:last-child) button:is([data-slot]) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* A menu's trigger matches the buttons beside it. */
+[data-slot="button-group"] button[data-slot="menu-trigger"] {
+  background: var(--ds-surface);
+}
+
+[data-slot="button-group"] button[data-slot="menu-trigger"][data-open] {
+  background: var(--ds-paper-2);
+}
+
+@media (hover: hover) {
+  [data-slot="button-group"] button[data-slot="menu-trigger"]:hover {
+    background: var(--ds-paper-2);
+  }
+}

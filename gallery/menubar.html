@@ -1,0 +1,61 @@
+<!-- Menubar | Menus | A row of menus, as in a desktop app, that the arrow keys move between. -->
+<ui-menubar aria-label="Chart">
+  <ui-menu>
+    <ui-menu-trigger><button>File</button></ui-menu-trigger>
+    <ui-menu-content hidden>
+      <ui-menu-item value="New chart" shortcut="mod+n">New chart</ui-menu-item>
+      <ui-menu-item value="Open" shortcut="mod+o">Open…</ui-menu-item>
+      <ui-menu-separator></ui-menu-separator>
+      <ui-menu-sub>
+        <ui-menu-sub-trigger>Share <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></ui-menu-sub-trigger>
+        <ui-menu-sub-content hidden>
+          <ui-menu-item value="Copy link">Copy link</ui-menu-item>
+          <ui-menu-item value="Send to crew">Send to crew</ui-menu-item>
+        </ui-menu-sub-content>
+      </ui-menu-sub>
+      <ui-menu-separator></ui-menu-separator>
+      <ui-menu-item value="Print" shortcut="mod+p">Print…</ui-menu-item>
+    </ui-menu-content>
+  </ui-menu>
+  <ui-menu>
+    <ui-menu-trigger><button>Edit</button></ui-menu-trigger>
+    <ui-menu-content hidden>
+      <ui-menu-item id="undo" value="Undo" shortcut="mod+z" disabled>Undo</ui-menu-item>
+      <ui-menu-item value="Paste waypoint" shortcut="mod+v">Paste waypoint</ui-menu-item>
+    </ui-menu-content>
+  </ui-menu>
+  <ui-menu>
+    <ui-menu-trigger><button>View</button></ui-menu-trigger>
+    <ui-menu-content hidden>
+      <ui-menu-checkbox-item value="Depths" default-checked><ui-menu-item-indicator><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></ui-menu-item-indicator>Depths</ui-menu-checkbox-item>
+      <ui-menu-checkbox-item value="Lighthouses"><ui-menu-item-indicator><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></ui-menu-item-indicator>Lighthouses</ui-menu-checkbox-item>
+      <ui-menu-separator></ui-menu-separator>
+      <ui-menu-radio-group default-value="metres">
+        <ui-menu-group-label>Units</ui-menu-group-label>
+        <ui-menu-radio-item value="metres"><ui-menu-item-indicator></ui-menu-item-indicator>Metres</ui-menu-radio-item>
+        <ui-menu-radio-item value="fathoms"><ui-menu-item-indicator></ui-menu-item-indicator>Fathoms</ui-menu-radio-item>
+      </ui-menu-radio-group>
+    </ui-menu-content>
+  </ui-menu>
+</ui-menubar>
+<p><output id="note">Chart of the north bay</output></p>
+<script type="module">
+  const bar = document.querySelector("ui-menubar")
+  const undo = document.querySelector("#undo")
+  const say = (text) => (document.querySelector("#note").textContent = text)
+  // Menu events don't bubble, so listen as they go down.
+  bar.addEventListener(
+    "action",
+    (event) => {
+      const { value } = event.detail
+      if (value === "Paste waypoint") undo.disabled = false
+      if (value === "Undo") undo.disabled = true
+      say(`Chose ${value}.`)
+    },
+    { capture: true }
+  )
+  for (const item of bar.querySelectorAll("ui-menu-checkbox-item")) {
+    item.addEventListener("checkedchange", (event) => say(`${item.value} ${event.detail.value ? "shown" : "hidden"}.`))
+  }
+  bar.querySelector("ui-menu-radio-group").addEventListener("valuechange", (event) => say(`Depths in ${event.detail.value}.`))
+</script>

@@ -1,0 +1,49 @@
+<!-- Cursor | Media | Another person's pointer on a shared board, with their name and a message. -->
+<div style="display: grid; gap: 0.75rem; max-width: 32rem">
+  <!-- --x and --y are percentages of the board. The pointer glides between them. -->
+  <div data-slot="cursor-board" style="height: 16rem">
+    <div data-slot="cursor" style="--x: 12; --y: 18">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1 15 6.5 8.7 8.7 6.5 15Z" /></svg>
+      <div data-slot="cursor-body"><strong dir="auto">Priya</strong><span dir="auto">Moving the logo</span></div>
+    </div>
+    <div data-slot="cursor" data-tone="danger" style="--x: 58; --y: 62">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1 15 6.5 8.7 8.7 6.5 15Z" /></svg>
+      <div data-slot="cursor-body"><strong dir="auto">Tomasz</strong></div>
+    </div>
+    <div data-slot="cursor" data-tone="ok" style="--x: 24; --y: 72">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1 15 6.5 8.7 8.7 6.5 15Z" /></svg>
+      <div data-slot="cursor-body"><strong dir="auto">Ines</strong></div>
+    </div>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem">
+    <span style="font-size: 0.875rem">Three people on one board.</span>
+    <ui-button><button type="button" id="cursor-play" data-size="sm" style="min-width: 4rem">Pause</button></ui-button>
+  </div>
+</div>
+<script type="module">
+  // In your app, these places arrive from the other people's browsers.
+  const paths = [
+    [[12, 18], [30, 40], [52, 30], [38, 12]],
+    [[58, 62], [44, 70], [60, 48], [64, 74]],
+    [[24, 72], [20, 56], [30, 78], [14, 66]]
+  ]
+  const cursors = document.querySelectorAll("[data-slot=cursor]")
+  const button = document.getElementById("cursor-play")
+  let step = 0
+  let timer
+  const play = (on) => {
+    clearInterval(timer)
+    if (on) timer = setInterval(move, 1500)
+    button.textContent = on ? "Pause" : "Play"
+  }
+  const move = () => {
+    step++
+    cursors.forEach((cursor, i) => {
+      const [x, y] = paths[i][step % paths[i].length]
+      cursor.style.setProperty("--x", x)
+      cursor.style.setProperty("--y", y)
+    })
+  }
+  button.addEventListener("click", () => play(button.textContent === "Play"))
+  play(!matchMedia("(prefers-reduced-motion: reduce)").matches)
+</script>

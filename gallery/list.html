@@ -1,0 +1,38 @@
+<!-- List | Data | Rows in groups that people reorder by mouse, touch or keyboard, across groups too. -->
+<ui-list style="max-width: 28rem">
+  <section data-slot="list-section">
+    <h2 data-slot="list-header" style="--list-color: var(--ds-warn)">Next</h2>
+    <ui-list-group value="next" aria-label="Next">
+      <ui-list-item value="invites"><ui-list-handle><button aria-label="Move Invite links that expire"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-list-handle><span>Invite links that expire</span></ui-list-item>
+      <ui-list-item value="export"><ui-list-handle><button aria-label="Move Export to CSV"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-list-handle><span>Export to CSV</span></ui-list-item>
+    </ui-list-group>
+  </section>
+  <section data-slot="list-section">
+    <h2 data-slot="list-header" style="--list-color: var(--ds-accent)">Later</h2>
+    <ui-list-group value="later" aria-label="Later">
+      <ui-list-item value="search"><ui-list-handle><button aria-label="Move Faster search"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-list-handle><span>Faster search</span></ui-list-item>
+      <ui-list-item value="themes"><ui-list-handle><button aria-label="Move Custom themes"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-list-handle><span>Custom themes</span></ui-list-item>
+      <ui-list-item value="offline"><ui-list-handle><button aria-label="Move Offline mode"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-list-handle><span>Offline mode</span></ui-list-item>
+    </ui-list-group>
+  </section>
+  <section data-slot="list-section">
+    <h2 data-slot="list-header" style="--list-color: var(--ds-ok)">Shipped</h2>
+    <ui-list-group value="shipped" aria-label="Shipped">
+      <ui-list-item value="login"><ui-list-handle><button aria-label="Move Passkey sign-in"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-list-handle><span>Passkey sign-in</span></ui-list-item>
+    </ui-list-group>
+  </section>
+</ui-list>
+<p><output id="plan-note">Once something ships, it stays shipped.</output></p>
+<script type="module">
+  const plan = document.querySelector("ui-list")
+  plan.addEventListener("valuechange", (event) => {
+    const { key, from, to, index } = event.detail
+    const row = plan.querySelector(`ui-list-item[value=${key}]`).textContent.trim()
+    const group = plan.querySelector(`ui-list-group[value=${to}]`).getAttribute("aria-label")
+    const refused = from === "shipped" && to !== "shipped"
+    if (refused) event.preventDefault()
+    document.querySelector("#plan-note").textContent = refused
+      ? `${row} has shipped, so it can't move to ${group}.`
+      : `${row} is number ${index + 1} in ${group}.`
+  })
+</script>

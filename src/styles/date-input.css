@@ -1,0 +1,68 @@
+[data-slot="date-input"] {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-paper);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot="date-input"]:focus-within {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+[data-slot="date-input"][data-invalid] {
+  border-color: var(--ds-danger);
+  background: var(--ds-danger-soft);
+}
+
+[data-slot="date-input"][data-disabled] {
+  opacity: 0.5;
+}
+
+[data-slot="date-input-segment"][data-type="literal"] {
+  color: var(--ds-ink-soft);
+  white-space: pre;
+}
+
+input[data-slot="date-input-segment"] {
+  box-sizing: border-box;
+  width: calc(2ch + 0.625rem);
+  height: 1.625rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  caret-color: transparent;
+  font: inherit;
+  text-align: center;
+}
+
+input[data-slot="date-input-segment"][data-type="year"] {
+  width: calc(4ch + 0.625rem);
+}
+
+input[data-slot="date-input-segment"][data-type="dayPeriod"] {
+  width: calc(3ch + 0.625rem);
+}
+
+input[data-slot="date-input-segment"]::placeholder {
+  color: var(--ds-ink-soft);
+}
+
+input[data-slot="date-input-segment"]::selection {
+  background: transparent;
+}
+
+input[data-slot="date-input-segment"]:focus,
+input[data-slot="date-input-segment"]:focus::placeholder {
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+}

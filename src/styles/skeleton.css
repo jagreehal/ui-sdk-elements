@@ -1,0 +1,25 @@
+/* Skeleton: `<span data-slot="skeleton" aria-hidden="true">`, in a region with `aria-busy` */
+
+[data-slot="skeleton"] {
+  display: block;
+  height: 0.875rem;
+  border-radius: 0.375rem;
+  background: var(--ds-paper-2);
+  animation: ds-skeleton 2s ease-in-out infinite;
+}
+
+[data-slot="skeleton"][data-shape="circle"] {
+  border-radius: 999px;
+}
+
+@keyframes ds-skeleton {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="skeleton"] {
+    animation: none;
+  }
+}

@@ -1,0 +1,39 @@
+<!-- Calendar | Dates | A month of days for picking a date, a range or several dates, with days that can't be picked. -->
+<div style="display: flex; flex-wrap: wrap; gap: 1rem">
+<ui-calendar
+  aria-label="Visit"
+  default-value="2026-03-18"
+  today="2026-03-11"
+  min="2024-01-01"
+  max="2028-12-31"
+  unavailable="2026-03-23,2026-03-24,2026-03-25"
+  fixed-weeks
+  weekday-format="two-letter"
+>
+  <div data-slot="calendar-header">
+    <ui-calendar-previous><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button></ui-calendar-previous>
+    <ui-calendar-heading data-sr-only></ui-calendar-heading>
+    <ui-calendar-month-select></ui-calendar-month-select>
+    <ui-calendar-year-select></ui-calendar-year-select>
+    <ui-calendar-next><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-calendar-next>
+  </div>
+  <ui-calendar-grid></ui-calendar-grid>
+</ui-calendar>
+
+<ui-calendar
+  aria-label="Stay, seven nights at most"
+  mode="range"
+  max-days="8"
+  default-value="2026-03-17,2026-03-20"
+  today="2026-03-11"
+  fixed-weeks
+  weekday-format="two-letter"
+>
+  <div data-slot="calendar-header">
+    <ui-calendar-previous><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button></ui-calendar-previous>
+    <ui-calendar-heading></ui-calendar-heading>
+    <ui-calendar-next><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-calendar-next>
+  </div>
+  <ui-calendar-grid></ui-calendar-grid>
+</ui-calendar>
+</div>

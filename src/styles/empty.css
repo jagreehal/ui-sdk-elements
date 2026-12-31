@@ -1,0 +1,50 @@
+/* Empty: what a list shows before it has anything in it */
+
+[data-slot="empty"] {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border-radius: var(--ds-radius-lg);
+  text-align: center;
+  text-wrap: balance;
+}
+
+[data-slot="empty"][data-variant="outline"] {
+  border: 1px dashed var(--ds-line);
+}
+
+[data-slot="empty"][hidden] {
+  display: none;
+}
+
+[data-slot="empty-media"] {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--ds-radius);
+  background: var(--ds-paper-2);
+}
+
+[data-slot="empty-title"] {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+[data-slot="empty-description"] {
+  margin: 0;
+  max-width: 24rem;
+  color: var(--ds-ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+[data-slot="empty-actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

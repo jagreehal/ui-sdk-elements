@@ -1,0 +1,22 @@
+<!-- Tool | AI | A tool call an agent made, as a line that says how it went and opens onto its output. -->
+<div data-slot="trace" style="max-width: 26rem">
+  <ui-collapsible>
+    <ui-collapsible-trigger>
+      <button type="button"><span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg><span data-slot="trace-title">Ran docker --version</span></span></button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel hidden>
+      <figure data-slot="code-block"><pre tabindex="0" role="region" aria-label="Output of docker --version">Docker version 29.1.3</pre></figure>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+  <ui-collapsible default-open>
+    <ui-collapsible-trigger>
+      <button type="button"><span data-slot="trace-line" data-status="error"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg><span data-slot="trace-title">Failed to run psql --version</span></span></button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel>
+      <figure data-slot="code-block"><pre tabindex="0" role="region" aria-label="Output of psql --version">command not found: psql</pre></figure>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+  <span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg><span data-slot="trace-title">Ran mkdir -p data</span></span>
+  <span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg><span data-slot="trace-title">Denied brew install postgresql</span></span>
+  <span data-slot="trace-line" data-status="running"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg><span data-slot="trace-title">Running docker pull postgres:18</span></span>
+</div>

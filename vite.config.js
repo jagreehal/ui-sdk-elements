@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from "node:url"
 import { defineConfig, loadEnv } from "vite"
 import tailwindcss from "@tailwindcss/vite"
 import { generateApiPlugin } from "./vite-plugin-generate.ts"
+import { galleryDevPlugin } from "./vite-plugin-gallery.ts"
 
 const src = fileURLToPath(new URL("./src", import.meta.url))
 
@@ -14,7 +15,7 @@ export default defineConfig(({ mode }) => {
   return {
     // A multi-page site, like GitHub Pages serves it: unknown paths are 404s, not index.html.
     appType: "mpa",
-    plugins: [tailwindcss(), generateApiPlugin()],
+    plugins: [tailwindcss(), generateApiPlugin(), galleryDevPlugin()],
     resolve: {
       alias: [
         {

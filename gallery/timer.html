@@ -1,0 +1,46 @@
+<!-- Timer | Controls | A countdown or a stopwatch with start, pause and reset, which stays right in a background tab. -->
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem">
+  <section data-slot="card" style="width: 17rem; text-align: center">
+    <h2 data-slot="card-title">Focus</h2>
+    <!-- countdown is in seconds. -->
+    <ui-timer id="focus" countdown="1500" style="margin: 0.75rem 0">
+      <ui-timer-display units="minutes,seconds">25:00</ui-timer-display>
+      <ui-timer-reset><ui-button><button type="button" data-variant="ghost" data-size="icon" aria-label="Reset"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg></button></ui-button></ui-timer-reset>
+      <ui-timer-toggle><ui-button><button type="button" data-variant="ghost" data-size="icon"><span data-slot="timer-start"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg><span data-sr-only>Start</span></span><span data-slot="timer-pause"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></svg><span data-sr-only>Pause</span></span></button></ui-button></ui-timer-toggle>
+    </ui-timer>
+    <ui-toggle-group id="focus-length" default-value="1500" deselectable="false" aria-label="Length" style="margin-inline: auto">
+      <ui-toggle value="3"><button type="button">3 sec</button></ui-toggle>
+      <ui-toggle value="300"><button type="button">5 min</button></ui-toggle>
+      <ui-toggle value="1500"><button type="button">25 min</button></ui-toggle>
+    </ui-toggle-group>
+    <output id="focus-note" style="display: block; min-height: 2.5rem; margin-top: 0.75rem; font-size: 0.875rem">Pick a length, then press Start.</output>
+  </section>
+  <section data-slot="card" style="width: 17rem; text-align: center">
+    <h2 data-slot="card-title">Stopwatch</h2>
+    <ui-timer style="margin: 0.75rem 0">
+      <ui-timer-display units="hours,minutes,seconds" labels>00:00:00</ui-timer-display>
+      <ui-timer-reset><ui-button><button type="button" data-variant="ghost" data-size="icon" aria-label="Reset"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg></button></ui-button></ui-timer-reset>
+      <ui-timer-toggle><ui-button><button type="button" data-variant="ghost" data-size="icon"><span data-slot="timer-start"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg><span data-sr-only>Start</span></span><span data-slot="timer-pause"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></svg><span data-sr-only>Pause</span></span></button></ui-button></ui-timer-toggle>
+    </ui-timer>
+  </section>
+</div>
+<script type="module">
+  const timer = document.getElementById("focus")
+  const note = document.getElementById("focus-note")
+  const notes = {
+    idle: "Pick a length, then press Start.",
+    running: "Focusing.",
+    paused: "Paused.",
+    finished: "Time's up. Take a break."
+  }
+  timer.addEventListener("statuschange", ({ detail }) => (note.textContent = notes[detail.value]))
+  document.getElementById("focus-length").addEventListener("valuechange", (event) => {
+    // Refused: a new length would move the end of a round under way.
+    if (["running", "paused"].includes(timer.dataset.status)) {
+      event.preventDefault()
+      note.textContent = "Reset the timer before you change its length."
+      return
+    }
+    timer.setAttribute("countdown", event.detail.value[0])
+  })
+</script>

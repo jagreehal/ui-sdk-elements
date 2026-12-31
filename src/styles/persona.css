@@ -1,0 +1,200 @@
+/* Persona: `<div data-slot="persona" data-state="idle | listening | thinking | speaking | asleep" data-look="orb | halo | glint | prompt" role="img" aria-label="…">` */
+
+[data-slot="persona"] {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 4rem;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  color: var(--ds-accent);
+}
+
+[data-slot="persona"] > * {
+  width: 72%;
+  height: 72%;
+  overflow: visible;
+  transition: scale 700ms, opacity 700ms;
+}
+
+[data-slot="persona"] :is(path, rect) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-slot="persona"][data-look="orb"] > * {
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 25%, color-mix(in oklab, currentColor, var(--ds-surface) 70%), currentColor 75%);
+}
+
+[data-slot="persona"][data-look="halo"] > * {
+  border-radius: 999px;
+  background: conic-gradient(from 90deg, currentColor, color-mix(in oklab, currentColor, transparent 85%) 50%, currentColor);
+  mask: radial-gradient(farthest-side, transparent 78%, #000 80%);
+}
+
+/* A voice coming in: two rings spreading out. */
+[data-slot="persona"][data-state="listening"]::before,
+[data-slot="persona"][data-state="listening"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+[data-slot="persona"][data-state="listening"][data-look="prompt"]::before,
+[data-slot="persona"][data-state="listening"][data-look="prompt"]::after {
+  border-radius: 26%;
+}
+
+[data-slot="persona"][data-state="listening"] > * {
+  scale: 0.95;
+}
+
+[data-slot="persona"][data-state="asleep"] > * {
+  scale: 0.85;
+  opacity: 0.4;
+}
+
+/* Prompt: a caret at rest, dots for a thought, bars for a voice. */
+[data-slot="persona"][data-look="prompt"] rect ~ rect {
+  x: 50px;
+  y: 59px;
+  width: 0;
+  height: 8px;
+  rx: 4px;
+}
+
+[data-slot="persona"][data-look="prompt"] path + rect {
+  width: 26px;
+}
+
+[data-slot="persona"][data-look="prompt"]:is([data-state="thinking"], [data-state="speaking"]) rect ~ rect {
+  x: calc(50px + var(--i, 0) * 11px);
+  width: 7px;
+  height: 7px;
+}
+
+[data-slot="persona"][data-look="prompt"][data-state="speaking"] rect ~ rect {
+  y: 38px;
+  height: 26px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="persona"][data-state="idle"] > * {
+    animation: ds-persona-breathe 4s ease-in-out infinite;
+  }
+
+  [data-slot="persona"][data-state="thinking"] > * {
+    animation: ds-persona-breathe 1.6s ease-in-out infinite;
+  }
+
+  [data-slot="persona"][data-state="speaking"] > * {
+    animation: ds-persona-speak 900ms ease-in-out infinite;
+  }
+
+  [data-slot="persona"][data-look="orb"][data-state="thinking"] > * {
+    animation: ds-persona-morph 3s ease-in-out infinite;
+  }
+
+  [data-slot="persona"][data-look="halo"]:not([data-state="asleep"]) > * {
+    animation: ds-persona-turn 12s linear infinite;
+  }
+
+  [data-slot="persona"]:is([data-look="halo"], [data-look="glint"])[data-state="thinking"] :is(div, path:first-child) {
+    animation: ds-persona-turn 2.4s linear infinite;
+  }
+
+  [data-slot="persona"][data-look="glint"]:not([data-state="asleep"]) path ~ path {
+    animation: ds-persona-twinkle 2.2s ease-in-out infinite;
+  }
+
+  [data-slot="persona"][data-look="glint"] path:last-child {
+    animation-delay: -1.1s;
+  }
+
+  [data-slot="persona"][data-look="prompt"][data-state="thinking"] rect ~ rect {
+    animation: ds-persona-twinkle 1.2s ease-in-out calc(var(--i, 0) * -250ms) infinite;
+  }
+
+  [data-slot="persona"][data-look="prompt"][data-state="speaking"] rect ~ rect {
+    animation: ds-persona-bar 800ms ease-in-out calc(var(--i, 0) * -250ms) infinite;
+  }
+
+  [data-slot="persona"][data-state="listening"]::before,
+  [data-slot="persona"][data-state="listening"]::after {
+    inset: 10%;
+    animation: ds-persona-ripple 1.6s ease-out infinite;
+  }
+
+  [data-slot="persona"][data-state="listening"]::after {
+    animation-delay: -800ms;
+  }
+}
+
+@keyframes ds-persona-breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ds-persona-speak {
+  30% {
+    transform: scale(1.14);
+  }
+
+  60% {
+    transform: scale(1.03);
+  }
+
+  80% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes ds-persona-morph {
+  33% {
+    border-radius: 60% 40% 45% 55% / 50% 60% 40% 50%;
+    transform: rotate(60deg);
+  }
+
+  66% {
+    border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
+    transform: rotate(180deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ds-persona-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ds-persona-twinkle {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes ds-persona-bar {
+  50% {
+    transform: scaleY(0.35);
+  }
+}
+
+@keyframes ds-persona-ripple {
+  from {
+    transform: scale(0.9);
+  }
+
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}

@@ -1,0 +1,54 @@
+<!-- Message Branch | AI | Arrows and a count that flip between the versions of a regenerated reply. -->
+<div style="display: grid; align-content: start; gap: 1.25rem; max-width: 28rem; min-height: 14rem">
+  <div data-slot="bubble" data-variant="muted" data-align="end"><div data-slot="bubble-content">What should I build to learn to code?</div></div>
+  <ui-message-branch>
+    <ui-message-branch-version value="1">Name the smallest thing that annoys you every week, and fix only that. A small finished tool teaches more than a large plan.</ui-message-branch-version>
+    <ui-message-branch-version value="2">Rebuild something you already use, such as a timer or a shopping list. You know how it should behave, so you can think about the code.</ui-message-branch-version>
+    <div data-slot="message-footer" style="padding: 0">
+      <ui-message-branch-controls aria-label="Versions of this reply">
+        <ui-message-branch-previous><button type="button" aria-label="Previous version"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button></ui-message-branch-previous>
+        <ui-message-branch-count>1 of 2</ui-message-branch-count>
+        <ui-message-branch-next><button type="button" aria-label="Next version"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-message-branch-next>
+      </ui-message-branch-controls>
+      <ui-button><button id="regenerate" type="button" data-variant="ghost" data-size="sm" style="min-width: 6.25rem">Regenerate</button></ui-button>
+    </div>
+  </ui-message-branch>
+  <output id="note">A reply keeps up to 4 versions.</output>
+</div>
+<script type="module">
+  const branch = document.querySelector("ui-message-branch")
+  const button = document.querySelector("#regenerate")
+  const say = (words) => (document.querySelector("#note").textContent = words)
+  // A script stands in for the model.
+  const drafts = [
+    "Ask a friend what they still do by hand. A real person waiting for it is the best reason to finish.",
+    "Pick a data set you're curious about and draw one chart from it. Each question it raises is the next feature."
+  ]
+  let timer
+  const end = (words) => {
+    clearInterval(timer)
+    timer = undefined
+    button.textContent = "Regenerate"
+    say(words)
+  }
+  button.addEventListener("click", () => {
+    if (timer) return end("Stopped. The version keeps the words it has.")
+    const versions = branch.querySelectorAll("ui-message-branch-version")
+    const count = versions.length + 1
+    // Refused: the script has four answers.
+    if (count > 4) return say("All 4 versions are written, so none was added.")
+    const version = document.createElement("ui-message-branch-version")
+    version.setAttribute("value", count)
+    versions[versions.length - 1].after(version)
+    branch.value = String(count)
+    button.textContent = "Stop"
+    say(`Writing version ${count}.`)
+    const words = drafts[count - 3].split(" ")
+    let at = 0
+    timer = setInterval(() => {
+      at += 1
+      version.textContent = words.slice(0, at).join(" ")
+      if (at === words.length) end(`Version ${count} is ready.`)
+    }, 60)
+  })
+</script>

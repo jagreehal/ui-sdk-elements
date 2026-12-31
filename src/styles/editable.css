@@ -1,0 +1,58 @@
+/* Editable: a preview button and a field that swap places */
+
+[data-slot="editable"] {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* Before the script runs, only the text shows. */
+:is(ui-editable-cancel, ui-editable-submit):not(:defined) {
+  display: none;
+}
+
+:is([data-slot="editable-preview"], [data-slot="editable-input"]) {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 2.25rem;
+  padding: 0 0.625rem;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius);
+  background: transparent;
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+}
+
+[data-slot="editable-preview"] {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+@media (hover: hover) {
+  [data-slot="editable-preview"]:hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+[data-slot="editable-preview"][data-empty] {
+  color: var(--ds-ink-soft);
+}
+
+[data-slot="editable-input"] {
+  border-color: var(--ds-line);
+}
+
+:is([data-slot="editable-preview"], [data-slot="editable-input"])[hidden] {
+  display: none;
+}
+
+:is([data-slot="editable-preview"], [data-slot="editable-input"]):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 1px;
+}

@@ -1,0 +1,141 @@
+/* Attachment: `data-state="uploading | error | done"` sets the look, so say it in the text too */
+
+[data-slot="attachment"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+[data-slot="attachment"][data-orientation="vertical"] {
+  flex-direction: column;
+  align-items: stretch;
+  width: 7.5rem;
+  flex-shrink: 0;
+}
+
+[data-slot="attachment"][data-state="error"] {
+  border-color: color-mix(in oklab, var(--ds-danger), transparent 50%);
+}
+
+[data-slot="attachment-media"] {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--ds-radius);
+  background: var(--ds-paper-2);
+}
+
+[data-slot="attachment"][data-orientation="vertical"] > [data-slot="attachment-media"] {
+  width: 100%;
+}
+
+[data-slot="attachment-media"] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-slot="attachment"][data-state="error"] > [data-slot="attachment-media"] {
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+[data-slot="attachment-content"] {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+[data-slot="attachment-content"] > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="attachment-title"] {
+  font-weight: 500;
+}
+
+[data-slot="attachment"][data-state="uploading"] [data-slot="attachment-title"] {
+  animation: ds-attachment-pulse 2s ease-in-out infinite;
+}
+
+[data-slot="attachment-description"] {
+  color: var(--ds-ink-soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot="attachment"][data-state="error"] [data-slot="attachment-description"] {
+  color: var(--ds-danger);
+}
+
+/* The actions sit above a trigger that covers the card, so they open nothing. */
+[data-slot="attachment-actions"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+}
+
+[data-slot="attachment"][data-orientation="vertical"] > [data-slot="attachment-actions"] {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+}
+
+[data-slot="attachment"] ui-dialog-trigger > button[data-slot="dialog-trigger"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+}
+
+@media (hover: hover) {
+  [data-slot="attachment"] ui-dialog-trigger > button[data-slot="dialog-trigger"]:hover {
+    background: color-mix(in oklab, var(--ds-ink), transparent 94%);
+  }
+}
+
+/* Cards in one row that scrolls sideways and stops at each card. */
+[data-slot="attachment-group"] {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0.25rem;
+  scroll-padding-inline: 0.25rem;
+  scroll-snap-type: x proximity;
+}
+
+[data-slot="attachment-group"] > * {
+  scroll-snap-align: start;
+}
+
+@keyframes ds-attachment-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="attachment"][data-state="uploading"] [data-slot="attachment-title"] {
+    animation: none;
+  }
+}

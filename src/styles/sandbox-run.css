@@ -1,0 +1,62 @@
+/* Sandbox run: a card around a `<ui-collapsible>`, with the code and its console in `<ui-tabs>` */
+
+[data-slot="sandbox-run"] {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+}
+
+[data-slot="sandbox-run"] button[data-slot="collapsible-trigger"] {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 0;
+  text-align: start;
+}
+
+@media (hover: hover) {
+  [data-slot="sandbox-run"] button[data-slot="collapsible-trigger"]:hover {
+    background: var(--ds-paper);
+  }
+}
+
+[data-slot="sandbox-run"] button[data-slot="collapsible-trigger"]:focus-visible {
+  outline-offset: -2px;
+}
+
+[data-slot="sandbox-run"] button[data-slot="collapsible-trigger"]::after {
+  content: "";
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-inline: auto 0.25rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+
+[data-slot="sandbox-run"] button[data-slot="collapsible-trigger"][aria-expanded="true"]::after {
+  translate: 0 0.125rem;
+  rotate: 225deg;
+}
+
+[data-slot="sandbox-run"] [data-slot="tabs-list"] {
+  margin: 0 0.75rem 0.75rem;
+}
+
+[data-slot="sandbox-run"] pre {
+  box-sizing: border-box;
+  height: 13rem;
+  margin: 0;
+  overflow: auto;
+  padding: 0.75rem;
+  border-top: 1px solid var(--ds-line);
+  background: var(--ds-paper);
+  color: var(--ds-ink);
+  font: 0.75rem/1.6 var(--ds-font-mono);
+}
+
+[data-slot="sandbox-run"] pre:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: -2px;
+}

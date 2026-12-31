@@ -1,0 +1,46 @@
+<!-- Alert Dialog | Overlays | A question that must be answered before an action goes ahead. -->
+<ui-alert-dialog id="delete" pending-announcement="Deleting the logbook">
+  <ui-alert-dialog-trigger><ui-button><button data-variant="danger">Delete logbook</button></ui-button></ui-alert-dialog-trigger>
+  <ui-alert-dialog-backdrop hidden></ui-alert-dialog-backdrop>
+  <ui-alert-dialog-content hidden>
+    <div data-slot="alert-dialog-media" data-variant="danger"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></div>
+    <ui-alert-dialog-title>Delete this logbook?</ui-alert-dialog-title>
+    <ui-alert-dialog-description>All 212 entries go with it, and nobody can bring them back.</ui-alert-dialog-description>
+    <div data-slot="alert-dialog-footer">
+      <ui-alert-dialog-close><ui-button><button>Keep it</button></ui-button></ui-alert-dialog-close>
+      <ui-alert-dialog-close action value="delete"><ui-button><button data-variant="danger">Delete logbook</button></ui-button></ui-alert-dialog-close>
+    </div>
+  </ui-alert-dialog-content>
+</ui-alert-dialog>
+<ui-alert-dialog id="follow">
+  <ui-alert-dialog-trigger><ui-button><button>Follow my boat</button></ui-button></ui-alert-dialog-trigger>
+  <ui-alert-dialog-backdrop hidden></ui-alert-dialog-backdrop>
+  <ui-alert-dialog-content hidden>
+    <div data-slot="alert-dialog-media"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" /></svg></div>
+    <ui-alert-dialog-title>Use your location?</ui-alert-dialog-title>
+    <ui-alert-dialog-description>The map moves as you do. Turn it off in Settings.</ui-alert-dialog-description>
+    <div data-slot="alert-dialog-footer">
+      <ui-alert-dialog-close><ui-button><button>Not now</button></ui-button></ui-alert-dialog-close>
+      <ui-alert-dialog-close value="allow"><ui-button><button data-variant="solid">Allow</button></ui-button></ui-alert-dialog-close>
+    </div>
+  </ui-alert-dialog-content>
+</ui-alert-dialog>
+<p><output id="note">The logbook has 212 entries.</output></p>
+<script type="module">
+  const note = document.querySelector("#note")
+  const remove = document.querySelector("#delete ui-alert-dialog-close[action]")
+  // The dialog stays open, whatever people press, until the promise settles.
+  remove.addEventListener("action", (event) => {
+    const button = remove.querySelector("button")
+    button.textContent = "Deleting…"
+    // Stands in for the request.
+    const deleting = new Promise((resolve) => setTimeout(resolve, 1200)).then(() => {
+      button.textContent = "Delete logbook"
+      note.textContent = "The logbook was deleted."
+    })
+    event.detail.waitUntil(deleting)
+  })
+  document.querySelector("#follow").addEventListener("openchange", (event) => {
+    if (event.detail.returnValue === "allow") note.textContent = "The map follows the boat now."
+  })
+</script>

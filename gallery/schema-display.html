@@ -1,0 +1,46 @@
+<!-- Schema Display | AI | An API endpoint's method and path, with its parameters, body and response. -->
+<section data-slot="schema-display" style="max-width: 40rem">
+  <header data-slot="schema-display-header">
+    <span data-slot="badge" data-variant="solid">POST</span>
+    <h2 dir="ltr">/marinas/<var>{marinaId}</var>/bookings</h2>
+  </header>
+  <p data-slot="schema-display-description">Book a berth for one boat.</p>
+  <ui-collapsible default-open>
+    <ui-collapsible-trigger><button type="button">Parameters<span data-slot="badge">3<span data-sr-only> fields</span></span></button></ui-collapsible-trigger>
+    <ui-collapsible-panel>
+      <ul>
+        <li><span data-slot="schema-display-field"><code>marinaId</code><span data-slot="badge">string</span><span data-slot="badge">path</span><span data-slot="badge" data-variant="danger">required</span><small>The marina to book at</small></span></li>
+        <li><span data-slot="schema-display-field"><code>hold</code><span data-slot="badge">boolean</span><span data-slot="badge">query</span><small>Keep the berth for ten minutes, unpaid</small></span></li>
+        <li><span data-slot="schema-display-field"><code>hold</code><span data-slot="badge">string</span><span data-slot="badge">header</span><small>The id of an earlier hold to pay for</small></span></li>
+      </ul>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+  <ui-collapsible default-open>
+    <ui-collapsible-trigger><button type="button">Request body<span data-slot="badge">2<span data-sr-only> fields</span></span></button></ui-collapsible-trigger>
+    <ui-collapsible-panel>
+      <ul>
+        <li><span data-slot="schema-display-field"><code>arrives</code><span data-slot="badge">date</span><span data-slot="badge" data-variant="danger">required</span><small>The first night</small></span></li>
+        <li>
+          <ui-collapsible>
+            <ui-collapsible-trigger><button type="button"><span data-slot="schema-display-field"><code>boat</code><span data-slot="badge">object</span><span data-slot="badge" data-variant="danger">required</span><small>What needs the berth</small></span></button></ui-collapsible-trigger>
+            <ui-collapsible-panel hidden>
+              <ul>
+                <li><span data-slot="schema-display-field"><code>name</code><span data-slot="badge">string</span><span data-slot="badge" data-variant="danger">required</span></span></li>
+                <li><span data-slot="schema-display-field"><code>draught</code><span data-slot="badge">number</span><small>Depth below the waterline, in metres</small></span></li>
+              </ul>
+            </ui-collapsible-panel>
+          </ui-collapsible>
+        </li>
+      </ul>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+  <ui-collapsible>
+    <ui-collapsible-trigger><button type="button">Response<span data-slot="badge">2<span data-sr-only> fields</span></span></button></ui-collapsible-trigger>
+    <ui-collapsible-panel hidden>
+      <ul>
+        <li><span data-slot="schema-display-field"><code>berth</code><span data-slot="badge">string</span><small>Such as B12</small></span></li>
+        <li><span data-slot="schema-display-field"><code>status</code><span data-slot="badge">"held" | "paid"</span></span></li>
+      </ul>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+</section>

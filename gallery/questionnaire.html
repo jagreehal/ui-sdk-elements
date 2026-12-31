@@ -1,0 +1,67 @@
+<!-- Questionnaire | Inputs | Questions asked one at a time, with choices or a typed answer, sent together at the end. -->
+<div data-demo="questionnaire" style="max-width: 24rem">
+  <ui-questionnaire>
+    <ui-questionnaire-progress></ui-questionnaire-progress>
+    <ui-questionnaire-question value="Trip" required>
+      <fieldset>
+        <legend>What kind of trip is it?</legend>
+        <p data-slot="questionnaire-description">Choose one, or write your own.</p>
+        <label><input type="radio" name="trip" value="City break" />City break</label>
+        <label><input type="radio" name="trip" value="Hiking" />Hiking</label>
+        <label><input type="radio" name="trip" value="Beach" />Beach</label>
+        <input name="trip" aria-label="Another answer" placeholder="Something else" />
+      </fieldset>
+    </ui-questionnaire-question>
+    <ui-questionnaire-question value="Extras">
+      <fieldset>
+        <legend>What should we arrange?</legend>
+        <p data-slot="questionnaire-description">Choose as many as you like, or skip this one.</p>
+        <label><input type="checkbox" name="extras" value="Transfers" />Transfers</label>
+        <label><input type="checkbox" name="extras" value="Meals" />Meals</label>
+        <label><input type="checkbox" name="extras" value="A local guide" />A local guide</label>
+      </fieldset>
+    </ui-questionnaire-question>
+    <ui-questionnaire-question value="Name" required>
+      <fieldset>
+        <legend>What name is the booking under?</legend>
+        <input name="name" aria-label="Full name" placeholder="Full name" autocomplete="name" />
+      </fieldset>
+    </ui-questionnaire-question>
+    <div data-slot="questionnaire-actions">
+      <ui-questionnaire-previous><ui-button><button>Previous</button></ui-button></ui-questionnaire-previous>
+      <ui-questionnaire-error></ui-questionnaire-error>
+      <ui-questionnaire-skip><ui-button><button data-variant="ghost">Skip</button></ui-button></ui-questionnaire-skip>
+      <ui-questionnaire-next><ui-button><button data-variant="solid">Next</button></ui-button></ui-questionnaire-next>
+      <ui-questionnaire-submit><ui-button><button data-variant="solid">Send answers</button></ui-button></ui-questionnaire-submit>
+    </div>
+  </ui-questionnaire>
+  <section aria-label="Your answers" tabindex="-1" style="outline: none" hidden>
+    <dl style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1.5rem; margin: 0 0 1rem"></dl>
+    <ui-button><button type="button">Start again</button></ui-button>
+  </section>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=questionnaire]")
+  const questionnaire = demo.querySelector("ui-questionnaire")
+  const summary = demo.querySelector("section")
+
+  questionnaire.addEventListener("complete", (event) => {
+    const rows = Object.entries(event.detail.value).flatMap(([question, answers]) => {
+      const term = document.createElement("dt")
+      const answer = document.createElement("dd")
+      term.textContent = question
+      answer.style.margin = "0"
+      answer.textContent = answers.join(", ") || "Skipped"
+      return [term, answer]
+    })
+    summary.querySelector("dl").replaceChildren(...rows)
+    questionnaire.hidden = true
+    summary.hidden = false
+    summary.focus()
+  })
+  summary.querySelector("button").addEventListener("click", () => {
+    summary.hidden = true
+    questionnaire.hidden = false
+    questionnaire.api.reset()
+  })
+</script>

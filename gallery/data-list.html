@@ -1,0 +1,20 @@
+<!-- Data List | Data | Labels and values that describe one record, marked up as a description list. -->
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem">
+  <article data-slot="card" style="flex: 3 1 18rem">
+    <header data-slot="card-header"><h2 data-slot="card-title">Order 4021</h2></header>
+    <dl data-slot="data-list">
+      <div><dt>Customer</dt><dd>Amara Okafor</dd></div>
+      <div><dt>Status</dt><dd><span data-slot="badge" data-variant="ok">Packed</span></dd></div>
+      <div><dt>Email</dt><dd><a href="mailto:amara@example.com">amara@example.com</a></dd></div>
+      <div><dt>Total</dt><dd>£184.50</dd></div>
+    </dl>
+  </article>
+  <article data-slot="card" style="flex: 2 1 14rem">
+    <header data-slot="card-header"><h2 data-slot="card-title">Delivery</h2></header>
+    <dl data-slot="data-list" data-orientation="vertical">
+      <div><dt>Address</dt><dd>14 Quayside Row, Port Ellery</dd></div>
+      <div><dt>Arrives</dt><dd>Thursday, by 6 pm</dd></div>
+      <div><dt>Note</dt><dd>Leave it with the neighbour at 12.</dd></div>
+    </dl>
+  </article>
+</div>

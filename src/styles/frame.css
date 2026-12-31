@@ -1,0 +1,46 @@
+/* Frame: a tinted shell round bordered panels */
+
+[data-slot="frame"] {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: calc(var(--ds-radius-lg) + 0.25rem);
+  background: var(--ds-paper-2);
+  color: var(--ds-ink);
+  font-size: 0.875rem;
+}
+
+[data-slot="frame-header"],
+[data-slot="frame-footer"] {
+  padding: 0.75rem 1rem;
+}
+
+[data-slot="frame-title"],
+[data-slot="frame-description"] {
+  margin: 0;
+  font-size: inherit;
+}
+
+[data-slot="frame-title"] {
+  font-weight: 600;
+}
+
+[data-slot="frame-description"],
+[data-slot="frame-footer"] {
+  color: var(--ds-ink-soft);
+}
+
+[data-slot="frame-panel"] {
+  padding: 1rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+}
+
+[data-slot="frame-footer"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}

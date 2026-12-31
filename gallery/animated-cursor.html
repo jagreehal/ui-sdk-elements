@@ -1,0 +1,17 @@
+<!-- Animated Cursor | Effects | A dot that replaces the pointer inside one area, with a label that eases after it. -->
+<ui-animated-cursor>
+  <div style="display: grid; justify-items: center; align-content: center; gap: 0.75rem; min-height: 18rem; text-align: center">
+    <h2 style="margin: 0">Night ferries</h2>
+    <p style="margin: 0; max-width: 18rem">Move the pointer in here. The dot grows over anything you can press.</p>
+    <ui-button><button id="save-series" aria-pressed="false"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg><span>Save this series</span></button></ui-button>
+  </div>
+  <span data-slot="animated-cursor-dot" aria-hidden="true"></span>
+  <span data-slot="animated-cursor-label" aria-hidden="true">Take a look</span>
+</ui-animated-cursor>
+<script type="module">
+  document.getElementById("save-series").addEventListener("click", ({ currentTarget: button }) => {
+    const saved = button.ariaPressed !== "true"
+    button.ariaPressed = String(saved)
+    document.querySelector("[data-slot=animated-cursor-label]").textContent = saved ? "In your list" : "Take a look"
+  })
+</script>

@@ -1,0 +1,59 @@
+/* Android: everything on it scales with its width */
+
+[data-slot="android"] {
+  position: relative;
+  box-sizing: border-box;
+  width: 16rem;
+  max-width: 100%;
+  aspect-ratio: 9 / 19.5;
+  border: 1px solid var(--ds-line);
+  border-radius: 11% / 5%;
+  background: var(--ds-paper-2);
+  box-shadow: var(--ds-shadow);
+}
+
+/* The volume and power buttons, on the physical right. */
+[data-slot="android"]::before,
+[data-slot="android"]::after {
+  content: "";
+  position: absolute;
+  top: 24%;
+  right: -1.6%;
+  width: 1.6%;
+  height: 11%;
+  border-radius: 0 0.125rem 0.125rem 0;
+  background: var(--ds-line);
+}
+
+[data-slot="android"]::after {
+  top: 39%;
+  height: 6%;
+}
+
+[data-slot="android-screen"] {
+  position: absolute;
+  inset: 1.2% 2.6%;
+  overflow: hidden;
+  border-radius: 9% / 4.2%;
+  background: var(--ds-surface);
+}
+
+[data-slot="android-screen"] > :is(img, video, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The camera. */
+[data-slot="android-screen"]::after {
+  content: "";
+  position: absolute;
+  top: 1.4%;
+  left: 47.7%;
+  width: 4.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ds-ink);
+  pointer-events: none;
+}

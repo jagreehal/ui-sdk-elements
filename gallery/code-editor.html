@@ -1,0 +1,39 @@
+<!-- Code Editor | Inputs | A text box for code, with colors, line numbers and Tab to indent. -->
+<div data-demo="code-editor" style="display: grid; gap: 0.75rem; max-width: 36rem">
+  <ui-code-editor line-numbers style="height: 20rem">
+    <textarea aria-label="crossing.ts" rows="13">
+import { boats } from "./harbour"
+
+// Boats that can cross the bar right now.
+const canCross = (depth: number) => (draught: number) => {
+  const margin = 0.5
+
+  return depth >= draught + margin
+}
+
+export function crossing(depth: number) {
+  return boats.filter(canCross(depth))
+}</textarea>
+  </ui-code-editor>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.875rem">
+    <output>12 of 20 lines.</output>
+    <ui-button><button type="button" data-size="sm">Reset</button></ui-button>
+  </div>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=code-editor]")
+  const editor = demo.querySelector("ui-code-editor")
+  const status = demo.querySelector("output")
+  const start = editor.querySelector("textarea").defaultValue
+  const count = (code) => code.split("\n").length
+
+  editor.addEventListener("valuechange", (event) => {
+    const lines = count(event.detail.value)
+    if (lines > 20) event.preventDefault()
+    status.textContent = lines > 20 ? "20 lines is the most, so that change was left out." : `${lines} of 20 lines.`
+  })
+  demo.querySelector("button").addEventListener("click", () => {
+    editor.value = start
+    status.textContent = `${count(start)} of 20 lines.`
+  })
+</script>

@@ -1,0 +1,45 @@
+<!-- Kanban | Data | Columns of cards people move by mouse, touch or keyboard, with the moves announced. -->
+<ui-kanban>
+  <section data-slot="kanban-column">
+    <h2 data-slot="kanban-header">Backlog <span data-slot="kanban-count">4</span></h2>
+    <ui-kanban-group value="backlog" aria-label="Backlog">
+      <ui-kanban-item value="docs"><ui-kanban-handle><button aria-label="Move Write the docs"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-kanban-handle><span>Write the docs</span></ui-kanban-item>
+      <ui-kanban-item value="ci"><ui-kanban-handle><button aria-label="Move Set up CI"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-kanban-handle><span>Set up CI</span></ui-kanban-item>
+      <ui-kanban-item value="library"><ui-kanban-handle><button aria-label="Move Build the library"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-kanban-handle><span>Build the library</span></ui-kanban-item>
+      <ui-kanban-item value="auth"><ui-kanban-handle><button aria-label="Move Add sign-in"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-kanban-handle><span>Add sign-in</span></ui-kanban-item>
+    </ui-kanban-group>
+  </section>
+  <section data-slot="kanban-column">
+    <h2 data-slot="kanban-header">In progress <span data-slot="kanban-count">2 of 3</span></h2>
+    <ui-kanban-group value="doing" aria-label="In progress">
+      <ui-kanban-item value="wireframes"><ui-kanban-handle><button aria-label="Move Draw wireframes"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-kanban-handle><span>Draw wireframes</span></ui-kanban-item>
+      <ui-kanban-item value="tokens"><ui-kanban-handle><button aria-label="Move Pick design tokens"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-kanban-handle><span>Pick design tokens</span></ui-kanban-item>
+    </ui-kanban-group>
+  </section>
+  <section data-slot="kanban-column">
+    <h2 data-slot="kanban-header">Done <span data-slot="kanban-count">1</span></h2>
+    <ui-kanban-group value="done" aria-label="Done">
+      <ui-kanban-item value="research"><ui-kanban-handle><button aria-label="Move Talk to customers"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></button></ui-kanban-handle><span>Talk to customers</span></ui-kanban-item>
+    </ui-kanban-group>
+  </section>
+</ui-kanban>
+<p><output id="board-note">In progress takes 3 cards at most.</output></p>
+<script type="module">
+  const board = document.querySelector("ui-kanban")
+  const nameOf = (group) => board.querySelector(`ui-kanban-group[value=${group}]`).getAttribute("aria-label")
+  board.addEventListener("valuechange", (event) => {
+    const { value, key, from, to } = event.detail
+    const card = board.querySelector(`ui-kanban-item[value=${key}]`).textContent.trim()
+    const note = document.querySelector("#board-note")
+    if (value.doing.length > 3) {
+      event.preventDefault()
+      note.textContent = `In progress is full, so ${card} stayed in ${nameOf(from)}.`
+      return
+    }
+    note.textContent = `${card} is in ${nameOf(to)}.`
+    for (const [group, cards] of Object.entries(value)) {
+      const count = board.querySelector(`[data-slot=kanban-column]:has([value=${group}]) [data-slot=kanban-count]`)
+      count.textContent = group === "doing" ? `${cards.length} of 3` : cards.length
+    }
+  })
+</script>

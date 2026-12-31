@@ -1,0 +1,48 @@
+/* Context: how full a chat's window is, on a popover's button; `data-full` warns */
+
+[data-slot="context"] button[data-slot="popover-trigger"] {
+  gap: 0.375rem;
+  height: 2rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot="context"][data-full] button[data-slot="popover-trigger"] {
+  border-color: var(--ds-danger);
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+[data-slot="context"] [data-slot="popover-title"] {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+}
+
+[data-slot="context"][data-full] [data-slot="progress-indicator"] {
+  background: var(--ds-danger);
+}
+
+[data-slot="context"] dl {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.75rem;
+}
+
+[data-slot="context"] dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+[data-slot="context"] dl > div:last-child {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--ds-line);
+  font-weight: 600;
+}
+
+[data-slot="context"] dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

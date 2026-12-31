@@ -1,0 +1,121 @@
+<!-- Steps | Navigation | A task taken in order, with a marker for each step and its content below or beside it. -->
+<div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; max-width: 28rem">
+  <ui-stepper id="ferry" default-value="crossing" aria-label="Book a ferry">
+    <ui-stepper-list>
+      <ui-stepper-item value="crossing">
+        <ui-stepper-trigger><button aria-label="Crossing"><ui-stepper-indicator>1</ui-stepper-indicator></button></ui-stepper-trigger>
+        <ui-stepper-title>Crossing</ui-stepper-title>
+        <ui-stepper-separator></ui-stepper-separator>
+      </ui-stepper-item>
+      <ui-stepper-item value="people">
+        <ui-stepper-trigger><button aria-label="People"><ui-stepper-indicator>2</ui-stepper-indicator></button></ui-stepper-trigger>
+        <ui-stepper-title>People</ui-stepper-title>
+        <ui-stepper-separator></ui-stepper-separator>
+      </ui-stepper-item>
+      <ui-stepper-item value="pay">
+        <ui-stepper-trigger><button aria-label="Pay"><ui-stepper-indicator>3</ui-stepper-indicator></button></ui-stepper-trigger>
+        <ui-stepper-title>Pay</ui-stepper-title>
+      </ui-stepper-item>
+    </ui-stepper-list>
+    <ui-stepper-panel value="crossing">
+      <div id="ferry-times" role="group" aria-label="Crossings" style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+        <ui-button><button aria-pressed="false">08:15</button></ui-button>
+        <ui-button><button aria-pressed="false">11:40</button></ui-button>
+        <ui-button><button aria-pressed="false">17:05</button></ui-button>
+      </div>
+    </ui-stepper-panel>
+    <ui-stepper-panel value="people">
+      <div style="display: flex; align-items: center; gap: 0.75rem">
+        <ui-button><button id="ferry-fewer" data-size="icon" aria-label="One person fewer">−</button></ui-button>
+        <span id="ferry-people" style="min-width: 4rem; text-align: center">2 people</span>
+        <ui-button><button id="ferry-more" data-size="icon" aria-label="One person more">+</button></ui-button>
+      </div>
+    </ui-stepper-panel>
+    <ui-stepper-panel value="pay" id="ferry-bill"></ui-stepper-panel>
+    <div data-slot="stepper-actions">
+      <output id="ferry-note">Pick a crossing to go on.</output>
+      <ui-stepper-previous><button>Back</button></ui-stepper-previous>
+      <ui-stepper-next><button>Next</button></ui-stepper-next>
+      <ui-button hidden><button id="ferry-pay" data-variant="solid">Pay</button></ui-button>
+    </div>
+  </ui-stepper>
+  <ui-stepper default-value="sail" orientation="vertical" aria-label="Your day">
+    <ui-stepper-list>
+      <ui-stepper-item value="pack">
+        <ui-stepper-trigger><button aria-label="Pack"><ui-stepper-indicator><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M8 10h8" /><path d="M8 18h8" /><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" /><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></svg></ui-stepper-indicator></button></ui-stepper-trigger>
+        <ui-stepper-title>Pack</ui-stepper-title>
+        <ui-stepper-separator></ui-stepper-separator>
+      </ui-stepper-item>
+      <ui-stepper-item value="sail">
+        <ui-stepper-trigger><button aria-label="Sail"><ui-stepper-indicator><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v15" /><path d="M7 22a4 4 0 0 1-4-4 1 1 0 0 1 1-1h16a1 1 0 0 1 1 1 4 4 0 0 1-4 4z" /><path d="M9.159 2.46a1 1 0 0 1 1.521-.193l9.977 8.98A1 1 0 0 1 20 13H4a1 1 0 0 1-.824-1.567z" /></svg></ui-stepper-indicator></button></ui-stepper-trigger>
+        <ui-stepper-title>Sail</ui-stepper-title>
+        <ui-stepper-separator></ui-stepper-separator>
+      </ui-stepper-item>
+      <ui-stepper-item value="swim">
+        <ui-stepper-trigger><button aria-label="Swim"><ui-stepper-indicator><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" /><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" /><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" /></svg></ui-stepper-indicator></button></ui-stepper-trigger>
+        <ui-stepper-title>Swim</ui-stepper-title>
+      </ui-stepper-item>
+    </ui-stepper-list>
+    <ui-stepper-panel value="pack">A jumper, a flask and a towel.</ui-stepper-panel>
+    <ui-stepper-panel value="sail">Forty minutes, on deck if it's dry.</ui-stepper-panel>
+    <ui-stepper-panel value="swim">The bay is shallow until noon.</ui-stepper-panel>
+  </ui-stepper>
+</div>
+<script type="module">
+  const $ = (selector) => document.querySelector(selector)
+  const ferry = $("#ferry")
+  const times = $("#ferry-times")
+  let step = "crossing"
+  let crossing = ""
+  let people = 2
+  let booked = false
+
+  const show = (note = "") => {
+    $("#ferry-note").textContent = note
+    $("#ferry-people").textContent = people === 1 ? "1 person" : `${people} people`
+    $("#ferry-bill").textContent = booked
+      ? `Booked. See you at the pier before ${crossing}.`
+      : `${people} × $14 for the ${crossing} boat.`
+    $("#ferry-pay").textContent = booked ? "Book another" : `Pay $${people * 14}`
+    $("#ferry-pay").parentElement.hidden = step !== "pay"
+    ferry.querySelector("ui-stepper-next").hidden = step === "pay"
+    ferry.querySelector("ui-stepper-previous").hidden = booked
+    ferry.querySelector("[value=pay]").toggleAttribute("completed", booked)
+    for (const button of times.querySelectorAll("button"))
+      button.setAttribute("aria-pressed", String(button.textContent === crossing))
+  }
+
+  ferry.addEventListener("valuechange", (event) => {
+    // A finished booking stays as it is, and nobody can go on without a crossing.
+    if (booked || (event.detail.value !== "crossing" && !crossing)) {
+      event.preventDefault()
+      if (!booked) show("First pick a crossing.")
+      return
+    }
+    step = event.detail.value
+    show()
+  })
+  times.addEventListener("click", (event) => {
+    if (!event.target.matches("button")) return
+    crossing = event.target.textContent
+    show(`The ${crossing} boat has room.`)
+  })
+  $("#ferry-more").addEventListener("click", () => {
+    if (people === 6) return show("Six people at most in one booking.")
+    people += 1
+    show()
+  })
+  $("#ferry-fewer").addEventListener("click", () => {
+    if (people === 1) return show("Someone has to go.")
+    people -= 1
+    show()
+  })
+  $("#ferry-pay").addEventListener("click", () => {
+    booked = !booked
+    if (!booked) {
+      step = ferry.value = "crossing"
+      crossing = ""
+    }
+    show(booked ? "" : "Pick a crossing to go on.")
+  })
+</script>

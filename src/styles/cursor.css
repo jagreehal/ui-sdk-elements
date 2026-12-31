@@ -1,0 +1,67 @@
+/* Cursor: someone else's pointer, at --x and --y percent of the board */
+
+[data-slot="cursor-board"] {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: radial-gradient(var(--ds-line) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem var(--ds-surface);
+}
+
+[data-slot="cursor"] {
+  --cursor: var(--ds-accent);
+  --cursor-text: var(--ds-on-accent);
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  pointer-events: none;
+  transition: inset-inline-start 700ms ease-out, top 700ms ease-out;
+}
+
+[data-slot="cursor"][data-tone="danger"] {
+  --cursor: var(--ds-danger);
+  --cursor-text: var(--ds-on-danger);
+}
+
+[data-slot="cursor"][data-tone="ok"] {
+  --cursor: var(--ds-ok);
+  --cursor-text: var(--ds-surface);
+}
+
+[data-slot="cursor"] > svg {
+  display: block;
+  width: 1rem;
+  fill: var(--cursor);
+  stroke: var(--ds-surface);
+  stroke-linejoin: round;
+}
+
+[data-slot="cursor"]:dir(rtl) > svg {
+  scale: -1 1;
+}
+
+[data-slot="cursor-body"] {
+  display: grid;
+  width: max-content;
+  max-width: 12rem;
+  margin-inline-start: 0.875rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.75rem;
+  border-start-start-radius: 0.125rem;
+  background: var(--cursor);
+  color: var(--cursor-text);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+[data-slot="cursor-body"] > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="cursor"] {
+    transition: none;
+  }
+}

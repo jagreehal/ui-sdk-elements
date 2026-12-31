@@ -1,0 +1,46 @@
+<!-- Button Group | Buttons | Joins buttons and a menu into one control. -->
+<div data-demo="button-group" style="display: grid; justify-items: center; gap: 1rem">
+  <div data-slot="button-group-row">
+    <div data-slot="button-group" role="group" aria-label="History">
+      <ui-button><button type="button" data-size="icon" aria-label="Move back"><svg data-icon data-mirror viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg></button></ui-button>
+    </div>
+    <div data-slot="button-group" role="group" aria-label="Clear away">
+      <ui-button><button type="button" data-place="Archive">Archive</button></ui-button>
+      <ui-button><button type="button" data-place="Spam">Report</button></ui-button>
+    </div>
+    <div data-slot="button-group" role="group" aria-label="Later">
+      <ui-button><button type="button" data-place="Snoozed">Snooze</button></ui-button>
+      <ui-menu>
+        <ui-menu-trigger><button type="button" aria-label="More places"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></svg></button></ui-menu-trigger>
+        <ui-menu-content align="end" hidden>
+          <ui-menu-item value="Inbox">Move to Inbox</ui-menu-item>
+          <ui-menu-item value="Receipts">Move to Receipts</ui-menu-item>
+          <ui-menu-item value="Travel">Move to Travel</ui-menu-item>
+        </ui-menu-content>
+      </ui-menu>
+    </div>
+  </div>
+  <output>The letter is in Inbox.</output>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=button-group]")
+  // Where the letter has been. The last place is where it is.
+  const places = ["Inbox"]
+  const say = (note = "") => {
+    demo.querySelector("output").textContent = `The letter is in ${places.at(-1)}. ${note}`
+  }
+  const move = (place) => {
+    // Moving it to where it already is would leave a step to undo.
+    if (places.at(-1) === place) return say("It's already there.")
+    places.push(place)
+    say()
+  }
+  demo.querySelector("[aria-label='Move back']").addEventListener("click", () => {
+    if (places.length === 1) return say("Nothing to undo.")
+    places.pop()
+    say("Moved back.")
+  })
+  for (const button of demo.querySelectorAll("[data-place]"))
+    button.addEventListener("click", () => move(button.dataset.place))
+  demo.querySelector("ui-menu").addEventListener("action", (event) => move(event.detail.value))
+</script>

@@ -1,0 +1,67 @@
+<!-- Video Player | Media | The browser's own video with a bar of controls you put together, captions and keyboard shortcuts. -->
+<div style="display: grid; gap: 0.5rem; max-width: 32rem">
+  <ui-video-player aria-label="A boat's day">
+    <!-- data-recorded: a MediaRecorder file carries no length, so the player works it out. Leave it off an ordinary file. -->
+    <ui-video-player-screen>
+      <video id="boat" playsinline data-recorded aria-label="A boat crosses a lake from dawn to dusk">
+        <track kind="captions" label="English" srclang="en" src="data:text/vtt,WEBVTT%0A%0A00%3A00.000%20--%3E%2000%3A01.600%0AThe%20sun%20comes%20up%20over%20the%20hills.%0A%0A00%3A01.600%20--%3E%2000%3A03.400%0AIt%27s%20noon%2C%20and%20the%20boat%20is%20halfway.%0A%0A00%3A03.400%20--%3E%2000%3A05.500%0AThe%20sun%20sets%20as%20the%20boat%20gets%20home.%0A" />
+      </video>
+    </ui-video-player-screen>
+    <div data-slot="video-player-bar">
+      <ui-video-player-play><ui-button><button type="button" data-variant="ghost" data-size="icon" aria-keyshortcuts="K" title="K"><span data-slot="video-player-when-paused"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg><span data-sr-only>Play</span></span><span data-slot="video-player-when-playing"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></svg><span data-sr-only>Pause</span></span></button></ui-button></ui-video-player-play>
+      <ui-video-player-time>0:00</ui-video-player-time>
+      <ui-video-player-seek><input type="range" aria-label="Seek" min="0" max="0" value="0" /></ui-video-player-seek>
+      <ui-video-player-duration>--:--</ui-video-player-duration>
+      <ui-video-player-captions><ui-button><button type="button" data-variant="ghost" data-size="icon" aria-label="Captions" aria-keyshortcuts="C" title="Captions (C)"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2" ry="2" /><path d="M7 15h4m4 0h2M7 11h2m4 0h4" /></svg></button></ui-button></ui-video-player-captions>
+      <ui-video-player-mute><ui-button><button type="button" data-variant="ghost" data-size="icon" aria-keyshortcuts="M" title="M"><span data-slot="video-player-when-heard"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg><span data-sr-only>Mute</span></span><span data-slot="video-player-when-muted"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /><path d="m16.5 14.5 5-5" /><path d="m16.5 9.5 5 5" /></svg><span data-sr-only>Unmute</span></span></button></ui-button></ui-video-player-mute>
+      <ui-video-player-volume><input type="range" aria-label="Volume" min="0" max="1" step="any" value="1" /></ui-video-player-volume>
+    </div>
+    <ui-video-player-error hidden>This file couldn't be played.</ui-video-player-error>
+  </ui-video-player>
+  <output id="boat-note" style="font-size: 0.875rem">Drawing the clip in your browser. It takes five seconds.</output>
+</div>
+<script type="module">
+  // In your app the video has a src. This page has no file, so it draws a clip and records it.
+  const video = document.getElementById("boat")
+  const note = document.getElementById("boat-note")
+  const canvas = Object.assign(document.createElement("canvas"), { width: 640, height: 360 })
+  const context = canvas.getContext("2d")
+  const shape = (color, path) => {
+    context.fillStyle = color
+    context.fill(new Path2D(path))
+  }
+  // One frame of a boat's day, `at` from 0 to 1.
+  const paint = (at) => {
+    const noon = Math.sin(at * Math.PI)
+    const x = 640 * (0.85 - 0.7 * at)
+    const y = 259 + 4 * Math.sin(at * 40)
+    shape(`hsl(${215 - 190 * (1 - noon) ** 2} 70% ${30 + 40 * noon}%)`, "M0 0h640v360H0z")
+    shape("#fde68a", `M${640 * (0.1 + 0.8 * at)} ${223 - 162 * noon}m-28 0a28 28 0 1 0 56 0a28 28 0 1 0-56 0`)
+    shape("#3f6250", "M0 198Q160 108 320 216Q512 126 640 180V360H0z")
+    shape("#1e4e6b", "M0 234h640v126H0z")
+    shape("#f8fafc", `M${x} ${y - 60}l34 54h-34z`)
+    shape("#b45309", `M${x - 36} ${y}h82l-16 18h-54z`)
+  }
+  if ("MediaRecorder" in globalThis) {
+    paint(0.3)
+    video.poster = canvas.toDataURL("image/jpeg")
+    const stream = canvas.captureStream(30)
+    const recorder = new MediaRecorder(stream)
+    const parts = []
+    recorder.ondataavailable = ({ data }) => parts.push(data)
+    recorder.onstop = () => {
+      for (const track of stream.getTracks()) track.stop()
+      video.src = URL.createObjectURL(new Blob(parts, { type: recorder.mimeType }))
+      note.textContent = "Drawn in your browser, so there's no file to fetch and no sound."
+    }
+    recorder.start()
+    const start = performance.now()
+    const drawing = setInterval(() => {
+      const at = Math.min(1, (performance.now() - start) / 5000)
+      paint(at)
+      if (at < 1) return
+      clearInterval(drawing)
+      recorder.stop()
+    }, 33)
+  } else note.textContent = "This browser can't record a canvas, so there's no clip to play."
+</script>

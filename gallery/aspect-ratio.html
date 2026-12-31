@@ -1,0 +1,24 @@
+<!-- Aspect Ratio | Layout | A box that keeps its shape at any width, so media never shifts the page. -->
+<div style="display: grid; gap: 1rem; max-width: 28rem">
+  <div data-slot="aspect-ratio" style="--aspect-ratio: 16 / 9">
+    <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A lighthouse at night">
+      <g id="lighthouse">
+        <rect width="400" height="400" fill="#1e1b4b" />
+        <path d="M206 158L400 96V228Z" fill="#fde68a" fill-opacity="0.5" />
+        <path d="M182 178H218L228 290H172Z" fill="#f8fafc" />
+        <path d="M179 210H221L223 236H177Z" fill="#e11d48" />
+        <path d="M184 178V146L200 132L216 146V178Z" fill="#fbbf24" />
+        <path d="M0 296Q100 262 200 286T400 282V400H0Z" fill="#0f766e" />
+        <path d="M0 330Q100 312 200 330T400 326V400H0Z" fill="#042f2e" />
+      </g>
+    </svg>
+  </div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start">
+    <div data-slot="aspect-ratio" style="--aspect-ratio: 1">
+      <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The same lighthouse, square"><use href="#lighthouse" /></svg>
+    </div>
+    <div data-slot="aspect-ratio" style="--aspect-ratio: 4 / 3">
+      <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="The same lighthouse, 4 by 3"><use href="#lighthouse" /></svg>
+    </div>
+  </div>
+</div>

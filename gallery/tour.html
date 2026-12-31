@@ -1,0 +1,73 @@
+<!-- Tour | Overlays | A walk through a page that outlines one element at a time and can wait for people to try it. -->
+<div style="max-width: 20rem">
+  <h2>Logbook</h2>
+  <ui-button><button id="add">Add entry</button></ui-button>
+  <ul id="entries" tabindex="0" aria-label="Entries" style="height: 8rem; overflow-y: auto; line-height: 2.25">
+    <li>Left the north pier</li>
+    <li>Seals off the point</li>
+    <li>Lunch at anchor</li>
+    <li>Wind up to 18 knots</li>
+    <li>Reefed the main</li>
+    <li id="first-entry">Back on the mooring</li>
+  </ul>
+</div>
+<ui-tour>
+  <ui-tour-trigger><ui-button><button data-variant="solid">Start the tour</button></ui-button></ui-tour-trigger>
+  <ui-tour-spotlight></ui-tour-spotlight>
+  <ui-tour-step value="welcome" hidden>
+    <ui-tour-title>Your logbook</ui-tour-title>
+    <ui-tour-close><button aria-label="End the tour"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-tour-close>
+    <ui-tour-description>A quick look around. Press Escape to leave whenever you like.</ui-tour-description>
+    <div data-slot="tour-footer">
+      <span data-slot="tour-progress">1 of 4</span>
+      <ui-tour-next><button>Next</button></ui-tour-next>
+    </div>
+  </ui-tour-step>
+  <ui-tour-step value="entries" target="#entries" hidden>
+    <ui-tour-title>The day so far</ui-tour-title>
+    <ui-tour-close><button aria-label="End the tour"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-tour-close>
+    <ui-tour-description>New entries go on top, so the last trip is at hand.</ui-tour-description>
+    <div data-slot="tour-footer">
+      <span data-slot="tour-progress">2 of 4</span>
+      <ui-tour-back><button>Back</button></ui-tour-back>
+      <ui-tour-next><button>Next</button></ui-tour-next>
+    </div>
+  </ui-tour-step>
+  <ui-tour-step value="add" target="#add" waits hidden>
+    <ui-tour-title>Write something down</ui-tour-title>
+    <ui-tour-close><button aria-label="End the tour"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-tour-close>
+    <ui-tour-description>The page still works under the tour. Try the button.</ui-tour-description>
+    <div data-slot="tour-footer">
+      <span data-slot="tour-progress">3 of 4</span>
+      <ui-tour-back><button>Back</button></ui-tour-back>
+      <strong>Press Add entry</strong>
+    </div>
+  </ui-tour-step>
+  <ui-tour-step value="last" target="#first-entry" hidden>
+    <ui-tour-title>Where it started</ui-tour-title>
+    <ui-tour-close><button aria-label="End the tour"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-tour-close>
+    <ui-tour-description>Scroll down to read back to the first entry.</ui-tour-description>
+    <div data-slot="tour-footer">
+      <span data-slot="tour-progress">4 of 4</span>
+      <ui-tour-back><button>Back</button></ui-tour-back>
+      <ui-tour-next><button>Done</button></ui-tour-next>
+    </div>
+  </ui-tour-step>
+</ui-tour>
+<p><output id="note">Four short steps.</output></p>
+<script type="module">
+  const tour = document.querySelector("ui-tour")
+  const entries = document.querySelector("#entries")
+  tour.addEventListener("valuechange", (event) => {
+    if (event.detail.value !== null) return
+    const finished = event.detail.reason === "finish"
+    document.querySelector("#note").textContent = finished ? "You've seen it all." : "You left the tour early."
+  })
+  document.querySelector("#add").addEventListener("click", () => {
+    const entry = document.createElement("li")
+    entry.textContent = `Entry ${entries.children.length + 1}`
+    entries.prepend(entry)
+    // What the third step waits for.
+    if (tour.value === "add") tour.value = "last"
+  })
+</script>

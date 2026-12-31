@@ -1,0 +1,51 @@
+<!-- Carousel | Media | Slides people page through with arrows, dots, the keyboard or a swipe. -->
+<ui-carousel aria-label="Cabins" style="max-width: 26rem">
+  <ui-carousel-viewport>
+    <ui-carousel-content>
+      <ui-carousel-item>
+        <article data-slot="card">
+          <svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#a7f3d0" /><path d="M0 90 30 40l25 40 30-55 40 60 35-40v75H0z" fill="#0f766e" /></svg>
+          <h3 data-slot="card-title">Pine Hollow</h3>
+          <p data-slot="card-description">Sleeps 2, by the stream</p>
+        </article>
+      </ui-carousel-item>
+      <ui-carousel-item>
+        <article data-slot="card">
+          <svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#bae6fd" /><path d="M0 80q40-18 80 0t80 0v40H0z" fill="#3730a3" /></svg>
+          <h3 data-slot="card-title">Saltmarsh</h3>
+          <p data-slot="card-description">Sleeps 4, on the shore</p>
+        </article>
+      </ui-carousel-item>
+      <ui-carousel-item>
+        <article data-slot="card">
+          <svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#fde68a" /><path d="M0 95h45V60l35-25 35 25v35h45v25H0z" fill="#c2410c" /></svg>
+          <h3 data-slot="card-title">High Barn</h3>
+          <p data-slot="card-description">Sleeps 6, with a wood stove</p>
+        </article>
+      </ui-carousel-item>
+      <ui-carousel-item>
+        <article data-slot="card">
+          <svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#f5d0fe" /><path d="M0 85q60-60 110-20t50 5v50H0z" fill="#6b21a8" /></svg>
+          <h3 data-slot="card-title">Heather Top</h3>
+          <p data-slot="card-description">Sleeps 3, up on the moor</p>
+        </article>
+      </ui-carousel-item>
+      <ui-carousel-item>
+        <article data-slot="card">
+          <svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#fecdd3" /><path d="M0 100h60V45h15V30h12v15h15v55h58v20H0z" fill="#991b1b" /></svg>
+          <h3 data-slot="card-title">Lantern House</h3>
+          <p data-slot="card-description">Sleeps 8, open all winter</p>
+        </article>
+      </ui-carousel-item>
+    </ui-carousel-content>
+  </ui-carousel-viewport>
+  <ui-carousel-previous><button type="button" aria-label="Previous slide"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button></ui-carousel-previous>
+  <ui-carousel-next><button type="button" aria-label="Next slide"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-carousel-next>
+  <ui-carousel-indicator-group aria-label="Choose a slide">
+    <ui-carousel-indicator page="1"><button type="button" aria-label="Slide 1"></button></ui-carousel-indicator>
+    <ui-carousel-indicator page="2"><button type="button" aria-label="Slide 2"></button></ui-carousel-indicator>
+    <ui-carousel-indicator page="3"><button type="button" aria-label="Slide 3"></button></ui-carousel-indicator>
+    <ui-carousel-indicator page="4"><button type="button" aria-label="Slide 4"></button></ui-carousel-indicator>
+    <ui-carousel-indicator page="5"><button type="button" aria-label="Slide 5"></button></ui-carousel-indicator>
+  </ui-carousel-indicator-group>
+</ui-carousel>

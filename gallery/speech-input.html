@@ -1,0 +1,8 @@
+<!-- Speech Input | AI | A microphone button that types what people say, using the browser's speech recognition. -->
+<div style="display: grid; gap: 0.75rem; max-width: 24rem">
+  <ui-textarea><textarea id="message" aria-label="Message" placeholder="Your message" maxlength="120"></textarea></ui-textarea>
+  <ui-speech-input field="message">
+    <ui-speech-input-button><button type="button" aria-label="Start voice input"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg></button></ui-speech-input-button>
+    <ui-speech-input-status>Press the microphone and say something, or type it.</ui-speech-input-status>
+  </ui-speech-input>
+</div>

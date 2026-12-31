@@ -1,0 +1,114 @@
+/* Commit: around a `<ui-collapsible>` that opens onto the files it changed */
+
+[data-slot="commit"] {
+  overflow: hidden;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 0.875rem;
+}
+
+[data-slot="commit-header"] {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem;
+}
+
+[data-slot="commit-header"] > div {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-slot="commit-header"] p {
+  margin: 0;
+}
+
+[data-slot="commit-title"] {
+  font-weight: 600;
+}
+
+[data-slot="commit-meta"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.75rem;
+  color: var(--ds-ink-soft);
+  font-size: 0.75rem;
+}
+
+[data-slot="commit"] code {
+  font-family: var(--ds-font-mono);
+}
+
+[data-slot="commit"] button[data-slot="collapsible-trigger"] {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: var(--ds-radius);
+}
+
+@media (hover: hover) {
+  [data-slot="commit"] button[data-slot="collapsible-trigger"]:hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+[data-slot="commit"] button[data-slot="collapsible-trigger"] svg {
+  transition: rotate 150ms;
+}
+
+[data-slot="commit"] button[data-slot="collapsible-trigger"][aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+[data-slot="commit-files"] {
+  margin: 0;
+  padding: 0.5rem;
+  border-top: 1px solid var(--ds-line);
+  list-style: none;
+}
+
+[data-slot="commit-files"] > li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  font-family: var(--ds-font-mono);
+  font-size: 0.75rem;
+}
+
+[data-slot="commit-files"] code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* `A`, `M`, `D` or `R`, and the counts of lines, in the status's color. */
+[data-slot="commit-status"] {
+  color: var(--ds-accent);
+  font-family: var(--ds-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+[data-slot="commit-status"][data-status="added"] {
+  color: var(--ds-ok);
+}
+
+[data-slot="commit-status"][data-status="modified"] {
+  color: var(--ds-warn);
+}
+
+[data-slot="commit-status"][data-status="deleted"] {
+  color: var(--ds-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="commit"] button[data-slot="collapsible-trigger"] svg {
+    transition: none;
+  }
+}

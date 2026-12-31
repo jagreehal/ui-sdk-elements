@@ -1,0 +1,49 @@
+/* Announcement: a pill, `<a>` or `<p role="status">`, with a badge and one line of news */
+
+[data-slot="announcement"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--ds-line);
+  border-radius: 999px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+[data-slot="announcement"]:has(> [data-slot="badge"]) {
+  padding-inline-start: 0.25rem;
+}
+
+a[data-slot="announcement"] {
+  color: var(--ds-ink);
+}
+
+@media (hover: hover) {
+  a[data-slot="announcement"]:hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+a[data-slot="announcement"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+[data-slot="announcement-title"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="announcement"] > svg[data-icon]:dir(rtl) {
+  scale: -1 1;
+}

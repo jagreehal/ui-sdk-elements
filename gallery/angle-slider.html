@@ -1,0 +1,38 @@
+<!-- Angle Slider | Controls | A round dial for a direction in degrees, turned by dragging or with the arrow keys. -->
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2.5rem; text-align: center">
+  <div style="display: grid; justify-items: center; align-content: start; gap: 0.75rem">
+    <strong>Gradient</strong>
+    <ui-angle-slider id="gradient" default-value="45" aria-label="Gradient angle"></ui-angle-slider>
+    <div id="gradient-sample" style="width: 7rem; height: 2.5rem; border-radius: 0.5rem; background: linear-gradient(45deg, #f59e0b, #db2777, #4f46e5)"></div>
+    <span id="gradient-text">45°</span>
+  </div>
+  <div style="display: grid; justify-items: center; align-content: start; gap: 0.75rem">
+    <strong>Solar panels</strong>
+    <ui-angle-slider id="panels" default-value="180" step="15" aria-label="Solar panel heading"></ui-angle-slider>
+    <span id="panels-text">S 180°</span>
+  </div>
+</div>
+<output id="angle-note" style="display: block; margin-top: 1.5rem; text-align: center; font-size: 0.875rem">Solar panels here have to face between east and west, by the south.</output>
+<script type="module">
+  const gradient = document.getElementById("gradient")
+  const panels = document.getElementById("panels")
+  const note = document.getElementById("angle-note")
+  const compass = (angle) => `${["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(angle / 45) % 8]} ${angle}°`
+  gradient.addEventListener("valuechange", ({ detail }) => {
+    document.getElementById("gradient-text").textContent = `${detail.value}°`
+    document.getElementById("gradient-sample").style.background = `linear-gradient(${detail.value}deg, #f59e0b, #db2777, #4f46e5)`
+  })
+  // What screen readers hear.
+  panels.format = compass
+  panels.addEventListener("valuechange", (event) => {
+    const { value } = event.detail
+    // Refused: panels that face north get no sun.
+    if (value < 90 || value > 270) {
+      event.preventDefault()
+      note.textContent = `${compass(value)} gets no sun, so the panels stayed at ${compass(panels.value)}.`
+      return
+    }
+    document.getElementById("panels-text").textContent = compass(value)
+    note.textContent = `Panels face ${compass(value)}.`
+  })
+</script>

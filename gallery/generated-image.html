@@ -1,0 +1,48 @@
+<!-- Generated Image | AI | A frame that holds an image's shape while it generates, then shows it or says what went wrong. -->
+<div style="display: grid; gap: 0.75rem; max-width: 18rem">
+  <div data-slot="generated-image" aria-live="polite"></div>
+  <form style="display: grid; grid-template-columns: 1fr auto; gap: 0.5rem">
+    <ui-input><input name="prompt" aria-label="Prompt" value="Dunes under a low sun" autocomplete="off" /></ui-input>
+    <ui-button><button type="submit" data-variant="solid" style="min-width: 6.25rem">Generate</button></ui-button>
+  </form>
+  <output id="note">Change the prompt and generate again.</output>
+</div>
+<script type="module">
+  const frame = document.querySelector("[data-slot=generated-image]")
+  const form = document.querySelector("form")
+  const button = form.querySelector("button")
+  const say = (words) => (document.querySelector("#note").textContent = words)
+  // Stands in for a model: the same dunes, colored from the prompt's letters.
+  const draw = (prompt) => {
+    const hue = [...prompt].reduce((sum, letter) => sum + letter.codePointAt(0), 100)
+    const color = (turn, light) => `hsl(${(hue + turn) % 360} 75% ${light}%)`
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><linearGradient id="a" x2="0" y2="1"><stop stop-color="${color(0, 30)}"/><stop offset="1" stop-color="${color(40, 72)}"/></linearGradient><path fill="url(#a)" d="M0 0h320v320H0z"/><circle cx="224" cy="104" r="38" fill="${color(60, 85)}"/><path fill="${color(320, 48)}" d="M0 206c70-52 128-22 190 6s92 10 130-18v126H0z"/><path fill="${color(290, 30)}" d="M0 254c62-30 118-8 176 12s104 6 144-20v74H0z"/></svg>`
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`
+  }
+  const show = (state, content) => {
+    frame.dataset.state = state
+    frame.ariaBusy = String(state === "generating")
+    frame.replaceChildren(content)
+    button.textContent = state === "generating" ? "Stop" : "Generate"
+  }
+  const picture = (prompt) => Object.assign(new Image(), { src: draw(prompt), alt: prompt })
+  let timer
+  form.addEventListener("submit", (event) => {
+    event.preventDefault()
+    if (frame.dataset.state === "generating") {
+      clearTimeout(timer)
+      show("error", "Stopped before it finished")
+      return say("Stopped.")
+    }
+    const prompt = form.elements.prompt.value.trim()
+    // Refused: nothing to draw.
+    if (prompt === "") return say("Write a prompt first.")
+    show("generating", "Generating…")
+    say(`Drawing “${prompt}”.`)
+    timer = setTimeout(() => {
+      show("done", picture(prompt))
+      say(`Drew “${prompt}”.`)
+    }, 2000)
+  })
+  show("done", picture(form.elements.prompt.value))
+</script>

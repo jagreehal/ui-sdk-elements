@@ -1,0 +1,48 @@
+<!-- Button | Buttons | A native button in six variants and eight sizes. -->
+<div data-demo="button" style="display: grid; justify-items: center; gap: 1rem">
+  <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem">
+    <ui-button><button type="button" data-variant="solid">Solid</button></ui-button>
+    <ui-button><button type="button">Outline</button></ui-button>
+    <ui-button><button type="button" data-variant="secondary">Secondary</button></ui-button>
+    <ui-button><button type="button" data-variant="ghost">Ghost</button></ui-button>
+    <ui-button><button type="button" data-variant="danger">Danger</button></ui-button>
+    <ui-button><button type="button" data-variant="link">Link</button></ui-button>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem">
+    <ui-button><button type="button" data-size="xs">Tiny</button></ui-button>
+    <ui-button><button type="button" data-size="sm">Small</button></ui-button>
+    <ui-button><button type="button" data-size="lg">Large</button></ui-button>
+    <ui-button><button type="button" data-size="sm" disabled>Disabled</button></ui-button>
+    <ui-button><button type="button" data-size="sm" data-upload style="min-width: 7rem"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></svg><span data-slot="spinner" aria-hidden="true" hidden></span><span>Upload</span></button></ui-button>
+    <ui-button><button type="button" data-variant="danger" data-size="icon-sm" aria-label="Delete the last file" data-delete><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button></ui-button>
+  </div>
+  <output>Press any of them.</output>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=button]")
+  const say = (note) => (demo.querySelector("output").textContent = note)
+  const upload = demo.querySelector("[data-upload]")
+  const [arrow, ring, label] = upload.children
+  let files = 0
+  const busy = (on) => {
+    upload.setAttribute("aria-busy", on)
+    arrow.style.display = on ? "none" : ""
+    ring.hidden = !on
+    label.textContent = on ? "Uploading" : "Upload"
+  }
+  upload.addEventListener("click", async () => {
+    // A second press while one is on its way sends nothing.
+    if (upload.getAttribute("aria-busy") === "true") return say("Already uploading.")
+    busy(true)
+    say("Uploading.")
+    // Stands in for a real upload.
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    busy(false)
+    say(`Uploaded file ${++files}.`)
+  })
+  demo.querySelector("[data-delete]").addEventListener("click", () => {
+    say(files === 0 ? "There's nothing to delete." : `Deleted file ${files--}.`)
+  })
+  for (const button of demo.querySelectorAll("button:not([data-upload], [data-delete])"))
+    button.addEventListener("click", () => say(`Pressed ${button.textContent.toLowerCase()}.`))
+</script>

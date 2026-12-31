@@ -1,0 +1,193 @@
+/* Map: the surface has `--map-x`, `--map-y` and `--map-zoom`, and moves the page's own SVG by them */
+
+[data-slot="map"] {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+}
+
+[data-slot="map-surface"] {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+[data-slot="map-surface"][data-panning] {
+  cursor: grabbing;
+}
+
+[data-slot="map-surface"]:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--ds-accent);
+  border-radius: inherit;
+}
+
+[data-slot="map-surface"] > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: translate(var(--map-x), var(--map-y)) scale(var(--map-zoom));
+  transform-origin: 0 0;
+}
+
+/* The dot marks the place, and the button's text sits under it. */
+[data-slot="map-marker"] {
+  position: absolute;
+  z-index: 1;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  cursor: pointer;
+  translate: -50% -50%;
+}
+
+[data-slot="map-marker"]::before {
+  content: "";
+  position: absolute;
+  inset: 0.375rem;
+  border: 2px solid var(--ds-surface);
+  border-radius: 999px;
+  background: var(--ds-accent);
+  box-shadow: 0 1px 4px var(--ds-scrim);
+  transition: scale 150ms;
+}
+
+[data-slot="map-marker"][aria-expanded="true"]::before {
+  scale: 1.25;
+}
+
+@media (hover: hover) {
+  [data-slot="map-marker"]:hover::before {
+    scale: 1.25;
+  }
+}
+
+[data-slot="map-marker"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+}
+
+[data-slot="map-marker"] > span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+  background: var(--ds-surface);
+  line-height: 1rem;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+[data-slot="map-popup"] {
+  position: absolute;
+  top: calc(var(--map-popup-y) * 1%);
+  left: calc(var(--map-popup-x) * 1%);
+  z-index: 3;
+  box-sizing: border-box;
+  width: 14rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow);
+  font-size: 0.875rem;
+  /* Shifted by as much as it is across, so it stays inside the frame. */
+  transform: translate(calc(var(--map-popup-x) * -1%), 2.25rem);
+}
+
+[data-slot="map-popup"][data-side="top"] {
+  transform: translate(calc(var(--map-popup-x) * -1%), calc(-100% - 1rem));
+}
+
+[data-slot="map-popup"] :is(h3, p) {
+  margin: 0 1.5rem 0.25rem 0;
+  font-size: inherit;
+}
+
+[data-slot="map-popup"] p {
+  color: var(--ds-ink-soft);
+}
+
+[data-slot="map-close"] {
+  position: absolute;
+  inset-block-start: 0.375rem;
+  inset-inline-end: 0.375rem;
+}
+
+[data-slot="map-controls"] {
+  position: absolute;
+  inset-block-end: 0.5rem;
+  inset-inline-end: 0.5rem;
+  z-index: 2;
+  display: grid;
+  gap: 0.25rem;
+}
+
+:is([data-slot="map-zoom-in"], [data-slot="map-zoom-out"], [data-slot="map-close"]) {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :is([data-slot="map-zoom-in"], [data-slot="map-zoom-out"], [data-slot="map-close"]):hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+:is([data-slot="map-zoom-in"], [data-slot="map-zoom-out"], [data-slot="map-close"]):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+:is([data-slot="map-zoom-in"], [data-slot="map-zoom-out"])[aria-disabled="true"] {
+  color: var(--ds-ink-soft);
+  cursor: default;
+}
+
+[data-slot="map-close"] {
+  border-color: transparent;
+}
+
+/* Too small for a popup beside its marker. */
+@container (max-width: 479px) {
+  [data-slot="map-popup"],
+  [data-slot="map-popup"][data-side="top"] {
+    inset: auto 0.5rem 0.5rem;
+    width: auto;
+    transform: none;
+  }
+
+  [data-slot="map-popup"][data-side="top"] {
+    inset-block: 0.5rem auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="map-marker"]::before {
+    transition: none;
+  }
+}

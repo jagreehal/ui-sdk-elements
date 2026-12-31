@@ -1,0 +1,89 @@
+<!-- Sidebar | Navigation | An app's main navigation down the side. It folds to icons with a button or Ctrl+B, and is a sheet on a phone. -->
+<ui-sidebar default-value="Beds" style="height: 28rem; border: 1px solid var(--ds-line); border-radius: 0.75rem">
+  <ui-sidebar-panel aria-label="Garden">
+    <ui-sidebar-close><button aria-label="Close the sidebar"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-sidebar-close>
+    <div data-slot="sidebar-header">
+      <ui-menu>
+        <ui-menu-trigger><button data-sidebar-row aria-label="Garden: Hill Street"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" /></svg><span>Hill Street</span></button></ui-menu-trigger>
+        <ui-menu-content hidden>
+          <ui-menu-item value="Hill Street">Hill Street</ui-menu-item>
+          <ui-menu-item value="Canal Side">Canal Side</ui-menu-item>
+          <ui-menu-item value="Old Station">Old Station</ui-menu-item>
+        </ui-menu-content>
+      </ui-menu>
+    </div>
+    <nav data-slot="sidebar-content" aria-label="Garden pages">
+      <h2 data-slot="sidebar-title">Work</h2>
+      <ul>
+          <li><ui-tooltip><ui-tooltip-trigger><a data-sidebar-row href="#messages"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></svg>Messages</a></ui-tooltip-trigger><ui-tooltip-content side="right">Messages</ui-tooltip-content></ui-tooltip></li>
+          <li>
+            <ui-tooltip><ui-tooltip-trigger><ui-sidebar-section-trigger value="Beds"><button data-sidebar-row><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg>Beds<svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-sidebar-section-trigger></ui-tooltip-trigger><ui-tooltip-content side="right">Beds</ui-tooltip-content></ui-tooltip>
+            <ui-sidebar-section value="Beds">
+              <ul>
+                <li><a data-sidebar-row href="#sown-this-week">Sown this week</a></li>
+                <li><a data-sidebar-row href="#ready-to-pick" aria-current="page">Ready to pick</a></li>
+                <li><a data-sidebar-row href="#resting">Resting</a></li>
+              </ul>
+            </ui-sidebar-section>
+          </li>
+          <li>
+            <ui-tooltip><ui-tooltip-trigger><ui-sidebar-section-trigger value="Shed"><button data-sidebar-row><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11" /><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z" /><path d="M6 13h12" /><path d="M6 17h12" /></svg>Shed<svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-sidebar-section-trigger></ui-tooltip-trigger><ui-tooltip-content side="right">Shed</ui-tooltip-content></ui-tooltip>
+            <ui-sidebar-section value="Shed">
+              <ul>
+                <li><a data-sidebar-row href="#seeds">Seeds</a></li>
+                <li><a data-sidebar-row href="#tools">Tools</a></li>
+              </ul>
+            </ui-sidebar-section>
+          </li>
+          <li>
+            <ui-tooltip><ui-tooltip-trigger><ui-sidebar-section-trigger value="Guides"><button data-sidebar-row><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>Guides<svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-sidebar-section-trigger></ui-tooltip-trigger><ui-tooltip-content side="right">Guides</ui-tooltip-content></ui-tooltip>
+            <ui-sidebar-section value="Guides">
+              <ul>
+                <li><a data-sidebar-row href="#compost">Compost</a></li>
+                <li><a data-sidebar-row href="#pests">Pests</a></li>
+              </ul>
+            </ui-sidebar-section>
+          </li>
+          <li><ui-tooltip><ui-tooltip-trigger><a data-sidebar-row href="#settings"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>Settings</a></ui-tooltip-trigger><ui-tooltip-content side="right">Settings</ui-tooltip-content></ui-tooltip></li>
+      </ul>
+    </nav>
+  </ui-sidebar-panel>
+  <ui-sidebar-main>
+    <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--ds-line)">
+      <ui-sidebar-trigger><button aria-label="Sidebar"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></svg></button></ui-sidebar-trigger>
+      <strong id="sidebar-page">Ready to pick</strong>
+    </div>
+    <div style="padding: 1rem">
+      <output id="sidebar-note">Ready to pick at Hill Street.</output>
+      <p>Press <kbd data-slot="kbd">Ctrl</kbd> or <kbd data-slot="kbd">⌘</kbd> with <kbd data-slot="kbd">B</kbd> to fold the sidebar.</p>
+    </div>
+  </ui-sidebar-main>
+</ui-sidebar>
+<script type="module">
+  const sidebar = document.querySelector("ui-sidebar")
+  const pages = sidebar.querySelector("nav")
+  const switcher = sidebar.querySelector("ui-menu")
+  let page = "Ready to pick"
+  let garden = "Hill Street"
+  const show = () => {
+    document.querySelector("#sidebar-page").textContent = page
+    document.querySelector("#sidebar-note").textContent = `${page} at ${garden}.`
+  }
+  pages.addEventListener("click", (event) => {
+    const link = event.target.closest("a")
+    if (!link) return
+    // A real app opens the page here.
+    event.preventDefault()
+    pages.querySelector("[aria-current]")?.removeAttribute("aria-current")
+    link.setAttribute("aria-current", "page")
+    page = link.textContent
+    show()
+  })
+  switcher.addEventListener("action", (event) => {
+    garden = event.detail.value
+    const button = switcher.querySelector("button")
+    button.querySelector("span").textContent = garden
+    button.setAttribute("aria-label", `Garden: ${garden}`)
+    show()
+  })
+</script>

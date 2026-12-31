@@ -1,0 +1,21 @@
+<!-- Guides | Layout | Hairlines along a box's edges, with marks where they cross and hatched gutters. -->
+<div style="max-width: 32rem; margin: auto; text-align: center">
+  <section style="position: relative; padding: 2.5rem">
+    <!-- The section below draws the line between them. -->
+    <div data-slot="guides" data-gutter data-rules="top" aria-hidden="true" style="--guides-extend: 0px"><i></i><i></i></div>
+    <h2 style="margin: 0; font-size: 1.125rem">Drawn to scale</h2>
+    <p style="margin: 0.25rem 0 0">The side lines run down both sections, and each boundary is drawn once.</p>
+  </section>
+  <section style="position: relative">
+    <div data-slot="guides" data-mark="square" aria-hidden="true" style="--guides-extend: 0px"><i></i><i></i><i></i><i></i></div>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); font-size: 0.8125rem">
+      <div style="padding: 1.5rem 0.5rem"><strong style="font-size: 1.5rem">2</strong><br />stacked sections</div>
+      <div style="padding: 1.5rem 0.5rem"><strong style="font-size: 1.5rem">4</strong><br />lines a box</div>
+      <div style="padding: 1.5rem 0.5rem"><strong style="font-size: 1.5rem">3</strong><br />kinds of mark</div>
+    </div>
+  </section>
+  <p style="position: relative; width: fit-content; margin: 3rem auto 1rem; padding: 1.25rem 2rem">
+    <span data-slot="guides" data-dashed data-mark="dot" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    Dashed, with lines past the corners
+  </p>
+</div>

@@ -16,12 +16,27 @@
   --ds-on-accent: #ffffff;
   --ds-scrim: rgba(20, 32, 26, 0.4);
   --ds-warn-soft: #fff7ed;
+  --ds-danger: #b42318;
+  --ds-danger-soft: #fef3f2;
+  --ds-on-danger: #ffffff;
+  --ds-ok: #067647;
+  --ds-ok-soft: #ecfdf3;
   --ds-radius: 0.5rem;
   --ds-radius-lg: 0.75rem;
   --ds-font: "Sora", ui-sans-serif, system-ui, sans-serif;
   --ds-font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --ds-shadow: 0 12px 30px -18px rgba(20, 32, 26, 0.35);
+  --ds-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: light;
+}
+
+/* A long name or address wraps where it must, and a table keeps its words whole. */
+:where([data-slot]) {
+  overflow-wrap: anywhere;
+}
+
+:where([data-slot="table"]) {
+  overflow-wrap: normal;
 }
 
 /* —— Shared controls —— */
@@ -53,8 +68,10 @@
   font-weight: 500;
 }
 
-:is([data-slot="toggle"] > button, button[data-slot="toggle"]):hover {
-  background: var(--ds-paper-2);
+@media (hover: hover) {
+  :is([data-slot="toggle"] > button, button[data-slot="toggle"]):hover {
+    background: var(--ds-paper-2);
+  }
 }
 
 :is([data-slot="toggle"] > button, button[data-slot="toggle"]):focus-visible {
@@ -167,8 +184,10 @@
   font-size: 0.875rem;
 }
 
-:is([data-slot="select-trigger"] > button, button[data-slot="select-trigger"]):hover {
-  background: var(--ds-paper-2);
+@media (hover: hover) {
+  :is([data-slot="select-trigger"] > button, button[data-slot="select-trigger"]):hover {
+    background: var(--ds-paper-2);
+  }
 }
 
 :is([data-slot="select-trigger"] > button, button[data-slot="select-trigger"]):focus-visible {
@@ -181,13 +200,14 @@
   min-width: var(--anchor-width);
   max-height: min(22rem, var(--available-height, 22rem));
   overflow-y: auto;
+  overscroll-behavior: contain;
   transform-origin: var(--transform-origin);
   padding: 0.25rem;
   border: 1px solid var(--ds-line);
   border-radius: var(--ds-radius-lg);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
-  transition: opacity 150ms, scale 150ms;
+  transition: opacity 150ms var(--ds-ease-out), scale 150ms var(--ds-ease-out);
 }
 
 [data-slot="select-content"][data-starting-style],
@@ -291,10 +311,12 @@
   font-weight: 500;
 }
 
-:is([data-slot="dialog-trigger"] > button, button[data-slot="dialog-trigger"]):hover,
-:is([data-slot="popover-trigger"] > button, button[data-slot="popover-trigger"]):hover,
-:is([data-slot="menu-trigger"] > button, button[data-slot="menu-trigger"]):hover {
-  background: var(--ds-paper-2);
+@media (hover: hover) {
+  :is([data-slot="dialog-trigger"] > button, button[data-slot="dialog-trigger"]):hover,
+  :is([data-slot="popover-trigger"] > button, button[data-slot="popover-trigger"]):hover,
+  :is([data-slot="menu-trigger"] > button, button[data-slot="menu-trigger"]):hover {
+    background: var(--ds-paper-2);
+  }
 }
 
 :is([data-slot="dialog-trigger"] > button, button[data-slot="dialog-trigger"]):focus-visible,
@@ -310,8 +332,10 @@
   color: var(--ds-on-accent);
 }
 
-:is([data-slot="dialog-trigger"] > button, button[data-slot="dialog-trigger"]):hover {
-  background: var(--ds-accent-ink);
+@media (hover: hover) {
+  :is([data-slot="dialog-trigger"] > button, button[data-slot="dialog-trigger"]):hover {
+    background: var(--ds-accent-ink);
+  }
 }
 
 [data-slot="dialog-backdrop"] {
@@ -341,7 +365,7 @@
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   transform: translate(-50%, -50%);
   transform-origin: center;
-  transition: opacity 150ms, scale 150ms;
+  transition: opacity 150ms var(--ds-ease-out), scale 150ms var(--ds-ease-out);
 }
 
 [data-slot="dialog-content"][data-starting-style],
@@ -441,7 +465,7 @@ ui-popover-close {
   border-radius: var(--ds-radius-lg);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
-  transition: opacity 150ms, scale 150ms;
+  transition: opacity 150ms var(--ds-ease-out), scale 150ms var(--ds-ease-out);
 }
 
 [data-slot="popover-content"] {
@@ -538,8 +562,10 @@ ui-popover-close {
   font-size: 0.875rem;
 }
 
-:is([data-slot="tooltip-trigger"] > button, button[data-slot="tooltip-trigger"]):hover {
-  background: var(--ds-paper-2);
+@media (hover: hover) {
+  :is([data-slot="tooltip-trigger"] > button, button[data-slot="tooltip-trigger"]):hover {
+    background: var(--ds-paper-2);
+  }
 }
 
 :is([data-slot="tooltip-trigger"] > button, button[data-slot="tooltip-trigger"]):focus-visible {
@@ -644,8 +670,10 @@ ui-popover-close {
   text-align: start;
 }
 
-:is([data-slot="accordion-trigger"] > button, button[data-slot="accordion-trigger"]):hover {
-  background: color-mix(in srgb, var(--ds-paper) 80%, transparent);
+@media (hover: hover) {
+  :is([data-slot="accordion-trigger"] > button, button[data-slot="accordion-trigger"]):hover {
+    background: color-mix(in srgb, var(--ds-paper) 80%, transparent);
+  }
 }
 
 :is([data-slot="accordion-trigger"] > button, button[data-slot="accordion-trigger"]):focus-visible {
@@ -737,8 +765,10 @@ ui-popover-close {
   text-decoration: none;
 }
 
-[data-slot="cta"]:hover {
-  background: var(--ds-accent-ink);
+@media (hover: hover) {
+  [data-slot="cta"]:hover {
+    background: var(--ds-accent-ink);
+  }
 }
 
 [data-slot="cta"][data-variant="secondary"] {
@@ -747,8 +777,10 @@ ui-popover-close {
   color: var(--ds-ink);
 }
 
-[data-slot="cta"][data-variant="secondary"]:hover {
-  background: var(--ds-paper-2);
+@media (hover: hover) {
+  [data-slot="cta"][data-variant="secondary"]:hover {
+    background: var(--ds-paper-2);
+  }
 }
 
 [data-slot="cta"]:focus-visible {
@@ -866,9 +898,11 @@ button[data-slot="toolbar-button"] {
   cursor: pointer;
 }
 
-button[data-slot="button"]:hover,
-button[data-slot="toolbar-button"]:hover {
-  background: var(--ds-paper-2);
+@media (hover: hover) {
+  button[data-slot="button"]:hover,
+  button[data-slot="toolbar-button"]:hover {
+    background: var(--ds-paper-2);
+  }
 }
 
 button[data-slot="button"][data-variant="solid"] {
@@ -880,6 +914,82 @@ button[data-slot="button"][data-variant="solid"] {
 :is(button[data-slot="button"], button[data-slot="toolbar-button"]):focus-visible {
   outline: 2px solid var(--ds-accent);
   outline-offset: 2px;
+}
+
+/* —— Before the script runs —— */
+
+/* Closed parts stay closed while their elements load, and panels show the first. */
+@media (scripting: enabled) {
+  :is(
+    ui-tooltip-content,
+    ui-navigation-menu-content,
+    ui-select-content,
+    ui-field-error,
+    ui-input-clear,
+    ui-command-empty,
+    ui-listbox-item-indicator,
+    ui-select-item-indicator,
+    ui-radio-indicator,
+    ui-questionnaire-previous,
+    ui-questionnaire-submit
+  ):not(:defined),
+  ui-tabs-panel:not(:defined) ~ ui-tabs-panel:not(:defined),
+  ui-stepper-panel:not(:defined) ~ ui-stepper-panel:not(:defined),
+  ui-questionnaire-question:not(:defined) ~ ui-questionnaire-question:not(:defined) {
+    display: none;
+  }
+}
+
+/* —— Press and touch —— */
+
+:is(
+  button:is([data-slot="button"], [data-slot="toolbar-button"], [data-slot$="-trigger"]),
+  :is([data-slot="toggle"], [data-slot$="-trigger"], [data-slot$="-close"]) > button,
+  button[data-slot="toggle"]
+) {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(
+  button:is([data-slot="button"], [data-slot="toolbar-button"], [data-slot="toggle"]),
+  [data-slot="toggle"] > button,
+  :is([data-slot="dialog-trigger"], [data-slot="popover-trigger"], [data-slot="menu-trigger"]) > button
+) {
+  transition: scale 150ms var(--ds-ease-out), background-color 150ms, border-color 150ms;
+}
+
+:is(
+  button:is([data-slot="button"], [data-slot="toolbar-button"], [data-slot="toggle"]),
+  [data-slot="toggle"] > button,
+  :is([data-slot="dialog-trigger"], [data-slot="popover-trigger"], [data-slot="menu-trigger"]) > button
+):active:not(:disabled, [data-disabled], [aria-disabled="true"], [data-variant="link"]) {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button, [data-slot] > button):active {
+    scale: none !important;
+  }
+}
+
+/* A finger gets a target wider than the mark it sees. */
+:is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"]) {
+  position: relative;
+}
+
+:is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])::before {
+  content: "";
+  position: absolute;
+  inset: -0.375rem;
+}
+
+/* iOS zooms the page when a field under 16px takes focus. A component's own size loses to this on touch screens. */
+@media (pointer: coarse) {
+  :is(input, textarea, select, [data-slot="token-input-editor"]):is([data-slot], [data-slot] *) {
+    font-size: 1rem !important;
+  }
 }
 
 /* —— Toolbar —— */
@@ -920,7 +1030,7 @@ button[data-slot="button"][data-variant="solid"] {
   border-radius: calc(var(--ds-radius) - 0.1875rem);
   background: var(--ds-surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-  transition: left 180ms cubic-bezier(0.2, 0, 0, 1), width 180ms cubic-bezier(0.2, 0, 0, 1);
+  transition: left 180ms var(--ds-ease-out), width 180ms var(--ds-ease-out);
 }
 
 [data-slot="segmented-control-item"] {
@@ -996,8 +1106,14 @@ button[data-slot="button"][data-variant="solid"] {
   font-size: 0.875rem;
 }
 
-[data-slot="menubar"] button[data-slot="menu-trigger"]:is(:hover, [data-open]) {
+[data-slot="menubar"] button[data-slot="menu-trigger"][data-open] {
   background: var(--ds-paper-2);
+}
+
+@media (hover: hover) {
+  [data-slot="menubar"] button[data-slot="menu-trigger"]:hover {
+    background: var(--ds-paper-2);
+  }
 }
 
 /* —— Toast —— */
@@ -1030,7 +1146,7 @@ button[data-slot="button"][data-variant="solid"] {
   background: var(--ds-surface);
   color: var(--ds-ink);
   box-shadow: var(--ds-shadow);
-  transition: opacity 200ms, translate 200ms;
+  transition: opacity 200ms var(--ds-ease-out), translate 200ms var(--ds-ease-out);
 }
 
 [data-slot="toast"]:is([data-starting-style], [data-ending-style]) {
@@ -1085,8 +1201,10 @@ button[data-slot="button"][data-variant="solid"] {
   background: color-mix(in oklab, var(--ds-paper-2), var(--ds-ink) 6%);
 }
 
-[data-slot="step-grid-cell"]:hover {
-  border-color: var(--ds-ink-soft);
+@media (hover: hover) {
+  [data-slot="step-grid-cell"]:hover {
+    border-color: var(--ds-ink-soft);
+  }
 }
 
 [data-slot="step-grid-cell"][data-on] {

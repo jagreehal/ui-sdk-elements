@@ -1,0 +1,38 @@
+<!-- Date Picker | Dates | A date to type, or to pick from a month that opens beside the field and closes once a day is picked. -->
+<p data-slot="date-picker-label">Due date</p>
+<ui-date-picker name="due" locale="en-GB" today="2026-10-14" min="2026-10-14" fixed-weeks weekday-format="two-letter">
+  <div data-slot="date-picker-field">
+    <ui-date-picker-input><input aria-label="Due date" placeholder="dd/mm/yyyy" /></ui-date-picker-input>
+    <ui-date-picker-trigger><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></button></ui-date-picker-trigger>
+  </div>
+  <ui-date-picker-content hidden aria-label="Due date">
+    <div data-slot="calendar-header">
+      <ui-calendar-previous><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button></ui-calendar-previous>
+      <ui-calendar-heading></ui-calendar-heading>
+      <ui-calendar-next><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-calendar-next>
+    </div>
+    <ui-calendar-grid></ui-calendar-grid>
+    <div data-slot="date-picker-presets">
+      <ui-date-picker-preset value="2026-10-15"><button type="button">Tomorrow</button></ui-date-picker-preset>
+      <ui-date-picker-preset value="2026-10-21"><button type="button">In a week</button></ui-date-picker-preset>
+    </div>
+  </ui-date-picker-content>
+</ui-date-picker>
+
+<p data-slot="date-picker-label" style="margin-top: 1.5rem">Date of birth</p>
+<ui-date-picker name="born" locale="en-GB" today="2026-10-14" min="1920-01-01" max="2026-10-14" default-month="1990-06" fixed-weeks weekday-format="two-letter">
+  <div data-slot="date-picker-field">
+    <ui-date-picker-input><input aria-label="Date of birth" placeholder="dd/mm/yyyy" /></ui-date-picker-input>
+    <ui-date-picker-trigger><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></button></ui-date-picker-trigger>
+  </div>
+  <ui-date-picker-content hidden aria-label="Date of birth">
+    <div data-slot="calendar-header">
+      <ui-calendar-previous><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button></ui-calendar-previous>
+      <ui-calendar-heading data-sr-only></ui-calendar-heading>
+      <ui-calendar-month-select></ui-calendar-month-select>
+      <ui-calendar-year-select></ui-calendar-year-select>
+      <ui-calendar-next><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></ui-calendar-next>
+    </div>
+    <ui-calendar-grid></ui-calendar-grid>
+  </ui-date-picker-content>
+</ui-date-picker>

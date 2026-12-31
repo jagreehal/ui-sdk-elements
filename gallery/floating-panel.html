@@ -1,0 +1,55 @@
+<!-- Floating Panel | Overlays | A window to drag, resize, minimize and maximize while the page under it stays usable. -->
+<ui-floating-panel height="200">
+  <ui-floating-panel-trigger><ui-button><button data-hue="220"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="hsl(220 55% 50%)" /></svg><span>Sea</span></button></ui-button></ui-floating-panel-trigger>
+  <ui-floating-panel-trigger><ui-button><button data-hue="145"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="hsl(145 55% 50%)" /></svg><span>Moss</span></button></ui-button></ui-floating-panel-trigger>
+  <ui-floating-panel-trigger><ui-button><button data-hue="15"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="hsl(15 55% 50%)" /></svg><span>Brick</span></button></ui-button></ui-floating-panel-trigger>
+  <ui-floating-panel-content hidden>
+    <ui-floating-panel-bar>
+      <ui-floating-panel-title>Edit flag</ui-floating-panel-title>
+      <ui-floating-panel-minimize><ui-button><button data-variant="ghost" data-size="icon-sm" aria-label="Minimize"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button></ui-button></ui-floating-panel-minimize>
+      <ui-floating-panel-maximize><ui-button><button data-variant="ghost" data-size="icon-sm" aria-label="Maximize"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg></button></ui-button></ui-floating-panel-maximize>
+      <ui-floating-panel-close><ui-button><button data-variant="ghost" data-size="icon-sm" aria-label="Close"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-button></ui-floating-panel-close>
+    </ui-floating-panel-bar>
+    <ui-floating-panel-description data-sr-only>Arrow keys move it, Alt and arrow keys resize it, Shift takes bigger steps, Escape closes it.</ui-floating-panel-description>
+    <ui-floating-panel-body>
+      <ui-field>
+        <ui-field-label>Name</ui-field-label>
+        <ui-input><input id="flag-name" autocomplete="off" /></ui-input>
+      </ui-field>
+      <p><label>Hue <output id="flag-hue-value"></output> <input id="flag-hue" type="range" min="0" max="360" style="width: 100%" /></label></p>
+    </ui-floating-panel-body>
+    <ui-floating-panel-edge side="n"></ui-floating-panel-edge>
+    <ui-floating-panel-edge side="s"></ui-floating-panel-edge>
+    <ui-floating-panel-edge side="e"></ui-floating-panel-edge>
+    <ui-floating-panel-edge side="w"></ui-floating-panel-edge>
+    <ui-floating-panel-edge side="ne"></ui-floating-panel-edge>
+    <ui-floating-panel-edge side="nw"></ui-floating-panel-edge>
+    <ui-floating-panel-edge side="se"></ui-floating-panel-edge>
+    <ui-floating-panel-edge side="sw"></ui-floating-panel-edge>
+  </ui-floating-panel-content>
+</ui-floating-panel>
+<p>Press a flag to edit it. The others still work while the panel is open.</p>
+<script type="module">
+  const panel = document.querySelector("ui-floating-panel")
+  const title = panel.querySelector("ui-floating-panel-title")
+  const name = panel.querySelector("#flag-name")
+  const hue = panel.querySelector("#flag-hue")
+  let flag
+  const show = () => {
+    title.textContent = `Edit ${name.value}`
+    panel.querySelector("#flag-hue-value").textContent = hue.value
+    flag.querySelector("span").textContent = name.value || "No name"
+    flag.querySelector("rect").setAttribute("fill", `hsl(${hue.value} 55% 50%)`)
+    flag.dataset.hue = hue.value
+  }
+  for (const button of panel.querySelectorAll("[data-hue]")) {
+    button.addEventListener("click", () => {
+      flag = button
+      name.value = button.textContent.trim()
+      hue.value = button.dataset.hue
+      show()
+    })
+  }
+  name.addEventListener("input", show)
+  hue.addEventListener("input", show)
+</script>

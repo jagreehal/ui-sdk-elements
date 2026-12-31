@@ -1,0 +1,306 @@
+[data-slot="canvas"] {
+  position: relative;
+  height: 24rem;
+  overflow: hidden;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: radial-gradient(var(--ds-line) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem var(--ds-paper);
+  color: var(--ds-ink);
+}
+
+[data-slot="canvas-board"] {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+[data-slot="canvas-board"][data-panning] {
+  cursor: grabbing;
+}
+
+[data-slot="canvas-board"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: -2px;
+}
+
+[data-slot="canvas-world"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  isolation: isolate;
+}
+
+[data-slot="canvas-links"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+:is([data-slot="canvas-link"], [data-slot="canvas-wire"]) {
+  fill: none;
+  stroke: var(--ds-ink-soft);
+  stroke-width: 1.5;
+}
+
+[data-slot="canvas-wire"] {
+  stroke: var(--ds-accent);
+  stroke-width: 2;
+}
+
+[data-slot="canvas-link"][data-pending] {
+  stroke-dasharray: 5 5;
+}
+
+[data-slot="canvas-dot"] {
+  display: none;
+  fill: var(--ds-accent);
+  animation: ds-canvas-flow 2.4s linear infinite;
+}
+
+[data-slot="canvas-dot"][data-active] {
+  display: block;
+}
+
+[data-slot="canvas"][data-paused] [data-slot="canvas-dot"] {
+  animation-play-state: paused;
+}
+
+@keyframes ds-canvas-flow {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+[data-slot="canvas-node"] {
+  position: absolute;
+  box-sizing: border-box;
+  width: 11.25rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  touch-action: none;
+  cursor: move;
+}
+
+[data-slot="canvas"][data-locked] [data-slot="canvas-node"] {
+  cursor: default;
+}
+
+[data-slot="canvas-node"]:is([data-selected], [data-dragging]) {
+  z-index: 1;
+  border-color: var(--ds-accent);
+}
+
+[data-slot="canvas-node"]:focus-visible,
+[data-slot="canvas-node"][data-selected] {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 1px;
+}
+
+[data-slot="canvas-node"] :is(h3, p, small) {
+  display: block;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  font-size: inherit;
+}
+
+[data-slot="canvas-node"] h3 {
+  border-bottom: 1px solid var(--ds-line);
+  border-radius: calc(var(--ds-radius) - 1px) calc(var(--ds-radius) - 1px) 0 0;
+  background: var(--ds-paper);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+[data-slot="canvas-node"] p {
+  min-height: 2.25rem;
+}
+
+[data-slot="canvas-node"] small {
+  border-top: 1px solid var(--ds-line);
+  color: var(--ds-ink-soft);
+}
+
+button[data-slot="canvas-port"] {
+  position: absolute;
+  top: calc(50% - 0.375rem);
+  right: -0.4375rem;
+  box-sizing: border-box;
+  width: 0.75rem;
+  height: 0.75rem;
+  padding: 0;
+  border: 2px solid var(--ds-ink-soft);
+  border-radius: 999px;
+  background: var(--ds-surface);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+button[data-slot="canvas-port"][data-side="in"] {
+  right: auto;
+  left: -0.4375rem;
+}
+
+/* A fingertip's worth of room around the dot. */
+button[data-slot="canvas-port"]::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+}
+
+button[data-slot="canvas-port"][data-connect] {
+  border-color: var(--ds-accent);
+}
+
+@media (hover: hover) {
+  button[data-slot="canvas-port"]:hover {
+    border-color: var(--ds-accent);
+  }
+}
+
+button[data-slot="canvas-port"]:is([data-connect="source"], [data-connect="target"]) {
+  background: var(--ds-accent);
+}
+
+:is(button[data-slot="canvas-port"], button[data-slot="canvas-cut"], button[data-slot="canvas-control"], button[data-slot="canvas-delete"]):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+:is(button[data-slot="canvas-delete"], button[data-slot="canvas-cut"], button[data-slot="canvas-control"]) {
+  border: 1px solid var(--ds-line);
+  border-radius: calc(var(--ds-radius) - 0.125rem);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :is(button[data-slot="canvas-delete"], button[data-slot="canvas-cut"], button[data-slot="canvas-control"]):hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+button[data-slot="canvas-delete"] {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  padding: 0.125rem 0.5rem;
+}
+
+:is(button[data-slot="canvas-delete"], button[data-slot="canvas-cut"])[hidden] {
+  display: none;
+}
+
+button[data-slot="canvas-cut"] {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border-radius: 999px;
+  translate: -50% -50%;
+  opacity: 0;
+}
+
+button[data-slot="canvas-cut"]::before {
+  content: "×" / "";
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+button[data-slot="canvas-cut"]:is(:focus-visible, [data-near]) {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  button[data-slot="canvas-cut"]:hover {
+    opacity: 1;
+  }
+}
+
+/* Your own controls go in a `canvas-panel`, and the view's in the corner under them. */
+:is([data-slot="canvas-panel"], [data-slot="canvas-controls"]) {
+  position: absolute;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+}
+
+[data-slot="canvas-panel"] {
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+[data-slot="canvas-controls"] {
+  bottom: 0.75rem;
+  left: 0.75rem;
+}
+
+button[data-slot="canvas-control"] {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border-color: transparent;
+  font-size: 0.875rem;
+}
+
+button[data-slot="canvas-control"][aria-pressed="true"] {
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent-ink);
+}
+
+[data-slot="canvas-hint"] {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  max-width: 55%;
+  margin: 0;
+  padding: 0.25rem 0.625rem;
+  border-radius: calc(var(--ds-radius) - 0.125rem);
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+[data-slot="canvas"]:not([data-connecting]) [data-slot="canvas-hint"] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="canvas-dot"] {
+    animation: none;
+    offset-distance: 50%;
+  }
+}
+
+/* The board's size before its script runs. */
+ui-canvas:not(:defined) {
+  display: block;
+  height: 24rem;
+  overflow: hidden;
+}

@@ -1,0 +1,75 @@
+/* Image Zoom: a dialog the size of the page */
+
+[data-slot="image-zoom"] button[data-slot="dialog-trigger"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--ds-radius-lg);
+  background: none;
+  cursor: zoom-in;
+}
+
+[data-slot="image-zoom"] button > img {
+  display: block;
+  width: 100%;
+}
+
+[data-image-zoom][data-slot="dialog-content"] {
+  inset: 0;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+[data-image-zoom] ui-dialog-close {
+  height: 100%;
+  margin: 0;
+}
+
+[data-image-zoom] button[data-slot="dialog-close"] {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem;
+  border: 0;
+  background: none;
+  cursor: zoom-out;
+}
+
+[data-image-zoom] button > img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--ds-radius-lg);
+  object-fit: contain;
+}
+
+[data-image-zoom] button > svg {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--ds-line);
+  border-radius: 50%;
+  background: var(--ds-surface);
+}
+
+[data-image-zoom] button:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: -2px;
+}

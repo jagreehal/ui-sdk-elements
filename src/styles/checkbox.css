@@ -1,0 +1,43 @@
+[data-slot="checkbox"] {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-color: var(--ds-ink-soft);
+}
+
+[data-slot="checkbox"][data-indeterminate] {
+  border-color: var(--ds-accent);
+  background: var(--ds-accent);
+}
+
+/* Empty alt text keeps the mark out of the checkbox's name. */
+[data-slot="checkbox-indicator"]:empty::before {
+  content: "✓" / "";
+  font-weight: 700;
+}
+
+[data-slot="checkbox-indicator"][data-indeterminate]:empty::before {
+  content: "–" / "";
+}
+
+[data-slot="checkbox"][data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-slot="checkbox-label"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  font-size: 0.875rem;
+}
+
+[data-slot="checkbox-group"] {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* The boxes a parent ticks sit under it. */
+[data-slot="checkbox-group"]:has([parent]) > [data-slot="checkbox-label"]:not(:has([parent])) {
+  margin-inline-start: 1.75rem;
+}

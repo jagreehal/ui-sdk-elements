@@ -1,6 +1,8 @@
-import { test as base, expect, type Page } from "@playwright/test"
+import { test as base, expect } from "@playwright/test"
+import type { Page } from "@playwright/test"
 import { WebMcp, installWebMcpDouble } from "./components/WebMcp"
 import { AcmePage } from "./pages/AcmePage"
+import { GalleryPage } from "./pages/GalleryPage"
 import { GeneratedPage } from "./pages/GeneratedPage"
 import { LandingPage } from "./pages/LandingPage"
 import { PulsePage } from "./pages/PulsePage"
@@ -18,6 +20,7 @@ type Fixtures = {
   browserErrors: void
   landingPage: LandingPage
   acmePage: AcmePage
+  galleryPage: GalleryPage
   generatedPage: GeneratedPage
   generatedPageWithoutJs: GeneratedPage
   showcasePage: ShowcasePage
@@ -36,22 +39,28 @@ export const test = base.extend<Options & Fixtures>({
 
   page: async ({ page, webmcp }, use) => {
     await stubFonts(page)
-    if (webmcp) await installWebMcpDouble(page)
+
+    if (webmcp) {
+      await installWebMcpDouble(page)
+    }
     await use(page)
   },
 
   // Fails any story whose page logs an error, throws, or gets a 4xx/5xx from the site itself (a broken link or asset on Pages).
   browserErrors: [
     async ({ page, allowedErrors, baseURL }, use) => {
-      const errors: string[] = []
+      const errors: Array<string> = []
       const origin = new URL(baseURL!).origin
       page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`))
       page.on("console", (message) => {
-        if (message.type() === "error") errors.push(`console.error: ${message.text()}`)
+        if (message.type() === "error") {
+          errors.push(`console.error: ${message.text()}`)
+        }
       })
       page.on("response", (response) => {
-        if (response.url().startsWith(origin) && response.status() >= 400)
+        if (response.url().startsWith(origin) && response.status() >= 400) {
           errors.push(`${response.status()}: ${response.url()}`)
+        }
       })
       await use()
       expect(
@@ -64,6 +73,7 @@ export const test = base.extend<Options & Fixtures>({
 
   landingPage: async ({ page }, use) => use(new LandingPage(page)),
   acmePage: async ({ page }, use) => use(new AcmePage(page)),
+  galleryPage: async ({ page }, use) => use(new GalleryPage(page)),
   generatedPage: async ({ page }, use) => use(new GeneratedPage(page)),
   generatedPageWithoutJs: async ({ browser, baseURL }, use) => {
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL })

@@ -1,0 +1,65 @@
+/* Sheet: a dialog on an edge, `<ui-dialog-content data-sheet="end">` (start, end, top or bottom) */
+
+[data-sheet][data-slot="dialog-content"] {
+  --sheet-x: 0;
+  --sheet-y: 0;
+  inset: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-width: 0;
+  border-radius: 0;
+  transform: none;
+  transition: opacity 200ms, translate 200ms;
+}
+
+:is([data-sheet="start"], [data-sheet="end"])[data-slot="dialog-content"] {
+  inset-block: 0;
+  width: min(85vw, 24rem);
+  height: 100dvh;
+}
+
+[data-sheet="start"][data-slot="dialog-content"] {
+  --sheet-x: -2.5rem;
+  inset-inline-start: 0;
+  border-inline-end-width: 1px;
+}
+
+[data-sheet="end"][data-slot="dialog-content"] {
+  --sheet-x: 2.5rem;
+  inset-inline-end: 0;
+  border-inline-start-width: 1px;
+}
+
+:is([data-sheet="top"], [data-sheet="bottom"])[data-slot="dialog-content"] {
+  inset-inline: 0;
+  width: 100%;
+  max-height: 80dvh;
+}
+
+[data-sheet="top"][data-slot="dialog-content"] {
+  --sheet-y: -2.5rem;
+  top: 0;
+  border-bottom-width: 1px;
+}
+
+[data-sheet="bottom"][data-slot="dialog-content"] {
+  --sheet-y: 2.5rem;
+  bottom: 0;
+  border-top-width: 1px;
+}
+
+[data-sheet][data-slot="dialog-content"]:is([data-starting-style], [data-ending-style]) {
+  scale: none;
+  translate: var(--sheet-x) var(--sheet-y);
+}
+
+[data-sheet][data-slot="dialog-content"]:dir(rtl):is([data-starting-style], [data-ending-style]) {
+  translate: calc(-1 * var(--sheet-x)) var(--sheet-y);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sheet][data-slot="dialog-content"] {
+    transition: none;
+  }
+}

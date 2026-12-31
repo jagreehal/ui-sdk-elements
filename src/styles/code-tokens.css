@@ -1,0 +1,25 @@
+/* Code tokens: the colors of Code Block and Code Editor */
+[data-slot="code-token"] {
+  color: var(--token);
+}
+
+[data-slot="code-token"][data-kind="keyword"] {
+  --token: var(--ds-danger);
+}
+
+[data-slot="code-token"][data-kind="string"] {
+  --token: var(--ds-ok);
+}
+
+[data-slot="code-token"][data-kind="number"] {
+  --token: var(--ds-warn);
+}
+
+[data-slot="code-token"][data-kind="name"] {
+  --token: var(--ds-accent);
+}
+
+[data-slot="code-token"][data-kind="comment"] {
+  --token: var(--ds-ink-soft);
+  font-style: italic;
+}

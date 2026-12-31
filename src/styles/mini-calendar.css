@@ -1,0 +1,86 @@
+[data-slot="mini-calendar"] {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.375rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+}
+
+[data-slot="mini-calendar-days"] {
+  display: flex;
+  flex: 1;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+button:is([data-slot="mini-calendar-previous"], [data-slot="mini-calendar-next"], [data-slot="mini-calendar-day"]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius);
+  background: transparent;
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+button[data-slot="mini-calendar-day"] {
+  position: relative;
+  flex-shrink: 1;
+  width: 2.75rem;
+  flex-direction: column;
+  min-width: 0;
+  height: 3rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+button[data-slot="mini-calendar-day"] > :first-child {
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+button[data-slot="mini-calendar-day"][data-weekend] {
+  color: var(--ds-ink-soft);
+}
+
+@media (hover: hover) {
+  button:is([data-slot="mini-calendar-previous"], [data-slot="mini-calendar-next"], [data-slot="mini-calendar-day"]):hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+button:is([data-slot="mini-calendar-previous"], [data-slot="mini-calendar-next"], [data-slot="mini-calendar-day"]):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 1px;
+}
+
+button[data-slot="mini-calendar-day"][aria-pressed="true"] {
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+}
+
+button[data-slot="mini-calendar-day"][aria-current="date"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0.1875rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+button:is([data-slot="mini-calendar-previous"], [data-slot="mini-calendar-next"]):dir(rtl) > svg {
+  scale: -1 1;
+}

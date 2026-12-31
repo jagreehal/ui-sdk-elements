@@ -1,0 +1,49 @@
+<!-- Prompt Input | AI | The box where people write to an agent, with files to attach and a send button that stops the reply. -->
+<div style="display: grid; gap: 0.75rem; max-width: 32rem">
+  <ui-prompt-input>
+    <form>
+      <ui-file-input name="files" multiple max-files="3" max-size="5000000">
+        <ui-file-input-dropzone>
+          <ui-file-input-list aria-label="Files">
+            <template>
+              <ui-file-input-item>
+                <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg><span data-file="name"></span><small data-file="size"></small>
+                <ui-file-input-item-remove><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-file-input-item-remove>
+              </ui-file-input-item>
+            </template>
+          </ui-file-input-list>
+          <ui-prompt-input-field><textarea name="message" aria-label="Message" placeholder="Ask for a review of your draft"></textarea></ui-prompt-input-field>
+          <div data-slot="prompt-input-toolbar">
+            <ui-file-input-trigger><button type="button" aria-label="Attach files"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg></button></ui-file-input-trigger>
+            <ui-prompt-input-submit><button aria-label="Send"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></svg></button></ui-prompt-input-submit>
+          </div>
+        </ui-file-input-dropzone>
+      </ui-file-input>
+    </form>
+  </ui-prompt-input>
+  <output id="note">Up to 3 files of 5 MB. Paste or drop them, or press +.</output>
+</div>
+
+<script type="module">
+  const prompt = document.querySelector("ui-prompt-input")
+  const files = document.querySelector("ui-file-input")
+  const note = document.querySelector("#note")
+  // A timer stands in for the reply.
+  let reply
+  prompt.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault()
+    note.textContent = `Sent, with ${files.value.length === 1 ? "1 file" : `${files.value.length} files`}. Replying…`
+    event.target.reset()
+    prompt.streaming = true
+    reply = setTimeout(() => end("Replied."), 5000)
+  })
+  prompt.addEventListener("stop", () => end("Stopped."))
+  files.addEventListener("reject", () => {
+    note.textContent = "A message takes 3 files of up to 5 MB, so some were left out."
+  })
+  function end(words) {
+    clearTimeout(reply)
+    prompt.streaming = false
+    note.textContent = words
+  }
+</script>

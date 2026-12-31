@@ -1,0 +1,49 @@
+<!-- Empty | Feedback | What a list shows before it has anything in it: an icon, a sentence and what to do next. -->
+<div data-demo="empty">
+  <div data-slot="empty" data-variant="outline">
+    <div data-slot="empty-media"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg></div>
+    <h2 data-slot="empty-title">No albums yet</h2>
+    <p data-slot="empty-description">Photos you group together show up here. Start with an empty album, or bring some over.</p>
+    <div data-slot="empty-actions">
+      <ui-button><button type="button" data-variant="solid">New album</button></ui-button>
+      <ui-button><button type="button">Import three</button></ui-button>
+    </div>
+  </div>
+  <ul aria-label="Albums" style="display: grid; gap: 0.5rem; max-width: 20rem; margin: 0 auto; padding: 0" hidden></ul>
+  <template>
+    <li style="display: flex; align-items: center; justify-content: space-between">
+      <span></span>
+      <ui-button><button type="button" data-variant="ghost" data-size="icon-sm"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button></ui-button>
+    </li>
+  </template>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=empty]")
+  const empty = demo.querySelector("[data-slot=empty]")
+  const list = demo.querySelector("ul")
+  const [create, bring] = empty.querySelectorAll("button")
+  const show = () => {
+    empty.hidden = list.children.length > 0
+    list.hidden = !empty.hidden
+    list.style.display = list.hidden ? "none" : "grid"
+    // The pressed button is gone, so focus moves to the next thing to do.
+    const next = list.querySelector("button") ?? create
+    next.focus()
+  }
+  const add = (...albums) => {
+    for (const album of albums) {
+      const item = demo.querySelector("template").content.firstElementChild.cloneNode(true)
+      item.querySelector("span").textContent = album
+      item.querySelector("button").setAttribute("aria-label", `Delete ${album}`)
+      item.querySelector("button").addEventListener("click", () => {
+        item.remove()
+        show()
+      })
+      list.append(item)
+    }
+    show()
+  }
+  list.style.display = "none"
+  create.addEventListener("click", () => add("Untitled album"))
+  bring.addEventListener("click", () => add("Lisbon", "Garden", "Night walks"))
+</script>

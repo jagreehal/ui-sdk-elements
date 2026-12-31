@@ -1,0 +1,163 @@
+/* 3D Pin: the card leans back on hover or focus while a line rises from it to the label */
+
+[data-slot="pin-3d"] {
+  position: relative;
+  width: 18rem;
+  max-width: 100%;
+  padding-top: 3rem;
+}
+
+[data-slot="pin-3d-stage"] {
+  position: relative;
+  perspective: 1000px;
+}
+
+[data-slot="pin-3d-card"] {
+  overflow: hidden;
+  padding: 1rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  box-shadow: var(--ds-shadow);
+  transition: transform 700ms, border-color 700ms;
+}
+
+/* The one link covers the card, so keep other controls out of it. */
+[data-slot="pin-3d-stage"] > a {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ds-radius-lg);
+  outline: none;
+}
+
+[data-slot="pin-3d"]:has(:focus-visible) [data-slot="pin-3d-card"] {
+  border-color: var(--ds-accent);
+  outline: 2px solid var(--ds-accent);
+}
+
+[data-slot="pin-3d-pin"] {
+  --foot: 42%;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms;
+}
+
+[data-slot="pin-3d"]:is(:hover, :has(:focus-visible)) [data-slot="pin-3d-pin"] {
+  opacity: 1;
+}
+
+[data-slot="pin-3d-label"] {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: -50%;
+}
+
+/* The line, and the dot at its foot. */
+[data-slot="pin-3d-pin"]::before,
+[data-slot="pin-3d-pin"]::after {
+  content: "";
+  position: absolute;
+  bottom: var(--foot);
+  left: 50%;
+  translate: -50%;
+}
+
+[data-slot="pin-3d-pin"]::before {
+  top: 1.5rem;
+  width: 1px;
+  background: linear-gradient(to top, transparent, var(--ds-accent) 20%);
+  transform-origin: bottom;
+  transition: scale 700ms;
+}
+
+[data-slot="pin-3d-pin"]::after {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--ds-accent);
+  translate: -50% 50%;
+}
+
+/* A plane laid back under the line, so its circles look like ellipses. */
+[data-slot="pin-3d-rings"] {
+  position: absolute;
+  bottom: var(--foot);
+  left: 50%;
+  width: 10rem;
+  height: 10rem;
+  transform: translate(-50%, 50%) rotateX(70deg);
+}
+
+[data-slot="pin-3d-rings"] > i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--ds-accent) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-accent) 10%, transparent);
+  animation: pin-3d-ring 6s ease-out infinite backwards paused;
+}
+
+[data-slot="pin-3d-rings"] > :nth-child(2) {
+  scale: 0.66;
+  animation-delay: 2s;
+}
+
+[data-slot="pin-3d-rings"] > :nth-child(3) {
+  scale: 0.33;
+  animation-delay: 4s;
+}
+
+[data-slot="pin-3d"]:is(:hover, :has(:focus-visible)) [data-slot="pin-3d-rings"] > i {
+  animation-play-state: running;
+}
+
+@keyframes pin-3d-ring {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="pin-3d"]:is(:hover, :has(:focus-visible)) [data-slot="pin-3d-card"] {
+    transform: rotateX(40deg) scale(0.8);
+  }
+
+  [data-slot="pin-3d"]:not(:hover, :has(:focus-visible)) [data-slot="pin-3d-pin"]::before {
+    scale: 1 0;
+  }
+}
+
+/* Only the pin fades in. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="pin-3d-card"] {
+    transition: none;
+  }
+
+  [data-slot="pin-3d-rings"] > i {
+    animation: none;
+  }
+}

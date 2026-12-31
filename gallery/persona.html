@@ -1,0 +1,26 @@
+<!-- Persona | AI | An animated avatar that shows when an assistant is listening, thinking or speaking, drawn from your theme's colors. -->
+<div style="display: grid; gap: 1.5rem; justify-items: center">
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 2rem">
+  <div data-slot="persona" data-look="orb" data-state="listening" role="img" aria-label="Assistant is listening" style="width: 6rem"><div></div></div>
+  <div data-slot="persona" data-look="halo" data-state="listening" role="img" aria-label="Assistant is listening" style="width: 6rem"><div></div></div>
+  <div data-slot="persona" data-look="glint" data-state="listening" role="img" aria-label="Assistant is listening" style="width: 6rem"><svg viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><path d="M50 4C54 36 64 46 96 50 64 54 54 64 50 96 46 64 36 54 4 50 36 46 46 36 50 4Z" /><path d="M105 3c1 9 4 12 13 13-9 1-12 4-13 13-1-9-4-12-13-13 9-1 12-4 13-13Z" /><path d="M101 89c.7 6 2.5 7.800 8.300 8.500-5.800.7-7.600 2.500-8.300 8.300-.7-5.800-2.500-7.600-8.300-8.300 5.800-.7 7.600-2.500 8.300-8.500Z" /></svg></div>
+  <div data-slot="persona" data-look="prompt" data-state="listening" role="img" aria-label="Assistant is listening" style="width: 6rem"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="24" fill="currentColor" /><path d="M27 34 43 50 27 66" fill="none" stroke="var(--ds-on-accent)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><rect fill="var(--ds-on-accent)" /><rect fill="var(--ds-on-accent)" style="--i: 1" /><rect fill="var(--ds-on-accent)" style="--i: 2" /></svg></div>
+</div>
+<ui-segmented-control id="state" default-value="listening" aria-label="State" style="flex-wrap: wrap">
+  <ui-segmented-control-item value="idle">Idle</ui-segmented-control-item>
+  <ui-segmented-control-item value="listening">Listening</ui-segmented-control-item>
+  <ui-segmented-control-item value="thinking">Thinking</ui-segmented-control-item>
+  <ui-segmented-control-item value="speaking">Speaking</ui-segmented-control-item>
+  <ui-segmented-control-item value="asleep">Asleep</ui-segmented-control-item>
+</ui-segmented-control>
+</div>
+
+<script type="module">
+  // Your app sets the state and the name together.
+  document.querySelector("#state").addEventListener("valuechange", (event) => {
+    for (const persona of document.querySelectorAll("[data-slot=persona]")) {
+      persona.dataset.state = event.detail.value
+      persona.ariaLabel = `Assistant is ${event.detail.value}`
+    }
+  })
+</script>

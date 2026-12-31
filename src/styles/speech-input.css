@@ -1,0 +1,76 @@
+[data-slot="speech-input"] {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+button[data-slot="speech-input-button"] {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+  cursor: pointer;
+}
+
+button[data-slot="speech-input-button"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button[data-slot="speech-input-button"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+/* The microphone turns into a stop square, with a ring spreading out while it listens. */
+button[data-slot="speech-input-button"]:is([data-state="listening"], [data-state="stopping"]) {
+  background: var(--ds-danger);
+  color: var(--ds-on-danger);
+}
+
+button[data-slot="speech-input-button"]:is([data-state="listening"], [data-state="stopping"]) svg {
+  display: none;
+}
+
+button[data-slot="speech-input-button"]:is([data-state="listening"], [data-state="stopping"])::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.125rem;
+  background: currentColor;
+}
+
+button[data-slot="speech-input-button"][data-state="listening"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--ds-danger), transparent 70%);
+  animation: ds-speech-ring 1.6s ease-out infinite;
+  pointer-events: none;
+}
+
+[data-slot="speech-input-status"] {
+  font-size: 0.875rem;
+  color: var(--ds-ink-soft);
+}
+
+@keyframes ds-speech-ring {
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button[data-slot="speech-input-button"][data-state="listening"]::after {
+    display: none;
+  }
+}

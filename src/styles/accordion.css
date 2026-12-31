@@ -1,0 +1,25 @@
+/* Accordion: the page's own heading and icon in the trigger */
+
+[data-slot="accordion-item"] :is(h2, h3, h4) {
+  margin: 0;
+  font-size: inherit;
+}
+
+[data-slot="accordion-trigger"] svg[data-icon] {
+  color: var(--ds-ink-soft);
+  transition: rotate 150ms;
+}
+
+[data-slot="accordion-trigger"][data-open] svg[data-icon] {
+  rotate: 180deg;
+}
+
+[data-slot="accordion-panel"] p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="accordion-trigger"] svg[data-icon] {
+    transition: none;
+  }
+}

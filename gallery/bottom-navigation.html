@@ -1,0 +1,33 @@
+<!-- Bottom Navigation | Navigation | A phone's tab bar, with an icon, a label and a badge for each section. -->
+<div data-slot="bottom-navigation" style="box-sizing: border-box; width: 18rem; max-width: 100%; height: 24rem; overflow: hidden; border: 1px solid var(--ds-line); border-radius: 1rem">
+  <ui-tabs default-value="home">
+    <ui-tabs-panel value="home" style="padding: 1.5rem">
+      <p>The 7:00 ferry is on time.</p>
+      <ui-button><button data-size="sm">Sign in to open Profile</button></ui-button>
+    </ui-tabs-panel>
+    <ui-tabs-panel value="search" style="padding: 1.5rem"><p>Find a pier, a boat or a crew.</p></ui-tabs-panel>
+    <ui-tabs-panel value="alerts" style="padding: 1.5rem"><p>Strong wind on Thursday, from the west.</p></ui-tabs-panel>
+    <ui-tabs-panel value="profile" style="padding: 1.5rem"><p>Four trips this month.</p></ui-tabs-panel>
+    <ui-tabs-list aria-label="Main">
+      <ui-tabs-tab value="home"><button><span data-slot="bottom-navigation-icon"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span>Home</button></ui-tabs-tab>
+      <ui-tabs-tab value="search"><button><span data-slot="bottom-navigation-icon"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>Search</button></ui-tabs-tab>
+      <ui-tabs-tab value="alerts"><button aria-label="Alerts, 3 unread"><span data-slot="bottom-navigation-icon"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg><span data-slot="bottom-navigation-badge">3</span></span>Alerts</button></ui-tabs-tab>
+      <ui-tabs-tab value="profile" disabled><button><span data-slot="bottom-navigation-icon"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></span>Profile</button></ui-tabs-tab>
+    </ui-tabs-list>
+  </ui-tabs>
+</div>
+<script type="module">
+  const nav = document.querySelector("[data-slot=bottom-navigation]")
+  nav.querySelector("ui-tabs").addEventListener("valuechange", (event) => {
+    if (event.detail.value !== "alerts") return
+    // Opening the alerts reads them.
+    nav.querySelector("[data-slot=bottom-navigation-badge]")?.remove()
+    nav.querySelector("[value=alerts] > button").removeAttribute("aria-label")
+  })
+  nav.querySelector("ui-button > button").addEventListener("click", (event) => {
+    const profile = nav.querySelector("ui-tabs-tab[value=profile]")
+    profile.removeAttribute("disabled")
+    event.target.closest("ui-button").remove()
+    nav.querySelector("ui-tabs-tab[value=home] > button").focus()
+  })
+</script>

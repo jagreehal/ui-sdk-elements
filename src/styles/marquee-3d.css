@@ -1,0 +1,66 @@
+/* 3D Marquee: fills a box with a height; `--marquee-3d-duration` sets the pace */
+
+[data-slot="marquee-3d"] {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  overflow: hidden;
+  mask-image: radial-gradient(closest-side, #000 60%, transparent);
+  pointer-events: none;
+}
+
+[data-slot="marquee-3d-wall"] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: flex-start;
+  width: 150cqmax;
+  /* A column moves up by half its height, so the middle of its first half stays in the middle of the box. */
+  transform: translate(-50%, -25%) rotateX(55deg) rotateZ(-45deg);
+  transform-origin: 50% 25%;
+}
+
+[data-slot="marquee-3d-wall"]:dir(rtl) {
+  transform: translate(-50%, -25%) rotateX(55deg) rotateZ(45deg);
+}
+
+[data-slot="marquee-3d-wall"] > div {
+  flex: 1;
+  min-width: 0;
+  animation: marquee-3d-column var(--marquee-3d-duration, 40s) linear infinite;
+}
+
+[data-slot="marquee-3d-wall"] > :nth-child(odd) {
+  animation-direction: reverse;
+}
+
+/* The space round a tile is its own margin, so half a column is a whole number of tiles. */
+[data-slot="marquee-3d-wall"] > div > * {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 2cqmax);
+  aspect-ratio: 4 / 3;
+  margin: 0 1cqmax 2cqmax;
+  overflow: hidden;
+  border-radius: var(--ds-radius-lg);
+  object-fit: cover;
+}
+
+[data-slot="marquee-3d"][paused] [data-slot="marquee-3d-wall"] > div {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-3d-column {
+  to {
+    translate: 0 -50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="marquee-3d-wall"] > div {
+    animation: none;
+  }
+}

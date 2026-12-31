@@ -1,0 +1,108 @@
+/* Anatomy: `<ui-anatomy>`; until its script places the names, they stand in a row under the component */
+
+ui-anatomy {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 5rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-paper);
+}
+
+ui-anatomy > [inert] {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+ui-anatomy [data-anatomy-part] {
+  outline: 1px dashed var(--ds-ink-soft);
+  outline-offset: 3px;
+}
+
+ui-anatomy [data-anatomy-part][data-active] {
+  outline: 2px solid var(--ds-accent);
+}
+
+ui-anatomy > [data-anatomy-for] {
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid var(--ds-line);
+  border-radius: 999px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: 0.6875rem/1.4 var(--ds-font-mono);
+  white-space: nowrap;
+}
+
+ui-anatomy > [data-anatomy-for][data-active] {
+  border-color: var(--ds-accent);
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+}
+
+ui-anatomy[data-placed] > [data-anatomy-for] {
+  position: absolute;
+}
+
+/* The line, with a dot where it meets the part. */
+ui-anatomy[data-placed] > [data-anatomy-for]::after {
+  content: "";
+  position: absolute;
+  background: radial-gradient(circle at var(--dot), var(--ds-ink) 2px, transparent 2.5px),
+    linear-gradient(var(--ds-ink-soft)) center / var(--line) no-repeat;
+}
+
+ui-anatomy > [data-edge="top"] {
+  --dot: 50% calc(100% - 2px);
+  translate: -50% calc(-100% - var(--anatomy-line));
+}
+
+ui-anatomy > [data-edge="bottom"] {
+  --dot: 50% 2px;
+  translate: -50% var(--anatomy-line);
+}
+
+ui-anatomy > [data-edge="left"] {
+  --dot: calc(100% - 2px) 50%;
+  translate: calc(-100% - var(--anatomy-line)) -50%;
+}
+
+ui-anatomy > [data-edge="right"] {
+  --dot: 2px 50%;
+  translate: var(--anatomy-line) -50%;
+}
+
+ui-anatomy > :is([data-edge="top"], [data-edge="bottom"])::after {
+  --line: 1px 100%;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: var(--anatomy-line);
+}
+
+ui-anatomy > :is([data-edge="left"], [data-edge="right"])::after {
+  --line: 100% 1px;
+  top: calc(50% - 2.5px);
+  width: var(--anatomy-line);
+  height: 5px;
+}
+
+ui-anatomy > [data-edge="top"]::after {
+  top: 100%;
+}
+
+ui-anatomy > [data-edge="bottom"]::after {
+  bottom: 100%;
+}
+
+ui-anatomy > [data-edge="left"]::after {
+  left: 100%;
+}
+
+ui-anatomy > [data-edge="right"]::after {
+  right: 100%;
+}

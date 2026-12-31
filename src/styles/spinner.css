@@ -1,0 +1,37 @@
+/* Spinner: `<span data-slot="spinner" role="status" aria-label="Loading">`, or `aria-hidden="true"` beside text */
+
+[data-slot="spinner"] {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  border: 2px solid color-mix(in oklab, currentColor, transparent 75%);
+  border-top-color: currentColor;
+  border-radius: 999px;
+  animation: ds-spin 800ms linear infinite;
+}
+
+@keyframes ds-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="spinner"] {
+    animation-duration: 3s;
+  }
+}
+
+[data-slot="spinner"][data-size="sm"] {
+  font-size: 0.75rem;
+}
+
+[data-slot="spinner"][data-size="lg"] {
+  font-size: 1.5rem;
+}
+
+[data-slot="spinner"][data-size="xl"] {
+  font-size: 2rem;
+}

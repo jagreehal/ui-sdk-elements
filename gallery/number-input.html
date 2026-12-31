@@ -1,0 +1,12 @@
+<!-- Number Input | Inputs | A field for one number, with buttons that step it up and down. -->
+<ui-field style="max-width: 12rem">
+  <ui-field-label>Candles</ui-field-label>
+  <ui-number-input default-value="1" min="1" max="6" large-step="3">
+    <ui-number-input-group>
+      <ui-number-input-decrement><button aria-label="Decrease"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button></ui-number-input-decrement>
+      <ui-number-input-control><input /></ui-number-input-control>
+      <ui-number-input-increment><button aria-label="Increase"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg></button></ui-number-input-increment>
+    </ui-number-input-group>
+  </ui-number-input>
+  <ui-field-description>€12 each, and 6 are left.</ui-field-description>
+</ui-field>

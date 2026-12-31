@@ -1,0 +1,95 @@
+/* Animated Beam: `--animated-beam-delay` staggers the lights, `color` tints them */
+
+/* The nodes are opaque and sit over the lines, which run to their middles. */
+[data-slot="animated-beam-node"] {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: 999px;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 1.125rem;
+}
+
+button[data-slot="animated-beam-node"] {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button[data-slot="animated-beam-node"]:hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+button[data-slot="animated-beam-node"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+button[data-slot="animated-beam-node"][aria-pressed="false"] {
+  border-style: dashed;
+  color: var(--ds-ink-soft);
+}
+
+[data-slot="animated-beam"]:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: var(--ds-accent);
+  pointer-events: none;
+}
+
+[data-slot="animated-beam"] svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-width: 2;
+}
+
+[data-slot="animated-beam"] path {
+  --light: 0.2;
+  stroke: currentColor;
+  stroke-opacity: 0.5;
+  stroke-dasharray: var(--light) 3;
+  animation: animated-beam-run 4s ease-in-out var(--animated-beam-delay, 0s) infinite backwards;
+}
+
+[data-slot="animated-beam"] path:last-child {
+  --light: 0.1;
+}
+
+[data-slot="animated-beam"] path:first-child {
+  stroke: var(--ds-line);
+  stroke-opacity: 1;
+  stroke-dasharray: none;
+  animation: none;
+}
+
+[data-slot="animated-beam"][reverse] path {
+  animation-direction: reverse;
+}
+
+[data-slot="animated-beam"][paused] path {
+  animation-play-state: paused;
+}
+
+@keyframes animated-beam-run {
+  from {
+    stroke-dashoffset: var(--light);
+  }
+  to {
+    stroke-dashoffset: -1.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="animated-beam"] path:not(:first-child) {
+    display: none;
+  }
+}

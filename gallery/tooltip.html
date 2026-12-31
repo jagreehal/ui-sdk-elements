@@ -1,0 +1,30 @@
+<!-- Tooltip | Overlays | A short label that shows when the pointer rests on a control or it takes focus. -->
+<ui-tooltip close-on-press="false">
+  <ui-tooltip-trigger><button id="save" aria-label="Add to reading list"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></svg></button></ui-tooltip-trigger>
+  <ui-tooltip-content id="save-tip">Add to reading list</ui-tooltip-content>
+</ui-tooltip>
+<ui-tooltip shortcut="mod+b">
+  <ui-tooltip-trigger><button aria-label="Bold"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h9a4 4 0 010 8H7a1 1 0 01-1-1V5a1 1 0 011-1h7a4 4 0 010 8" /></svg></button></ui-tooltip-trigger>
+  <ui-tooltip-content side="top">Bold <ui-tooltip-shortcut></ui-tooltip-shortcut></ui-tooltip-content>
+</ui-tooltip>
+<ui-tooltip shortcut="mod+i">
+  <ui-tooltip-trigger><button aria-label="Italic"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4" /><line x1="14" x2="5" y1="20" y2="20" /><line x1="15" x2="9" y1="4" y2="20" /></svg></button></ui-tooltip-trigger>
+  <ui-tooltip-content side="bottom">Italic <ui-tooltip-shortcut></ui-tooltip-shortcut></ui-tooltip-content>
+</ui-tooltip>
+<ui-tooltip shortcut="mod+u">
+  <ui-tooltip-trigger><button aria-label="Underline"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v6a6 6 0 0 0 12 0V4" /><line x1="4" x2="20" y1="20" y2="20" /></svg></button></ui-tooltip-trigger>
+  <ui-tooltip-content side="right">Underline <ui-tooltip-shortcut></ui-tooltip-shortcut></ui-tooltip-content>
+</ui-tooltip>
+<p><output id="list">Not on your reading list.</output></p>
+<script type="module">
+  const save = document.querySelector("#save")
+  let saved = false
+  save.addEventListener("click", () => {
+    saved = !saved
+    const label = saved ? "Remove from reading list" : "Add to reading list"
+    save.setAttribute("aria-label", label)
+    save.querySelector("svg").style.fill = saved ? "currentColor" : ""
+    document.querySelector("#save-tip").textContent = label
+    document.querySelector("#list").textContent = saved ? "On your reading list." : "Not on your reading list."
+  })
+</script>

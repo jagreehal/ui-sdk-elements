@@ -1,0 +1,31 @@
+/* Suggestions: prompts in a row that scrolls sideways, or wraps with `data-wrap` */
+
+[data-slot="suggestions"] {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+[data-slot="suggestions"][data-wrap] {
+  flex-wrap: wrap;
+}
+
+/* The end padding lets the last prompt scroll clear of the fade. */
+[data-slot="suggestions"]:not([data-wrap]) {
+  --fade: to right;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 2.5rem;
+  scrollbar-width: none;
+  padding-block: 0.25rem;
+  padding-inline: 0.25rem 2.5rem;
+  mask-image: linear-gradient(var(--fade), #000 calc(100% - 2.5rem), transparent);
+}
+
+[data-slot="suggestions"]:dir(rtl) {
+  --fade: to left;
+}
+
+[data-slot="suggestions"] > * {
+  flex-shrink: 0;
+}

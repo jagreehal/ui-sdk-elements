@@ -1,0 +1,36 @@
+/* Status: a dot, `<span data-slot="status" data-variant="ok | info | warn | danger" aria-hidden="true">`. Say the state in words beside it */
+
+[data-slot="status"] {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--ds-ink-soft);
+}
+
+[data-slot="status"][data-size="sm"] {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+[data-slot="status"][data-size="lg"] {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+[data-slot="status"][data-variant="ok"] {
+  background: var(--ds-ok);
+}
+
+[data-slot="status"][data-variant="info"] {
+  background: var(--ds-accent);
+}
+
+[data-slot="status"][data-variant="warn"] {
+  background: var(--ds-warn);
+}
+
+[data-slot="status"][data-variant="danger"] {
+  background: var(--ds-danger);
+}

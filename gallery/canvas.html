@@ -1,0 +1,100 @@
+<!-- Canvas | AI | Cards for the steps of a workflow that people drag, link, pan and zoom, by pointer or keyboard. -->
+<ui-canvas default-links="ask>search search>draft:active search>person:pending draft>reply:pending">
+  <ui-canvas-board aria-label="Support workflow">
+    <ui-canvas-world>
+      <ui-canvas-node value="ask" label="Question" x="0" y="100">
+        <h3>Question</h3><p>A customer writes in</p><small>Starts here</small>
+        <ui-canvas-port value="ask:out"><button type="button" aria-label="Link from Question"></button></ui-canvas-port>
+        <ui-canvas-delete><button type="button">Delete</button></ui-canvas-delete>
+      </ui-canvas-node>
+      <ui-canvas-node value="search" label="Search" x="250" y="100">
+        <h3>Search</h3><p>Looks through the help pages</p><small>4 pages read</small>
+        <ui-canvas-port value="search:in"><button type="button" aria-label="Link to Search"></button></ui-canvas-port>
+        <ui-canvas-port value="search:out"><button type="button" aria-label="Link from Search"></button></ui-canvas-port>
+        <ui-canvas-delete><button type="button">Delete</button></ui-canvas-delete>
+      </ui-canvas-node>
+      <ui-canvas-node value="draft" label="Draft" x="500" y="0">
+        <h3>Draft</h3><p>Writes an answer from what it found</p><small>Running</small>
+        <ui-canvas-port value="draft:in"><button type="button" aria-label="Link to Draft"></button></ui-canvas-port>
+        <ui-canvas-port value="draft:out"><button type="button" aria-label="Link from Draft"></button></ui-canvas-port>
+        <ui-canvas-delete><button type="button">Delete</button></ui-canvas-delete>
+      </ui-canvas-node>
+      <ui-canvas-node value="person" label="Ask a person" x="500" y="200">
+        <h3>Ask a person</h3><p>Hands over when nothing fits</p><small>Not needed yet</small>
+        <ui-canvas-port value="person:in"><button type="button" aria-label="Link to Ask a person"></button></ui-canvas-port>
+        <ui-canvas-port value="person:out"><button type="button" aria-label="Link from Ask a person"></button></ui-canvas-port>
+        <ui-canvas-delete><button type="button">Delete</button></ui-canvas-delete>
+      </ui-canvas-node>
+      <ui-canvas-node value="reply" label="Reply" x="750" y="100">
+        <h3>Reply</h3><p>Sends the answer</p><small>Waiting</small>
+        <ui-canvas-port value="reply:in"><button type="button" aria-label="Link to Reply"></button></ui-canvas-port>
+        <ui-canvas-delete><button type="button">Delete</button></ui-canvas-delete>
+      </ui-canvas-node>
+    </ui-canvas-world>
+  </ui-canvas-board>
+  <p data-slot="canvas-hint">Choose the step it leads to: press its left dot, or use the arrow keys and Enter. Escape stops.</p>
+  <div data-slot="canvas-panel"><ui-button><button id="add" type="button" data-variant="ghost" data-size="sm"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg> Add step</button></ui-button></div>
+  <div data-slot="canvas-controls" role="group" aria-label="View">
+    <ui-canvas-control action="zoom-in"><button type="button" aria-label="Zoom in"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg></button></ui-canvas-control>
+    <ui-canvas-control action="zoom-out"><button type="button" aria-label="Zoom out"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button></ui-canvas-control>
+    <ui-canvas-control action="fit"><button type="button" aria-label="Show it all"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg></button></ui-canvas-control>
+    <ui-canvas-control action="lock"><button type="button" aria-label="Lock the canvas"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></button></ui-canvas-control>
+    <ui-canvas-control action="pause"><button type="button" aria-label="Pause the moving dots"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></svg></button></ui-canvas-control>
+  </div>
+</ui-canvas>
+<p><output id="note">Drag a card, or pull a link from the dot on its right.</output></p>
+<template id="step">
+  <ui-canvas-node y="330">
+    <h3></h3><p>Link it to the rest</p><small>New</small>
+    <ui-canvas-port><button type="button"></button></ui-canvas-port>
+    <ui-canvas-port><button type="button"></button></ui-canvas-port>
+    <ui-canvas-delete><button type="button">Delete</button></ui-canvas-delete>
+  </ui-canvas-node>
+</template>
+<script type="module">
+  const limit = 7
+  const canvas = document.querySelector("ui-canvas")
+  const world = document.querySelector("ui-canvas-world")
+  const say = (words) => (document.querySelector("#note").textContent = words)
+  const title = (value) => world.querySelector(`ui-canvas-node[value="${value}"]`)?.getAttribute("label") ?? value
+  const leads = (links, from, to) =>
+    from === to || links.some((link) => link.from === from && leads(links, link.to, to))
+  canvas.addEventListener("linkschange", (event) => {
+    const before = canvas.links
+    const after = event.detail.value
+    const added = after.find((link) => !before.includes(link))
+    const gone = before.find((link) => !after.includes(link))
+    if (added && leads(before, added.to, added.from)) {
+      // Refused: a loop would never finish.
+      event.preventDefault()
+      say(`${title(added.to)} already leads to ${title(added.from)}, so that link would go round for ever.`)
+    } else if (added) say(`${title(added.from)} now leads to ${title(added.to)}.`)
+    else if (gone && event.detail.reason !== "node-delete") say(`${title(gone.from)} no longer leads to ${title(gone.to)}.`)
+  })
+  canvas.addEventListener("nodedelete", (event) => {
+    const value = event.detail.value
+    // Refused: with no question there's nothing to answer.
+    if (value === "ask") {
+      event.preventDefault()
+      say("The workflow starts at Question, so it stays.")
+    } else say(`Deleted ${title(value)} and its links.`)
+  })
+  let added = 0
+  document.querySelector("#add").addEventListener("click", () => {
+    if (world.querySelectorAll("ui-canvas-node").length >= limit) return say(`A workflow takes ${limit} steps at most.`)
+    added += 1
+    const name = `Step ${added}`
+    const node = document.querySelector("#step").content.firstElementChild.cloneNode(true)
+    node.setAttribute("value", `step-${added}`)
+    node.setAttribute("label", name)
+    node.setAttribute("x", 250 * (added % 3))
+    node.querySelector("h3").textContent = name
+    const [input, output] = node.querySelectorAll("ui-canvas-port")
+    input.setAttribute("value", `step-${added}:in`)
+    input.firstElementChild.ariaLabel = `Link to ${name}`
+    output.setAttribute("value", `step-${added}:out`)
+    output.firstElementChild.ariaLabel = `Link from ${name}`
+    world.append(node)
+    say(`Added ${name}.`)
+  })
+</script>

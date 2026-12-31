@@ -1,0 +1,38 @@
+<!-- Anatomy | Docs | A live component with its parts outlined and named, for a docs page. -->
+<div data-demo="anatomy" style="display: grid; justify-items: center; gap: 1rem">
+  <ui-anatomy role="img" aria-label="Checkbox anatomy. A root holds a control and its label. The control holds an indicator." style="width: 100%; max-width: 36rem; box-sizing: border-box">
+    <div inert>
+      <div data-anatomy-part="root" style="display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem; border-radius: 0.5rem; background: var(--ds-surface)">
+        <span data-anatomy-part="control" style="display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.375rem; background: var(--ds-accent); color: var(--ds-on-accent)">
+          <span data-anatomy-part="indicator" style="display: grid"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>
+        </span>
+        <span data-anatomy-part="label" style="font-size: 0.875rem; white-space: nowrap">Remind me</span>
+      </div>
+    </div>
+    <span data-anatomy-for="root" data-side="top">root</span>
+    <span data-anatomy-for="control" data-side="start">control</span>
+    <span data-anatomy-for="indicator" data-side="bottom">indicator</span>
+    <span data-anatomy-for="label" data-side="end">label</span>
+  </ui-anatomy>
+  <div role="group" aria-label="Parts" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem">
+    <ui-button><button type="button" data-size="sm" aria-pressed="false" data-detail="Holds the state and lays out everything else.">root</button></ui-button>
+    <ui-button><button type="button" data-size="sm" aria-pressed="false" data-detail="The box people press. It takes the focus ring.">control</button></ui-button>
+    <ui-button><button type="button" data-size="sm" aria-pressed="false" data-detail="The tick, drawn only while the box is checked.">indicator</button></ui-button>
+    <ui-button><button type="button" data-size="sm" aria-pressed="false" data-detail="Names the control, and presses it when clicked.">label</button></ui-button>
+  </div>
+  <output style="text-align: center">Choose a part to see what it does.</output>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=anatomy]")
+  const anatomy = demo.querySelector("ui-anatomy")
+  const buttons = demo.querySelectorAll("button")
+  for (const button of buttons)
+    button.addEventListener("click", () => {
+      // Choosing the part that is picked out puts it back.
+      const chosen = button.getAttribute("aria-pressed") === "false"
+      for (const other of buttons) other.setAttribute("aria-pressed", chosen && other === button)
+      if (chosen) anatomy.setAttribute("active", button.textContent)
+      else anatomy.removeAttribute("active")
+      demo.querySelector("output").textContent = chosen ? button.dataset.detail : "Choose a part to see what it does."
+    })
+</script>

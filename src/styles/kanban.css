@@ -1,0 +1,54 @@
+/* Kanban: a `<section data-slot="kanban-column">` holds a header and a `ui-kanban-group` of cards */
+
+[data-slot="kanban"] {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding: 0.25rem;
+}
+
+[data-slot="kanban-column"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 11rem;
+  min-height: 10rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-paper);
+  font-size: 0.875rem;
+}
+
+[data-slot="kanban-header"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--ds-line);
+  font-size: inherit;
+  font-weight: 500;
+}
+
+[data-slot="kanban-count"] {
+  color: var(--ds-ink-soft);
+  font-weight: 400;
+}
+
+[data-slot="kanban-group"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 0 0 var(--ds-radius-lg) var(--ds-radius-lg);
+}
+
+[data-slot="kanban-item"] {
+  align-items: flex-start;
+  padding: 0.625rem 0.75rem;
+}
+
+[data-slot="kanban-item"][data-drag-preview] {
+  rotate: 2deg;
+}

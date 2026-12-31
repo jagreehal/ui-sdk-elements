@@ -1,0 +1,286 @@
+import { story } from "executable-stories-playwright"
+import { boxOf } from "../components/Pointer"
+import { expect, test } from "../fixtures"
+
+story.feature({
+  title: "The gallery: the canvas",
+  narrative: "People drag, link, pan and zoom a workflow, by pointer and by keyboard.",
+  tags: ["gallery", "ai", "canvas"]
+})
+
+test("canvas moves, selects and deletes nodes", async ({ galleryPage }, testInfo) => {
+  story.init(testInfo)
+  story.given("a workflow of five steps")
+  await galleryPage.goto("canvas")
+  const { page, demo } = galleryPage
+  const canvas = demo.locator("ui-canvas")
+  const node = (name: string) => demo.getByRole("group", { name })
+
+  const position = (value: string) =>
+    canvas.evaluate((el: HTMLElement & { api: { getPositions(): Record<string, { x: number }> } }, key) => {
+      return el.api.getPositions()[key]?.x
+    }, value)
+
+  const links = demo.getByRole("button", { name: /^Remove the link/ })
+  await expect(links).toHaveCount(4)
+  story.when("one is dragged, then nudged by key")
+  const draft = await boxOf(node("Draft"))
+  await page.mouse.move(draft.midX, draft.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(draft.midX - 40, draft.y + 20, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(() => position("draft")).toBeLessThan(470)
+  await expect.poll(() => position("draft")).toBeGreaterThan(400)
+  await node("Reply").focus()
+  await page.keyboard.press("ArrowRight")
+  await expect.poll(() => position("reply")).toBe(760)
+  await page.keyboard.press("Shift+ArrowLeft")
+  await expect.poll(() => position("reply")).toBe(710)
+  story.then("Enter selects, Escape lets go and Delete takes its links along")
+  await page.keyboard.press("Enter")
+  await expect(node("Reply, selected")).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(node("Reply, selected")).toHaveCount(0)
+  await page.keyboard.press("Delete")
+  await expect(node("Reply")).toHaveCount(0)
+  await expect(links).toHaveCount(3)
+  await expect(demo.getByRole("application")).toBeFocused()
+  story.then("a click selects too, with a button to delete, and the page can refuse")
+  await node("Ask a person").getByText("Not needed yet").click()
+  await demo.getByRole("button", { name: "Delete" }).click()
+  await expect(node("Ask a person")).toHaveCount(0)
+  await expect(demo.getByText("Deleted Ask a person and its links.")).toBeVisible()
+  await node("Question").getByText("Starts here").click()
+  await demo.getByRole("button", { name: "Delete" }).click()
+  await expect(demo.getByText("The workflow starts at Question, so it stays.")).toBeVisible()
+  await expect(node("Question")).toBeVisible()
+  story.then("steps can be added, up to seven")
+  const add = demo.getByRole("button", { name: "Add step" })
+
+  for (let step = 1; step <= 4; step++) {
+    await add.click()
+    await expect(node(`Step ${step}`)).toHaveCount(1)
+  }
+
+  await add.click()
+  await expect(demo.getByText("A workflow takes 7 steps at most.")).toBeVisible()
+  await expect(node("Step 5")).toHaveCount(0)
+})
+
+test("canvas links nodes by drag, click and key, and refuses a loop", async ({ galleryPage }, testInfo) => {
+  story.init(testInfo)
+  story.given("a workflow where Ask a person leads nowhere")
+  await galleryPage.goto("canvas")
+  const { page, demo } = galleryPage
+  const port = (name: string) => demo.getByRole("button", { name, exact: true })
+  const cut = (from: string, to: string) => port(`Remove the link from ${from} to ${to}`)
+  story.when("a link is dragged to Reply")
+  const from = await boxOf(port("Link from Ask a person"))
+  const to = await boxOf(port("Link to Reply"))
+  await page.mouse.move(from.midX, from.midY)
+  await page.mouse.down()
+  await page.mouse.move(to.midX, to.midY, { steps: 6 })
+  await page.mouse.up()
+  await expect(cut("Ask a person", "Reply")).toHaveCount(1)
+  await expect(demo.getByText("Ask a person now leads to Reply.")).toBeVisible()
+  story.then("it can be cut, and made again with two clicks")
+  await cut("Ask a person", "Reply").click()
+  await expect(cut("Ask a person", "Reply")).toHaveCount(0)
+  await expect(demo.getByText("Ask a person no longer leads to Reply.")).toBeVisible()
+  await port("Link from Ask a person").click()
+  await expect(demo.getByText("Choose the step it leads to")).toBeVisible()
+  await port("Link to Reply").click()
+  await expect(cut("Ask a person", "Reply")).toHaveCount(1)
+  story.then("Escape gives one up")
+  await port("Link from Question").click()
+  await page.keyboard.press("Escape")
+  await expect(demo.getByText("Choose the step it leads to")).toBeHidden()
+  story.then("a link by key finds the nearest inputs, and Enter makes it")
+  await port("Link from Question").focus()
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("ArrowRight")
+  await expect(demo.locator("[data-connect=target]")).toHaveCount(1)
+  await page.keyboard.press("Enter")
+  await expect(demo.getByRole("button", { name: /^Remove the link from Question/ })).toHaveCount(2)
+  story.then("a link back is refused: it would go round for ever")
+  await port("Link from Draft").click()
+  await port("Link to Search").click()
+  await expect(demo.getByText("Search already leads to Draft, so that link would go round for ever.")).toBeVisible()
+  await expect(cut("Draft", "Search")).toHaveCount(0)
+})
+
+test("canvas zooms, pans, fits and locks", async ({ galleryPage }, testInfo) => {
+  story.init(testInfo)
+  story.given("a workflow that fits its board")
+  await galleryPage.goto("canvas")
+  const { page, demo } = galleryPage
+  const control = (name: string) => demo.getByRole("button", { name })
+  const question = demo.getByRole("group", { name: "Question" })
+  const width = async () => Math.round((await boxOf(question)).width)
+  const left = async () => Math.round((await boxOf(question)).x)
+  await expect(demo.locator("[data-slot=canvas-link]")).toHaveCount(4)
+  const [fitted, start] = [await width(), await left()]
+  story.when("the controls zoom")
+  await control("Zoom in").click()
+  await expect.poll(width).toBeGreaterThan(fitted)
+  await control("Show it all").click()
+  await expect.poll(width).toBe(fitted)
+  await control("Zoom out").click()
+  await expect.poll(width).toBeLessThan(fitted)
+  await demo.getByRole("application").press("0")
+  await expect.poll(width).toBe(fitted)
+  story.then("the board pans by key and by drag")
+  await demo.getByRole("application").press("ArrowRight")
+  await expect.poll(left).toBe(start - 40)
+  const board = await boxOf(demo.getByRole("application"))
+  await page.mouse.move(board.midX, board.y + board.height - 15)
+  await page.mouse.down()
+  await page.mouse.move(board.midX + 40, board.y + board.height - 15, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(left).toBe(start)
+  story.then("a plain wheel leaves it alone, and Control zooms")
+  await page.mouse.wheel(0, 30)
+  await expect.poll(width).toBe(fitted)
+  await page.mouse.move(board.midX, board.midY)
+  await page.keyboard.down("Control")
+  await page.mouse.wheel(0, -100)
+  await page.keyboard.up("Control")
+  await expect.poll(width).toBeGreaterThan(fitted)
+  await control("Show it all").click()
+  story.then("locked, nothing can change")
+  await control("Lock the canvas").click()
+  await expect(control("Lock the canvas")).toHaveAttribute("aria-pressed", "true")
+  await question.focus()
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("Alt+ArrowRight")
+  await page.keyboard.press("Delete")
+  await control("Link from Question").click()
+  await expect(demo.getByText("Choose the step it leads to")).toBeHidden()
+  await expect.poll(left).toBe(start)
+  await expect(control("Remove the link")).toHaveCount(0)
+  await control("Lock the canvas").click()
+  await expect(demo.getByRole("button", { name: "Remove the link" })).toHaveCount(4)
+  story.then("the moving dot can be paused")
+  await control("Pause the moving dots").click()
+  await expect(demo.locator("[data-slot=canvas-dot][data-active]")).toHaveCSS("animation-play-state", "paused")
+})
+
+test("canvas leaves nothing behind when a node goes in the middle of something", async ({ galleryPage }, testInfo) => {
+  story.init(testInfo)
+  story.given("a workflow")
+  await galleryPage.goto("canvas")
+  const { page, demo } = galleryPage
+  const canvas = demo.locator("ui-canvas")
+  const node = (name: string) => demo.getByRole("group", { name })
+  const hint = demo.getByText("Choose the step it leads to")
+
+  const placed = () =>
+    canvas.evaluate((el: HTMLElement & { api: { getPositions(): Record<string, { x: number }> } }) =>
+      Object.keys(el.api.getPositions())
+    )
+
+  story.when("a node is deleted while it's dragged")
+  const draft = await boxOf(node("Draft"))
+  await page.mouse.move(draft.midX, draft.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(draft.midX - 40, draft.y + 20, { steps: 4 })
+  await expect(node("Draft")).toHaveAttribute("data-dragging", "")
+  await page.keyboard.press("Delete")
+  await page.mouse.move(draft.midX - 80, draft.y + 20, { steps: 4 })
+  await page.mouse.up()
+  await expect(node("Draft")).toHaveCount(0)
+  expect(await placed()).toEqual(["ask", "search", "person", "reply"])
+  story.then("deleting the start of a link gives the link up")
+  await node("Ask a person").getByText("Not needed yet").click()
+  await demo.getByRole("button", { name: "Link from Ask a person" }).click()
+  await expect(hint).toBeVisible()
+  await demo.getByRole("button", { name: "Delete" }).click()
+  await expect(hint).toBeHidden()
+  story.then("a node the page takes away and puts back goes where it now says")
+  await node("Reply").evaluate(async (el) => {
+    const { parentElement } = el
+    el.remove()
+    await new Promise(requestAnimationFrame)
+    el.setAttribute("x", "600")
+    parentElement?.append(el)
+  })
+  await expect(node("Reply")).toHaveCSS("left", "600px")
+})
+
+test("canvas lets people type in a node, and its links keep to a node that grows", async ({
+  galleryPage
+}, testInfo) => {
+  story.init(testInfo)
+  story.given("a new step with a field in it")
+  await galleryPage.goto("canvas")
+  const { demo } = galleryPage
+  await demo.getByRole("button", { name: "Add step" }).click()
+  await demo
+    .locator("ui-canvas-node")
+    .last()
+    .evaluate((el) => {
+      el.insertAdjacentHTML("beforeend", '<textarea aria-label="Note"></textarea>')
+    })
+  const field = demo.getByRole("textbox", { name: "Note" })
+  story.when("someone types the keys that zoom")
+  await field.pressSequentially("10+2-0")
+  story.then("they are text")
+  await expect(field).toHaveValue("10+2-0")
+  story.when("it's linked, and grows")
+  await demo.locator("ui-canvas").evaluate((el: HTMLElement & { links: unknown }) => {
+    el.links = [{ from: "ask", to: "step-1" }]
+  })
+  const link = demo.locator("[data-slot=canvas-link]")
+  await expect(link).toHaveCount(1)
+  const before = await link.getAttribute("d")
+  await field.evaluate((el) => (el.style.height = "300px"))
+  story.then("the link moves to its new middle")
+  await expect(link).not.toHaveAttribute("d", before ?? "")
+})
+
+test("canvas stays still when a second finger presses the board", async ({ galleryPage }, testInfo) => {
+  story.init(testInfo)
+  story.given("a step being dragged")
+  await galleryPage.goto("canvas")
+  const { page, demo } = galleryPage
+  const board = demo.locator("ui-canvas-board")
+  const card = await boxOf(demo.locator("[data-slot=canvas-node]").first())
+  await page.mouse.move(card.midX, card.y + 8)
+  await page.mouse.down()
+  await page.mouse.move(card.midX + 30, card.y + 8, { steps: 4 })
+  await expect(demo.locator("[data-slot=canvas-node][data-dragging]")).toHaveCount(1)
+  const still = demo.locator("[data-slot=canvas-node]").nth(2)
+  const before = await still.boundingBox()
+  story.when("another finger drags the board")
+  await board.evaluate((el) => {
+    const { x, y } = el.getBoundingClientRect()
+    const finger = { pointerId: 7, pointerType: "touch", button: 0, buttons: 1, bubbles: true, isPrimary: false }
+    el.dispatchEvent(new PointerEvent("pointerdown", { ...finger, clientX: x + 5, clientY: y + 5 }))
+    el.dispatchEvent(new PointerEvent("pointermove", { ...finger, clientX: x + 90, clientY: y + 60 }))
+
+    // The drag goes on for a frame or two.
+    return new Promise((done) => {
+      requestAnimationFrame(() => requestAnimationFrame(done))
+    })
+  })
+  story.then("the board doesn't pan")
+  await page.mouse.move(card.midX + 50, card.y + 8)
+  expect(await still.boundingBox()).toEqual(before)
+  await page.mouse.up()
+})
+
+test("canvas ends no drag from another press", async ({ galleryPage }, testInfo) => {
+  story.init(testInfo)
+  story.given("a link being dragged")
+  await galleryPage.goto("canvas")
+  const { page, demo } = galleryPage
+  const from = await boxOf(demo.getByRole("button", { name: "Link from Ask a person" }))
+  await page.mouse.move(from.midX, from.midY)
+  await page.mouse.down()
+  await page.mouse.move(from.midX + 40, from.midY + 60, { steps: 4 })
+  story.when("an input is pressed some other way")
+  await demo.getByRole("button", { name: "Link to Reply" }).dispatchEvent("click")
+  await page.mouse.up()
+  story.then("no link is made")
+  await expect(demo.getByRole("button", { name: /^Remove the link/ })).toHaveCount(4)
+})

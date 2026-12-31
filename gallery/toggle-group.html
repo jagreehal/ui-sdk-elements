@@ -1,0 +1,12 @@
+<!-- Toggle Group | Selection | Toggles that share one value and the arrow keys, apart or joined. -->
+<ui-toggle-group multiple default-value="bold" aria-label="Style">
+  <ui-toggle value="bold"><button type="button" aria-label="Bold"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h9a4 4 0 010 8H7a1 1 0 01-1-1V5a1 1 0 011-1h7a4 4 0 010 8" /></svg></button></ui-toggle>
+  <ui-toggle value="italic"><button type="button" aria-label="Italic"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-9" /><path d="M14 20H5" /><path d="M15 4 9 20" /></svg></button></ui-toggle>
+  <ui-toggle value="underline"><button type="button" aria-label="Underline"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v6a6 6 0 0 0 12 0V4" /><path d="M4 20h16" /></svg></button></ui-toggle>
+</ui-toggle-group>
+
+<ui-toggle-group data-variant="joined" deselectable="false" default-value="left" aria-label="Alignment" style="margin-top: 1rem">
+  <ui-toggle value="left"><button type="button" aria-label="Left"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M15 12H3" /><path d="M17 19H3" /></svg></button></ui-toggle>
+  <ui-toggle value="center"><button type="button" aria-label="Center"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M17 12H7" /><path d="M19 19H5" /></svg></button></ui-toggle>
+  <ui-toggle value="right"><button type="button" aria-label="Right"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3" /><path d="M21 12H9" /><path d="M21 19H7" /></svg></button></ui-toggle>
+</ui-toggle-group>

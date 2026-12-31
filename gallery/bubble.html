@@ -1,0 +1,25 @@
+<!-- Bubble | AI | A colored box around one chat message, on the side of whoever sent it, with room for reactions over its edge. -->
+<div style="display: grid; gap: 1.75rem; max-width: 24rem">
+  <div data-slot="bubble" data-align="end"><div data-slot="bubble-content">Did the bread rise this time?</div></div>
+  <div data-slot="bubble-group" style="margin-bottom: 0.5rem">
+    <div data-slot="bubble" data-variant="muted"><div data-slot="bubble-content">It did!</div></div>
+    <div data-slot="bubble" data-variant="muted">
+      <div data-slot="bubble-content">Eighteen hours in the fridge, then a very hot oven. The crust sings when it cools.</div>
+      <div data-slot="bubble-reactions"><button id="cheer" type="button" aria-pressed="true" aria-label="Cheer, 3">🎉 <span>3</span></button></div>
+    </div>
+  </div>
+  <div data-slot="bubble" data-variant="tinted" data-align="end"><div data-slot="bubble-content">Save me a slice.</div></div>
+  <div data-slot="bubble" data-variant="outline"><div data-slot="bubble-content">One loaf, four people. No promises.</div></div>
+  <div data-slot="bubble" data-variant="danger" data-align="end"><div data-slot="bubble-content">Not sent. Check your connection.</div></div>
+  <div data-slot="bubble" data-variant="ghost"><div data-slot="bubble-content">A ghost bubble has no frame and no width cap, so a long answer from an agent can use the whole column.</div></div>
+</div>
+<script type="module">
+  const cheer = document.querySelector("#cheer")
+  cheer.addEventListener("click", () => {
+    const pressed = cheer.ariaPressed !== "true"
+    const count = pressed ? 3 : 2
+    cheer.ariaPressed = String(pressed)
+    cheer.ariaLabel = `Cheer, ${count}`
+    cheer.querySelector("span").textContent = count
+  })
+</script>

@@ -1,0 +1,67 @@
+<!-- Message Scroller | AI | A conversation that follows its newest message while you're at the end, and stays put once you scroll up. -->
+<div style="display: grid; gap: 0.75rem; max-width: 24rem">
+  <div style="height: 22rem; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg)">
+    <ui-message-scroller sent="1">
+      <ui-message-scroller-viewport aria-label="Messages">
+        <div id="log" role="log" aria-label="Conversation" aria-busy="false">
+          <div data-slot="bubble" data-variant="muted" data-align="end"><div data-slot="bubble-content">How do I keep a sourdough starter alive?</div></div>
+          <div>Feed it equal weights of flour and water, and throw away most of it first. On the counter it eats once a day. In the fridge once a week is plenty, because the cold slows everything down.</div>
+        </div>
+      </ui-message-scroller-viewport>
+      <ui-message-scroller-jump><button type="button" aria-label="Jump to latest"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg></button></ui-message-scroller-jump>
+    </ui-message-scroller>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem">
+    <output id="note">Ask, then scroll up while the reply is still coming.</output>
+    <ui-button><button id="ask" type="button" data-variant="solid" style="min-width: 4.25rem">Ask</button></ui-button>
+  </div>
+</div>
+<script type="module">
+  const scroller = document.querySelector("ui-message-scroller")
+  const log = document.querySelector("#log")
+  const ask = document.querySelector("#ask")
+  const say = (words) => (document.querySelector("#note").textContent = words)
+  // A script stands in for the model.
+  const script = [
+    [
+      "I forgot it for a month. Is it dead?",
+      "Probably not. A layer of grey liquid on top is only alcohol, and it means the starter is hungry. Pour the liquid off, keep a spoonful from the bottom, and feed it twice a day for three days. It should smell of apples or yogurt by the end. If you see pink or orange streaks, or anything fuzzy, throw it out and start again: that isn't the starter any more, and no amount of feeding will bring it back."
+    ],
+    [
+      "How do I know it's ready to bake with?",
+      "Watch the jar, not the clock. Put a rubber band at the starter's level right after you feed it. When it has doubled and the top is still domed, it's at its strongest. A flat or sunken top means it has passed that point, so feed it once more and wait. In a warm kitchen this takes about four hours, and in a cold one it can take ten. Drop a teaspoon of it in water if you want to be sure: it should float."
+    ]
+  ]
+  let asked = 0
+  let timer
+  const end = (words) => {
+    clearInterval(timer)
+    timer = undefined
+    log.ariaBusy = "false"
+    ask.textContent = "Ask"
+    say(words)
+  }
+  ask.addEventListener("click", () => {
+    if (timer) return end("Stopped.")
+    // Refused: there are no more questions in the script.
+    if (asked === script.length) return say("That was the last question.")
+    const [question, answer] = script[asked]
+    asked += 1
+    const bubble = log.firstElementChild.cloneNode(true)
+    bubble.firstElementChild.textContent = question
+    const reply = document.createElement("div")
+    log.append(bubble, reply)
+    log.ariaBusy = "true"
+    // A new count takes the view to the end.
+    scroller.setAttribute("sent", asked + 1)
+    ask.textContent = "Stop"
+    say("The view follows while you're at the end.")
+    const words = answer.split(" ")
+    let at = 0
+    timer = setInterval(() => {
+      at += 1
+      reply.textContent = words.slice(0, at).join(" ")
+      if (at === words.length) end("The reply is complete.")
+    }, 50)
+  })
+</script>

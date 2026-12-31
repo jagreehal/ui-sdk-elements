@@ -1,0 +1,52 @@
+<!-- Confirmation | AI | The question an agent asks before a risky command runs, with Deny and Approve. -->
+<div style="display: grid; align-content: start; justify-items: start; gap: 1rem; max-width: 28rem; min-height: 14rem">
+  <div data-slot="bubble" data-variant="muted" data-align="end"><div data-slot="bubble-content">Free up some disk space.</div></div>
+  <div data-slot="item" data-variant="outline" id="question" role="group" aria-label="Run rm -rf exports/2024?">
+    <span data-slot="item-media"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg></span>
+    <div data-slot="item-content" style="min-width: 10rem">
+      <span data-slot="item-title">Run rm -rf exports/2024?</span>
+      <p data-slot="item-description">It deletes 48 files, and there is no undo.</p>
+    </div>
+    <div data-slot="item-actions">
+      <ui-button><button id="deny" type="button" data-size="sm">Deny</button></ui-button>
+      <ui-button><button id="approve" type="button" data-size="sm" data-variant="solid">Approve</button></ui-button>
+    </div>
+  </div>
+  <div id="outcome" role="status"></div>
+  <ui-button><button id="reset" type="button" data-size="sm">Ask again</button></ui-button>
+</div>
+<template id="line"><span data-slot="trace-line"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg><span data-slot="trace-title"></span></span><p></p></template>
+<script type="module">
+  const $ = (id) => document.querySelector(`#${id}`)
+  const say = (status, title, reply) => {
+    const line = $("line").content.cloneNode(true)
+    line.querySelector("[data-slot=trace-line]").dataset.status = status
+    line.querySelector("[data-slot=trace-title]").textContent = title
+    line.querySelector("p").textContent = reply
+    $("outcome").replaceChildren(line)
+  }
+  let timer
+  // The buttons leave with the question, so focus goes on to the next one.
+  const answer = (status, title, reply) => {
+    $("question").style.display = "none"
+    say(status, title, reply)
+    $("reset").focus()
+  }
+  $("deny").addEventListener("click", () => {
+    answer("error", "Denied rm -rf exports/2024", "I left the folder alone. All 48 files are still there.")
+  })
+  $("approve").addEventListener("click", () => {
+    answer("running", "Running rm -rf exports/2024", "")
+    // A timer stands in for the command.
+    timer = setTimeout(() => {
+      say("done", "Ran rm -rf exports/2024", "Deleted 48 files. The 2025 exports are untouched.")
+    }, 1200)
+  })
+  $("reset").addEventListener("click", () => {
+    clearTimeout(timer)
+    $("outcome").replaceChildren()
+    $("question").style.display = ""
+    // A stray Enter then approves nothing.
+    $("deny").focus()
+  })
+</script>

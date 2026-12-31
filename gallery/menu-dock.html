@@ -1,0 +1,22 @@
+<!-- Menu Dock | Navigation | A bar of labeled icons with an underline that slides to the chosen one. -->
+<ui-menu-dock id="main-dock" default-value="routes" aria-label="Main">
+  <ui-menu-dock-item value="routes"><button><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" /></svg>Routes</button></ui-menu-dock-item>
+  <ui-menu-dock-item value="tides"><button><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg>Tides</button></ui-menu-dock-item>
+  <ui-menu-dock-item value="log"><button><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>Log</button></ui-menu-dock-item>
+  <ui-menu-dock-item value="photos"><button><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg>Photos</button></ui-menu-dock-item>
+  <ui-menu-dock-item value="crew"><button><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>Crew</button></ui-menu-dock-item>
+</ui-menu-dock>
+<ui-menu-dock id="side-dock" orientation="vertical" default-value="tides" aria-label="Side pane" style="margin-top: 1.5rem">
+  <ui-menu-dock-item value="routes"><button><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" /></svg>Routes</button></ui-menu-dock-item>
+  <ui-menu-dock-item value="tides"><button><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg>Tides</button></ui-menu-dock-item>
+  <ui-menu-dock-item value="log"><button><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>Log</button></ui-menu-dock-item>
+</ui-menu-dock>
+<p><output id="dock-shows">Showing routes, with tides beside it.</output></p>
+<script type="module">
+  const shown = { "main-dock": "routes", "side-dock": "tides" }
+  for (const dock of document.querySelectorAll("ui-menu-dock"))
+    dock.addEventListener("valuechange", (event) => {
+      shown[dock.id] = event.detail.value
+      document.querySelector("#dock-shows").textContent = `Showing ${shown["main-dock"]}, with ${shown["side-dock"]} beside it.`
+    })
+</script>

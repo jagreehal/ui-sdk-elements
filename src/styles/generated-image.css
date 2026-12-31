@@ -1,0 +1,65 @@
+/* Generated image: `data-state="generating | done | error"`. Its `aspect-ratio` holds the place from the start */
+
+[data-slot="generated-image"] {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-paper-2);
+  color: var(--ds-ink-soft);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+[data-slot="generated-image"] img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 500ms, filter 500ms;
+}
+
+@starting-style {
+  [data-slot="generated-image"] img {
+    opacity: 0;
+    filter: blur(0.75rem);
+  }
+}
+
+[data-slot="generated-image"][data-state="error"] {
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+[data-slot="generated-image"][data-state="generating"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--ds-ink), transparent 90%), transparent);
+  animation: ds-generated-image-sweep 1.8s ease-in-out infinite;
+}
+
+@keyframes ds-generated-image-sweep {
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="generated-image"] img {
+    transition: none;
+  }
+
+  [data-slot="generated-image"][data-state="generating"]::after {
+    animation: none;
+    opacity: 0;
+  }
+}

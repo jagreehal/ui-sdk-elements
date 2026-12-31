@@ -1,0 +1,21 @@
+<!-- Input OTP | Inputs | One field for a short code, drawn as a box per character. -->
+<ui-field data-demo="input-otp">
+  <ui-field-label>Door code</ui-field-label>
+  <ui-otp-input max-length="6">
+    <ui-otp-input-group><ui-otp-input-slot></ui-otp-input-slot><ui-otp-input-slot></ui-otp-input-slot><ui-otp-input-slot></ui-otp-input-slot></ui-otp-input-group>
+    <ui-otp-input-separator><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></ui-otp-input-separator>
+    <ui-otp-input-group><ui-otp-input-slot></ui-otp-input-slot><ui-otp-input-slot></ui-otp-input-slot><ui-otp-input-slot></ui-otp-input-slot></ui-otp-input-group>
+  </ui-otp-input>
+  <ui-field-error>Wrong code. Check it and try again.</ui-field-error>
+  <ui-field-description>Try 246810.</ui-field-description>
+</ui-field>
+<script type="module">
+  const field = document.querySelector("[data-demo=input-otp]")
+
+  field.querySelector("ui-otp-input").addEventListener("valuechange", ({ detail }) => {
+    const full = detail.value.length === 6
+    const open = detail.value === "246810"
+    field.invalid = full && !open
+    field.querySelector("ui-field-description").textContent = open ? "The door is open." : "Try 246810."
+  })
+</script>

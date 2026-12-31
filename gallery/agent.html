@@ -1,0 +1,54 @@
+<!-- Agent | AI | An agent's setup on one card: the model it runs on, its instructions, its tools and what it returns. -->
+<section data-slot="agent" aria-labelledby="agent-name" style="max-width: 32rem">
+  <div data-slot="agent-header">
+    <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg>
+    <h2 id="agent-name">Harbour desk</h2>
+    <span data-slot="badge">fjord-4</span>
+  </div>
+  <div>
+    <h3 data-slot="agent-label">Instructions</h3>
+    <p data-slot="agent-instructions">You answer skippers at a small marina. Check the tides before you offer a berth, and give times in the marina's own zone.</p>
+  </div>
+  <div>
+    <h3 data-slot="agent-label">Tools <ui-button><button id="all" type="button" data-variant="ghost" data-size="sm" style="min-width: 6.25rem">Expand all</button></ui-button></h3>
+    <ui-accordion multiple>
+      <ui-accordion-item value="find_berth">
+        <ui-accordion-trigger><button>Find a free berth for a boat <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-accordion-trigger>
+        <ui-accordion-panel hidden>
+          <figure data-slot="code-block"><figcaption data-slot="code-block-header">find_berth</figcaption><pre tabindex="0" role="region" aria-label="Input of find_berth">{
+  "length": { "type": "number", "description": "In metres" },
+  "arrives": { "type": "string", "format": "date" }
+}</pre></figure>
+        </ui-accordion-panel>
+      </ui-accordion-item>
+      <ui-accordion-item value="read_tides">
+        <ui-accordion-trigger><button>Read the tide table for a day <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-accordion-trigger>
+        <ui-accordion-panel hidden>
+          <figure data-slot="code-block"><figcaption data-slot="code-block-header">read_tides</figcaption><pre tabindex="0" role="region" aria-label="Input of read_tides">{
+  "day": { "type": "string", "format": "date" }
+}</pre></figure>
+        </ui-accordion-panel>
+      </ui-accordion-item>
+    </ui-accordion>
+  </div>
+  <div>
+    <h3 data-slot="agent-label">Returns</h3>
+    <figure data-slot="code-block"><pre tabindex="0" role="region" aria-label="What it returns">interface BerthOffer {
+  berth: string
+  from: string
+  pricePerNight: number
+}</pre></figure>
+  </div>
+</section>
+<script type="module">
+  const tools = document.querySelector("ui-accordion")
+  const all = document.querySelector("#all")
+  const names = ["find_berth", "read_tides"]
+  const label = (open) => (all.textContent = open.length === names.length ? "Collapse all" : "Expand all")
+  tools.addEventListener("valuechange", (event) => label(event.detail.value))
+  all.addEventListener("click", () => {
+    const open = tools.value.length === names.length ? [] : names
+    tools.value = open
+    label(open)
+  })
+</script>

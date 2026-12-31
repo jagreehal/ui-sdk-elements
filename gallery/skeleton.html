@@ -1,0 +1,44 @@
+<!-- Skeleton | Feedback | Grey shapes that hold the place of content while it loads. -->
+<div data-demo="skeleton" style="display: grid; gap: 1.5rem; max-width: 24rem">
+  <article aria-busy="true">
+    <div style="display: grid; gap: 1rem">
+      <span data-slot="skeleton" aria-hidden="true" style="height: 8rem"></span>
+      <div style="display: flex; align-items: center; gap: 0.75rem">
+        <span data-slot="skeleton" data-shape="circle" aria-hidden="true" style="width: 2.5rem; height: 2.5rem"></span>
+        <div style="display: grid; gap: 0.5rem; flex: 1">
+          <span data-slot="skeleton" aria-hidden="true" style="width: 75%"></span>
+          <span data-slot="skeleton" aria-hidden="true" style="width: 50%"></span>
+        </div>
+      </div>
+    </div>
+  </article>
+  <template>
+    <div style="display: grid; gap: 1rem">
+      <svg viewBox="0 0 384 128" role="img" aria-label="A fjord between two hills" style="display: block; width: 100%; height: 8rem; border-radius: 0.375rem" preserveAspectRatio="xMidYMid slice">
+        <rect width="384" height="128" fill="#bae6fd" />
+        <path d="M0 96 90 26l70 58 60-44 164 70v18H0z" fill="#0f766e" />
+        <path d="M0 104h384v24H0z" fill="#155e75" />
+      </svg>
+      <div style="display: flex; align-items: center; gap: 0.75rem; min-height: 2.5rem">
+        <div>
+          <strong>A week by the fjord</strong>
+          <div>Six minutes to read</div>
+        </div>
+      </div>
+    </div>
+  </template>
+  <ui-button style="justify-self: center"><button type="button" data-size="sm">Finish loading</button></ui-button>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=skeleton]")
+  const article = demo.querySelector("article")
+  const button = demo.querySelector("button")
+  const shapes = article.firstElementChild
+  const content = demo.querySelector("template").content.firstElementChild
+  button.addEventListener("click", () => {
+    const loading = article.contains(content)
+    article.replaceChildren(loading ? shapes : content)
+    article.setAttribute("aria-busy", loading)
+    button.textContent = loading ? "Finish loading" : "Load again"
+  })
+</script>

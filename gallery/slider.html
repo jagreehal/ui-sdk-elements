@@ -1,0 +1,39 @@
+<!-- Slider | Controls | A track with one or more thumbs for picking a number or a range. -->
+<div style="display: flex; gap: 2.5rem; max-width: 28rem">
+  <div style="display: grid; flex: 1; align-content: center; gap: 2rem">
+    <ui-slider default-value="75" thumb-alignment="edge" aria-label="Volume">
+      <div style="display: flex; justify-content: space-between"><span>Volume</span><ui-slider-value>75</ui-slider-value></div>
+      <ui-slider-control>
+        <ui-slider-track>
+          <ui-slider-indicator></ui-slider-indicator>
+          <ui-slider-thumb aria-label="Volume"></ui-slider-thumb>
+        </ui-slider-track>
+      </ui-slider-control>
+    </ui-slider>
+    <!-- Four steps of 5 between the thumbs, so a range spans at least £20. -->
+    <ui-slider id="price" default-value="30/80" max="200" step="5" min-steps-between-thumbs="4" thumb-alignment="edge" aria-label="Price">
+      <div style="display: flex; justify-content: space-between"><span>Price</span><ui-slider-value></ui-slider-value></div>
+      <ui-slider-control>
+        <ui-slider-track>
+          <ui-slider-indicator></ui-slider-indicator>
+          <ui-slider-thumb aria-label="Lowest price"></ui-slider-thumb>
+          <ui-slider-thumb aria-label="Highest price"></ui-slider-thumb>
+        </ui-slider-track>
+      </ui-slider-control>
+    </ui-slider>
+  </div>
+  <div style="display: grid; justify-items: center; gap: 0.5rem">
+    <ui-slider orientation="vertical" default-value="40" thumb-alignment="edge" aria-label="Bass">
+      <ui-slider-control>
+        <ui-slider-track>
+          <ui-slider-indicator></ui-slider-indicator>
+          <ui-slider-thumb aria-label="Bass"></ui-slider-thumb>
+        </ui-slider-track>
+      </ui-slider-control>
+    </ui-slider>
+    <span>Bass</span>
+  </div>
+</div>
+<script type="module">
+  document.getElementById("price").format = { style: "currency", currency: "GBP", maximumFractionDigits: 0 }
+</script>
