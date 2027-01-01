@@ -16,6 +16,13 @@
   --star: 1.125rem;
 }
 
+/* Half a star is still wide enough for a fingertip. */
+@media (pointer: coarse) {
+  [data-slot="rating"]:not([data-size="sm"]) {
+    --star: 3rem;
+  }
+}
+
 [data-slot="rating"][data-disabled] {
   opacity: 0.5;
 }
@@ -44,4 +51,20 @@
   border-radius: 0.25rem;
   outline: 2px solid var(--ds-accent);
   outline-offset: 1px;
+}
+
+/* Before its elements load, it already takes the same room. */
+ui-rating:not(:defined) {
+  display: block;
+  height: 1.75rem;
+}
+
+ui-rating[data-size="sm"]:not(:defined) {
+  height: 1.125rem;
+}
+
+@media (pointer: coarse) {
+  ui-rating:not([data-size="sm"]):not(:defined) {
+    height: 3rem;
+  }
 }

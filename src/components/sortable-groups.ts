@@ -1,6 +1,7 @@
 import { createChange, createTransfer, definePrimitive, elements } from "@ui-sdk/core"
 import type { ChangeDetails, TransferDraft, TransferLists, TransferReason } from "@ui-sdk/core"
 import { createParts, wrappedButton } from "@ui-sdk/web"
+import { holdSelection } from "./hold-selection"
 
 // Items people move between groups, shared by ui-kanban and ui-list. The page's markup holds the items: a move puts
 // the same elements somewhere else, and what the page adds or removes is picked up.
@@ -102,6 +103,7 @@ function defineSortableGroups(name: string): void {
 
             // A finger on the rest of the item scrolls the page; the item's own controls keep their presses.
             if (handle || (!control && event.pointerType !== "touch")) {
+              holdSelection(event)
               api.transfer.pointerdown(event, key)
             }
           }

@@ -14,6 +14,7 @@ import type { ChangeDetails, ConnectDraft, MoveDraft, MovePoint, Viewport } from
 import { createParts, wrappedButton } from "@ui-sdk/web"
 import { bindLinks } from "./canvas-links.ts"
 import type { CanvasLink } from "./canvas-links.ts"
+import { holdSelection } from "./hold-selection"
 
 // A board of nodes people drag, link, pan and zoom. The nodes are the page's own markup; the links between them are
 // drawn here from data. Each change comes as an event the page can refuse.
@@ -355,6 +356,7 @@ const canvas = definePrimitive({
         pointerdown: (event, { api, el, store }) => {
           // A second finger leaves a node's drag alone.
           if (event.target === el && store.get().moving === null) {
+            holdSelection(event)
             api.viewport.pointerdown(event)
           }
         },
@@ -416,6 +418,7 @@ const canvas = definePrimitive({
       on: {
         pointerdown: (event, { api, el, key }) => {
           if (el && !isIn(event.target, `a, button, ${fields}`)) {
+            holdSelection(event)
             api.move.pointerdown(event, key, el)
           }
         },
@@ -461,6 +464,7 @@ const canvas = definePrimitive({
 
           // The press that ends a link, or the second on its start, is left to the click.
           if (el && key.endsWith(":out") && !store.get().locked && store.get().connecting === null) {
+            holdSelection(event)
             api.connect.pointerdown(event, key, el)
           }
         }

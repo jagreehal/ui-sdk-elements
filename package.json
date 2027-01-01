@@ -98,7 +98,7 @@
     "release": "pnpm build && changeset publish",
     "test": "node --test src/*.test.ts scripts/*.test.ts examples/pulse/*.test.ts",
     "pulse:loudness": "node scripts/pulse-loudness.ts",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=chromium",
     "check:bundles": "pnpm build && node scripts/check-bundles.ts",
     "check-types": "tsc",
     "lint": "oxlint",

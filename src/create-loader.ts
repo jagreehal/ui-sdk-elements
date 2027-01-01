@@ -80,6 +80,7 @@ export function createLoader(options: LoaderOptions): Loader {
   }
 
   const start = (document: Document) => {
+    listeners.add(() => relinkLabels(document))
     scan(document.documentElement)
     if (options.runtime && document.getElementById("json-render-spec")) hydrateSpec(document, options.runtime)
     const observer = new MutationObserver((records) => {
@@ -103,6 +104,13 @@ export function createLoader(options: LoaderOptions): Loader {
       return () => listeners.delete(listener)
     },
     start
+  }
+}
+
+/** Entries load in any order, and a ui-label looks for its control again when its `for` is set. */
+function relinkLabels(document: Document) {
+  for (const label of document.querySelectorAll("ui-label[for]")) {
+    label.setAttribute("for", label.getAttribute("for") ?? "")
   }
 }
 

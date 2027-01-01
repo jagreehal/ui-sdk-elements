@@ -67,6 +67,11 @@ button[data-slot="message-scroller-jump"][inert] {
   translate: 0 0.5rem;
 }
 
+/* Hidden from the start, so it doesn't fade out as the page loads. */
+ui-message-scroller-jump:not(:defined) {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   button[data-slot="message-scroller-jump"] {
     transition: none;

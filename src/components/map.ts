@@ -2,6 +2,7 @@ import { bindLayer, createChange, createViewport, css, definePrimitive, elements
 import type { ChangeDetails, Viewport } from "@ui-sdk/core"
 import { clamp } from "@ui-sdk/core/number"
 import { createParts, wrappedButton } from "@ui-sdk/web"
+import { holdSelection } from "./hold-selection"
 
 // One SVG in units of its own, without tiles, longitude or latitude.
 
@@ -138,6 +139,7 @@ const map = definePrimitive({
       }),
       on: {
         pointerdown: (event, { api, el }) => {
+          holdSelection(event)
           api.viewport.pointerdown(event)
           // Dragging keeps the press from focusing it, and the keys need it to.
           el?.focus({ preventScroll: true })

@@ -23,6 +23,7 @@
 }
 
 a[data-slot="marker"] {
+  min-height: 1.5rem;
   width: fit-content;
   text-underline-offset: 0.25em;
 }

@@ -81,11 +81,13 @@ const clipboard = definePrimitive({
 
         const select = () => el.select()
 
-        // A click puts the caret down after `focus`, which would drop the selection.
+        // A click puts the caret down after `focus`, and Safari does so after `click` too.
         const reselect = () => {
-          if (el.selectionStart === el.selectionEnd) {
-            el.select()
-          }
+          requestAnimationFrame(() => {
+            if (el.selectionStart === el.selectionEnd) {
+              el.select()
+            }
+          })
         }
 
         el.addEventListener("focus", select)

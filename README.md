@@ -201,7 +201,7 @@ pnpm quality    # types, lint, format, unit tests, stories
 | `pnpm check:bundles` | Imports each component alone: its tag must survive tree shaking, within its size limit |
 | `pnpm test` | Unit tests for the renderer and Pulse |
 | `pnpm pulse:loudness` | Measures every Pulse instrument and rewrites `examples/pulse/loudness.ts` |
-| `pnpm test:e2e` | Playwright executable stories against `docs/`, served under `/ui-sdk-elements/` as on Pages; writes `docs/report/` |
+| `pnpm test:e2e` | Playwright executable stories against `docs/`, served under `/ui-sdk-elements/` as on Pages; writes `docs/report/`. CI also runs the gallery's in Firefox and WebKit |
 | `BASE_URL=https://jagreehal.github.io/ui-sdk-elements/ pnpm test:e2e` | The same stories against the live site |
 
 Stories fail on any console error, page error or same-origin 4xx/5xx. Specs ask `tests/fixtures.ts` for page objects in `tests/pages/` and components in `tests/components/`.

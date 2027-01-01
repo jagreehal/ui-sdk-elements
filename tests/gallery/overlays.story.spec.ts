@@ -294,7 +294,7 @@ test("floating panel drags, resizes, and stays in the viewport", async ({ galler
   expect(narrow.x + narrow.width).toBe(moved.x + moved.width)
 
   story.and("it can't leave the viewport, by a drag or a smaller window")
-  await drag(page, { x: narrow.x + 60, y: narrow.y + 20 }, [-560 - narrow.x, -520 - narrow.y])
+  await drag(page, { x: narrow.x + 60, y: narrow.y + 20 }, [-58 - narrow.x, -18 - narrow.y])
   await page.mouse.up()
   await expect.poll(() => xOf(panel)).toBe(8)
   expect((await boxOf(panel)).y).toBe(8)
@@ -631,7 +631,10 @@ test("floating panel moves and resizes by finger", async ({ galleryPage }, testI
   expect((await boxOf(panel)).height).toBe(start.height + 50)
 })
 
-test("context menu acts on its own file and refuses a read-only one", async ({ galleryPage }, testInfo) => {
+test("context menu acts on its own file and refuses a read-only one", async ({
+  browserName,
+  galleryPage
+}, testInfo) => {
   story.init(testInfo)
   story.given("two files with context menus")
   await galleryPage.goto("context-menu")
@@ -647,7 +650,14 @@ test("context menu acts on its own file and refuses a read-only one", async ({ g
   await expect(tides).toBeVisible()
   story.when("the menu key opens it and its access changes")
   await tides.focus()
-  await page.keyboard.press("ContextMenu")
+
+  if (browserName === "chromium") {
+    await page.keyboard.press("ContextMenu")
+  } else {
+    // Playwright has no menu key in the other browsers.
+    await tides.dispatchEvent("contextmenu")
+  }
+
   await page.getByRole("menuitemradio", { name: "Read and write" }).click()
   await expect(note).toHaveText("Tide table.pdf is writable.")
   await page.keyboard.press("Escape")

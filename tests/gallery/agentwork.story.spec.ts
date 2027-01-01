@@ -29,7 +29,10 @@ const give = (field: Locator, kind: "drop" | "paste", text = "") =>
       const init = { bubbles: true, cancelable: true }
 
       if (kind === "paste") {
-        return !el.dispatchEvent(new ClipboardEvent("paste", { ...init, clipboardData: data }))
+        // Firefox leaves out the data an event is made with.
+        const event = Object.defineProperty(new ClipboardEvent("paste", init), "clipboardData", { value: data })
+
+        return !el.dispatchEvent(event)
       }
 
       for (const type of ["dragenter", "dragover", "drop"]) {
@@ -363,7 +366,7 @@ test.describe("a previewed page that throws", () => {
     await expect(address).toHaveValue("http://localhost:3000/berths")
     await expect(log).not.toContainText("Loaded the tide table")
     await frame.getByRole("button", { name: "Book B12" }).click()
-    await expect(log).toContainText("Error: Uncaught Error: Booking isn't built yet")
+    await expect(log).toContainText(/Error: (Uncaught )?Error: Booking isn't built yet/)
     await button(demo, "Reload").click()
     await expect(log).not.toContainText("Booking")
     await button(demo, "Back").click()

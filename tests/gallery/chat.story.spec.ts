@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 import { story } from "executable-stories-playwright"
+import { allowClipboard, readClipboard } from "../components/Clipboard"
 import { boxOf } from "../components/Pointer"
 import { expect, test } from "../fixtures"
 
@@ -8,10 +9,6 @@ story.feature({
   narrative: "Each chat component does what its page says, by pointer and by keyboard.",
   tags: ["gallery", "ai", "chat"]
 })
-
-const readClipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText())
-
-const allowClipboard = (page: Page) => page.context().grantPermissions(["clipboard-read", "clipboard-write"])
 
 const blockClipboard = (page: Page) =>
   page.addInitScript(() => {
@@ -615,7 +612,16 @@ test("message-scroller follows, stays put once scrolled, and jumps back", async 
   await messages.hover()
   await page.mouse.wheel(0, -200)
   await expect(jump).not.toHaveAttribute("inert")
-  const top = await messages.evaluate((el) => el.scrollTop)
+  // WebKit glides to the end of a wheel's turn.
+  let top = Number.NaN
+  await expect
+    .poll(async () => {
+      const last = top
+      top = await messages.evaluate((el) => el.scrollTop)
+
+      return top === last
+    })
+    .toBe(true)
   await expect(demo.getByText("Put a rubber band at the starter's level right after you feed it.")).toBeAttached()
   expect(await messages.evaluate((el) => el.scrollTop)).toBe(top)
   await demo.getByRole("button", { name: "Stop" }).click()

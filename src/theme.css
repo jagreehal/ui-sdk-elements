@@ -948,6 +948,7 @@ button[data-slot="button"][data-variant="solid"] {
   button[data-slot="toggle"]
 ) {
   touch-action: manipulation;
+  -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1045,6 +1046,7 @@ button[data-slot="button"][data-variant="solid"] {
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
+  -webkit-user-select: none;
   user-select: none;
 }
 

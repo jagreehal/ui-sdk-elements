@@ -36,6 +36,11 @@
   outline-offset: 2px;
 }
 
+:is(button, a)[data-slot="pagination-link"] {
+  /* Room for the current page's bolder digits, so the row keeps its width. */
+  padding: 0 0.125rem;
+}
+
 [data-slot="pagination-link"][data-current] {
   border-color: var(--ds-accent);
   color: var(--ds-accent);
@@ -66,7 +71,6 @@
 
   :is(button, a)[data-slot="pagination-link"] {
     min-width: 1.75rem;
-    padding: 0 0.125rem;
   }
 
   :is(button, a):is([data-slot="pagination-previous"], [data-slot="pagination-next"]) {

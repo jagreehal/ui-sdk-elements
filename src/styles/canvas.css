@@ -15,6 +15,7 @@
   border-radius: inherit;
   cursor: grab;
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -299,6 +300,10 @@ button[data-slot="canvas-control"][aria-pressed="true"] {
 }
 
 /* The board's size before its script runs. */
+ui-canvas-world:not(:defined) {
+  visibility: hidden;
+}
+
 ui-canvas:not(:defined) {
   display: block;
   height: 24rem;

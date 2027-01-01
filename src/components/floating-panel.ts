@@ -1,6 +1,7 @@
 import { bindLayer, createChange, createResize, css, definePrimitive, isRTL } from "@ui-sdk/core"
 import type { ChangeDetails, ResizeBox, ResizeDraft, ResizeHandle } from "@ui-sdk/core"
 import { createParts, wrappedButton } from "@ui-sdk/web"
+import { holdSelection } from "./hold-selection"
 
 // A window over the page, which stays usable. createResize moves and sizes it; it keeps its place while closed.
 
@@ -234,6 +235,7 @@ const floatingPanel = definePrimitive({
       on: {
         pointerdown: (event, { api, el }) => {
           if (el && !onControl(event)) {
+            holdSelection(event)
             api.resize.pointerdown(event, KEY, "move", el)
           }
         },
@@ -267,7 +269,12 @@ const floatingPanel = definePrimitive({
         hidden: state.stage === "default" ? undefined : ""
       }),
       on: {
-        pointerdown: (event, { api, el, props }) => el && api.resize.pointerdown(event, KEY, props.side, el)
+        pointerdown: (event, { api, el, props }) => {
+          if (el) {
+            holdSelection(event)
+            api.resize.pointerdown(event, KEY, props.side, el)
+          }
+        }
       }
     })
   }),

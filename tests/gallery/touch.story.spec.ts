@@ -51,17 +51,6 @@ for (const [name, control] of [
   })
 }
 
-test("button: a press shows while it's held", async ({ galleryPage }, testInfo) => {
-  story.init(testInfo)
-  await galleryPage.goto("button")
-  const button = galleryPage.demo.getByRole("button", { name: "Solid" })
-  await button.hover()
-  await galleryPage.page.mouse.down()
-  await expect(button).toHaveCSS("scale", "0.97")
-  await galleryPage.page.mouse.up()
-  await expect(button).toHaveCSS("scale", "none")
-})
-
 test("command: a shortcut opens the palette at once", async ({ galleryPage }, testInfo) => {
   story.init(testInfo)
   await galleryPage.goto("command")

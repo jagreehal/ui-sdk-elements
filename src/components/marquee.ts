@@ -34,6 +34,11 @@ if ("customElements" in globalThis) {
         this.setAttribute("aria-roledescription", "marquee")
       }
 
+      // Focus holds it still, and scrolls the row that reduced motion shows.
+      if (!this.hasAttribute("tabindex")) {
+        this.tabIndex = 0
+      }
+
       this.addEventListener("focusout", this.#rewind)
       this.#close()
     }

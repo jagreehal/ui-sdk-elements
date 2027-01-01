@@ -53,3 +53,16 @@ input[data-slot="clipboard-value"]:focus-visible {
   color: var(--ds-danger);
   line-height: 1.5;
 }
+
+/* Before its elements load, it already takes the same room. */
+ui-clipboard:not(:defined) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+  font-size: 0.875rem;
+}
+
+ui-clipboard-value:not(:defined) > input {
+  box-sizing: border-box;
+  height: 2.25rem;
+}

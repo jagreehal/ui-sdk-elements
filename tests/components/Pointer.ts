@@ -1,3 +1,4 @@
+import { test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 
 export type Point = { x: number; y: number }
@@ -51,6 +52,7 @@ type Finger = {
 
 /** Fingers, as the browser hears them: what they do on their way to the page, like scrolling it, happens too. */
 export async function touch(page: Page): Promise<Finger> {
+  test.skip(page.context().browser()?.browserType().name() !== "chromium", "Playwright drives fingers in Chromium only")
   const session = await page.context().newCDPSession(page)
 
   const send: Finger["send"] = async (type, touchPoints) => {
