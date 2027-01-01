@@ -28,15 +28,27 @@ export default defineConfig({
     ]
   ],
   use: {
-    ...devices["Desktop Chrome"],
     baseURL: LIVE ?? `http://localhost:${PORT}${BASE_PATH}`,
-    viewport: { width: 1280, height: 800 },
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
     actionTimeout: 10_000,
     navigationTimeout: 20_000
   },
+  projects: (
+    [
+      ["chromium", "Desktop Chrome"],
+      ["firefox", "Desktop Firefox"],
+      ["webkit", "Desktop Safari"]
+    ] as const
+  ).map(([name, device]) => ({
+    name,
+    testMatch: name === "chromium" ? undefined : /gallery/,
+    use: {
+      ...devices[device],
+      viewport: { width: 1280, height: 800 }
+    }
+  })),
   expect: { timeout: 7_500 },
   timeout: 60_000,
   webServer: LIVE

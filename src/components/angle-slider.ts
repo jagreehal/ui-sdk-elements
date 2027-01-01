@@ -3,6 +3,7 @@ import type { ChangeDetails } from "@ui-sdk/core"
 import { clamp, stepFromKey } from "@ui-sdk/core/number"
 import { createParts } from "@ui-sdk/web"
 import { liveText } from "./live-text.ts"
+import { holdSelection } from "./hold-selection"
 
 // A round slider, clockwise from the top. The CSS draws it from `--angle`, so the page writes no markup inside.
 
@@ -189,7 +190,12 @@ export function defineDial(name: string, defaults: DialDefaults): void {
           style: css({ "--angle": `${turnOf(state) * 360}deg` })
         }),
         on: {
-          pointerdown: (event, { api, el }) => el && api.press(event, el),
+          pointerdown: (event, { api, el }) => {
+            if (el) {
+              holdSelection(event)
+              api.press(event, el)
+            }
+          },
           keydown: (event, { api, el }) => el && api.keydown(event, el)
         }
       }),

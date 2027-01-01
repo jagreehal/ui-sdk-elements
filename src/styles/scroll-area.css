@@ -25,6 +25,7 @@
   width: 0.625rem;
   padding: 1px;
   opacity: 0;
+  -webkit-user-select: none;
   user-select: none;
   transition: opacity 150ms;
 }

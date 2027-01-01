@@ -1,4 +1,5 @@
 import { story } from "executable-stories-playwright"
+import { allowClipboard, readClipboard } from "../components/Clipboard"
 import { expect, test } from "../fixtures"
 
 story.feature({
@@ -389,11 +390,12 @@ test("type table: rows open together, and a disabled one stays shut", async ({ g
   await expect(demo.getByRole("button", { name: /scale\? \(deprecated\)/ })).toBeVisible()
 })
 
-test("code block: wraps, downloads and copies the code as written", async ({ galleryPage, context }, testInfo) => {
+test("code block: wraps, downloads and copies the code as written", async ({ galleryPage }, testInfo) => {
   story.init(testInfo)
-  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await allowClipboard(galleryPage.page)
   await galleryPage.goto("code-block")
   const { demo, page } = galleryPage
+  await page.setViewportSize({ width: 390, height: 800 })
   const code = demo.getByRole("region", { name: "src/nextHighTide.ts" })
   const written = `import { retry } from "./retry.ts"\nimport { tidesFor } from "./tides.ts"\n\n// The tide`
   await expect(code.locator("[data-mark=highlighted]")).toHaveCount(4)
@@ -406,7 +408,7 @@ test("code block: wraps, downloads and copies the code as written", async ({ gal
   story.then("copying, selecting and downloading give the code without its numbers")
   await demo.getByRole("button", { name: "Copy" }).click()
   await expect(demo.getByText("Copied.")).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(written)
+  expect(await readClipboard(page)).toContain(written)
 
   const selected = await code.evaluate((el) => {
     getSelection()?.selectAllChildren(el)
@@ -490,9 +492,9 @@ test("button group: moves, refuses the same place, and goes back", async ({ gall
   await expect(demo.getByText("The letter is in Snoozed.")).toBeVisible()
 })
 
-test("clipboard: copies, and says so when the browser refuses", async ({ galleryPage, context }, testInfo) => {
+test("clipboard: copies, and says so when the browser refuses", async ({ galleryPage }, testInfo) => {
   story.init(testInfo)
-  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await allowClipboard(galleryPage.page)
   await galleryPage.goto("clipboard")
   const { demo, page } = galleryPage
   const copy = demo.getByRole("button", { name: "Copy invite link" })
@@ -502,7 +504,7 @@ test("clipboard: copies, and says so when the browser refuses", async ({ gallery
   await copy.click()
   await expect(said).toHaveText("Copied.")
   await expect(demo.getByText("Copied once.")).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link)
+  expect(await readClipboard(page)).toBe(link)
   await expect(said).toHaveText("", { timeout: 6000 })
   story.when("the browser refuses")
   await page.evaluate(() => {
@@ -513,7 +515,10 @@ test("clipboard: copies, and says so when the browser refuses", async ({ gallery
   await expect(demo.getByText("Copied once.")).toBeVisible()
   story.then("the text is selected to copy by hand, and a click selects it too")
   const field = demo.getByRole("textbox", { name: "Invite link" })
-  const selected = () => page.evaluate(() => String(getSelection()))
+
+  const selected = () =>
+    field.evaluate((el: HTMLInputElement) => el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0))
+
   await expect(field).toBeFocused()
   await expect.poll(selected).toBe(link)
   await copy.focus()
@@ -538,4 +543,15 @@ test("prose: styles the page's text and leaves a component in it alone", async (
   story.then("the code block keeps its own padding")
   await expect(prose.locator("#own")).toHaveCSS("padding", "12px")
   await expect(prose.locator("#own")).toHaveCSS("margin", "0px")
+})
+
+test("button: a press shows while it's held", async ({ galleryPage }, testInfo) => {
+  story.init(testInfo)
+  await galleryPage.goto("button")
+  const button = galleryPage.demo.getByRole("button", { name: "Solid" })
+  await button.hover()
+  await galleryPage.page.mouse.down()
+  await expect(button).toHaveCSS("scale", "0.97")
+  await galleryPage.page.mouse.up()
+  await expect(button).toHaveCSS("scale", "none")
 })

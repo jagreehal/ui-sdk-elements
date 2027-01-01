@@ -21,6 +21,7 @@
   border-radius: calc(var(--ds-radius) - 0.125rem);
   white-space: nowrap;
   cursor: default;
+  -webkit-user-select: none;
   user-select: none;
 }
 

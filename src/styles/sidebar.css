@@ -169,6 +169,11 @@
 }
 
 @media (max-width: 767px) {
+  /* Closed from the start, so it doesn't slide away as the page loads. */
+  ui-sidebar-panel:not(:defined) {
+    display: none;
+  }
+
   [data-slot="sidebar-panel"] {
     position: absolute;
     inset-block: 0;

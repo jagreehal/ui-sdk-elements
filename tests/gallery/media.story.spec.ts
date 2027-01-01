@@ -438,7 +438,11 @@ test("QR code: draws the standard's code, and says when the text is too long", a
   await expect(demo.getByText("Type a link to see its code.")).toBeVisible()
 })
 
-test("video player: plays, seeks, captions and mutes, by button and by key", async ({ galleryPage }, testInfo) => {
+test("video player: plays, seeks, captions and mutes, by button and by key", async ({
+  browserName,
+  galleryPage
+}, testInfo) => {
+  test.skip(browserName === "webkit" && process.platform === "linux", "WebKit on Linux records no video")
   story.init(testInfo)
   await galleryPage.goto("video-player")
   const { demo } = galleryPage
@@ -645,8 +649,10 @@ test("QR code: keeps a value set before its script loads", async ({ galleryPage 
 })
 
 test("video player: leaves a menu its keys, and recovers when a recording is replaced", async ({
+  browserName,
   galleryPage
 }, testInfo) => {
+  test.skip(browserName === "webkit" && process.platform === "linux", "WebKit on Linux records no video")
   story.init(testInfo)
   await galleryPage.goto("video-player")
   const { demo } = galleryPage

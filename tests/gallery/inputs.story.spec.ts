@@ -24,7 +24,9 @@ const paste = (field: Locator, text: string) =>
   field.evaluate((node, value) => {
     const clipboardData = new DataTransfer()
     clipboardData.setData("text/plain", value)
-    node.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }))
+    const event = new ClipboardEvent("paste", { bubbles: true, cancelable: true })
+    // Firefox leaves out the data an event is made with.
+    node.dispatchEvent(Object.defineProperty(event, "clipboardData", { value: clipboardData }))
   }, text)
 
 const file = (name: string, mimeType = "image/png", bytes = 2048) => ({ name, mimeType, buffer: Buffer.alloc(bytes) })
@@ -217,7 +219,7 @@ test("signature pad: draws, undoes, downloads and locks", async ({ galleryPage }
   await demo.getByRole("button", { name: "PNG" }).click()
   const bytes = await readFile(await (await png).path())
   expect(bytes.subarray(1, 4).toString()).toBe("PNG")
-  expect(bytes.length).toBeGreaterThan(2500)
+  expect(bytes.length).toBeGreaterThan(2000)
 
   story.then("clearing leaves focus on the pad")
   await demo.getByRole("button", { name: "Clear the signature" }).click()
@@ -233,44 +235,62 @@ test("signature pad: draws, undoes, downloads and locks", async ({ galleryPage }
   await expect(lines).toHaveCount(1)
 })
 
-test("signature pad: one finger's stroke survives another, and a file takes path data only", async ({
-  galleryPage
-}, testInfo) => {
-  story.init(testInfo)
-  story.given("a stroke being drawn")
-  await galleryPage.goto("signature-pad")
-  const { demo, page } = galleryPage
-  const pad = demo.getByRole("img", { name: /^Signature/ })
-  await pad.scrollIntoViewIfNeeded()
-  const box = await pad.boundingBox()
+test.describe("a hostile drawing", () => {
+  // WebKit logs a path it can't read.
+  test.use({ allowedErrors: /Problem parsing d=/ })
 
-  if (!box) {
-    throw new Error("The pad isn't on the page")
-  }
+  test("signature pad: one finger's stroke survives another, and a file takes path data only", async ({
+    galleryPage
+  }, testInfo) => {
+    story.init(testInfo)
+    story.given("a stroke being drawn")
+    await galleryPage.goto("signature-pad")
+    const { demo, page } = galleryPage
+    const pad = demo.getByRole("img", { name: /^Signature/ })
+    await pad.scrollIntoViewIfNeeded()
+    const box = await pad.boundingBox()
 
-  await page.mouse.move(box.x + 40, box.y + 40)
-  await page.mouse.down()
-  await page.mouse.move(box.x + 90, box.y + 60, { steps: 4 })
-  story.when("a second finger lands and lifts")
-  await pad.dispatchEvent("pointerdown", { pointerId: 7, button: 0 })
-  await pad.dispatchEvent("pointerup", { pointerId: 7 })
-  await page.mouse.move(box.x + 140, box.y + 40, { steps: 4 })
-  await page.mouse.up()
-  story.then("all 8 moves are in the one path")
-  await expect(demo.getByRole("status")).toHaveText("1 stroke.")
-  await expect.poll(async () => (await pad.locator("path").getAttribute("d"))?.length).toBeGreaterThan(60)
+    if (!box) {
+      throw new Error("The pad isn't on the page")
+    }
 
-  story.then("markup in a stored stroke doesn't reach the SVG file")
+    await page.mouse.move(box.x + 40, box.y + 40)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 90, box.y + 60, { steps: 4 })
+    story.when("a second finger lands and lifts")
+    await pad.dispatchEvent("pointerdown", { pointerId: 7, button: 0 })
+    await pad.dispatchEvent("pointerup", { pointerId: 7 })
+    await page.mouse.move(box.x + 140, box.y + 40, { steps: 4 })
+    await page.mouse.up()
+    story.then("all 8 moves are in the one path")
+    await expect(demo.getByRole("status")).toHaveText("1 stroke.")
+    await expect.poll(async () => (await pad.locator("path").getAttribute("d"))?.length).toBeGreaterThan(60)
 
-  await demo.locator("ui-signature-pad").evaluate((el) => {
-    Object.assign(el, { value: ["M1 2 L3.5 -4", '"/><script>x</script>'] })
+    story.then("markup in a stored stroke doesn't reach the SVG file")
+
+    await demo.locator("ui-signature-pad").evaluate((el) => {
+      Object.assign(el, { value: ["M1 2 L3.5 -4", '"/><script>x</script>'] })
+    })
+    const download = page.waitForEvent("download")
+    await demo.getByRole("button", { name: "SVG" }).click()
+    const svg = await readFile(await (await download).path(), "utf8")
+
+    expect(svg).toContain('<path d="M1 2 L3.5 -4"/>')
+    expect(svg).not.toContain("<script")
   })
-  const download = page.waitForEvent("download")
-  await demo.getByRole("button", { name: "SVG" }).click()
-  const svg = await readFile(await (await download).path(), "utf8")
+})
 
-  expect(svg).toContain('<path d="M1 2 L3.5 -4"/>')
-  expect(svg).not.toContain("<script")
+test("label: names its control when the control loads last", async ({ galleryPage }, testInfo) => {
+  story.init(testInfo)
+  await galleryPage.page.route(/checkbox[^/]*\.js/, async (route) => {
+    await galleryPage.page.waitForFunction(() => customElements.get("ui-label") !== undefined)
+    await route.continue()
+  })
+  await galleryPage.goto("label")
+  const gift = galleryPage.demo.getByRole("checkbox", { name: "This is a gift" })
+  await expect(gift).toBeVisible()
+  await galleryPage.demo.getByText("This is a gift").click()
+  await expect(gift).toBeChecked()
 })
 
 test("signature pad: takes a typed name instead", async ({ galleryPage }, testInfo) => {

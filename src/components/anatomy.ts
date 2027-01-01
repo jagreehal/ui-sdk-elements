@@ -81,7 +81,7 @@ if ("customElements" in globalThis && !customElements.get("ui-anatomy")) {
       #parts: MutationObserver | undefined
 
       connectedCallback() {
-        const sizes = new ResizeObserver(() => place(this))
+        const sizes = new ResizeObserver(() => requestAnimationFrame(() => place(this)))
 
         const watch = () => {
           for (const el of [this, ...this.querySelectorAll("[data-anatomy-part]")]) {

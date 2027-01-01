@@ -2,6 +2,7 @@ import { createSpans, css, definePrimitive, dispatch, pageLocale } from "@ui-sdk
 import type { ChangeDetails, Span, SpansDraft, SpansReason } from "@ui-sdk/core"
 import { addDays, daysBetween, formatDate, formatDateRange, isISODate, startOfMonth } from "@ui-sdk/core/date"
 import { createParts, wrappedButton } from "@ui-sdk/web"
+import { holdSelection } from "./hold-selection"
 
 type TaskChange = { task: string; start: string; end: string }
 
@@ -180,6 +181,7 @@ const gantt = definePrimitive({
         pointerdown: (event, { api, el, key }) => {
           // Safari doesn't focus a pressed button, and the arrow keys need it to.
           el?.focus({ preventScroll: true })
+          holdSelection(event)
           api.spans.spanPointerdown(event, key)
         },
         // The other keys of a span delete it or change its track, which a task has no use for.

@@ -97,6 +97,7 @@ select:is([data-slot="calendar-month-select"], [data-slot="calendar-year-select"
   text-align: center;
   vertical-align: middle;
   cursor: pointer;
+  -webkit-user-select: none;
   user-select: none;
 }
 

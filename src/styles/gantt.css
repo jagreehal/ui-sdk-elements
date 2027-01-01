@@ -162,6 +162,7 @@ button[data-slot="gantt-bar"] {
   text-align: start;
   cursor: grab;
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
   scroll-margin-inline-start: calc(var(--gantt-names) + 1rem);
 }

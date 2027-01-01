@@ -1,6 +1,7 @@
 import { createChange, definePrimitive } from "@ui-sdk/core"
 import type { ChangeDetails } from "@ui-sdk/core"
 import { createParts, wrappedButton } from "@ui-sdk/web"
+import { holdSelection } from "./hold-selection"
 
 // A box people sign in with a mouse, a pen or a finger. The value is one SVG path per stroke.
 // Nothing can be drawn from the keyboard, so offer a typed name beside it.
@@ -201,6 +202,7 @@ const signaturePad = definePrimitive({
         el.append(svg)
         show()
         const unsubscribe = store.subscribe(show)
+        el.addEventListener("pointerdown", holdSelection, { signal })
         el.addEventListener("pointerdown", down, { signal })
         // On the document, because a pad that moves in the page loses its hold on the pointer.
         const { ownerDocument } = el

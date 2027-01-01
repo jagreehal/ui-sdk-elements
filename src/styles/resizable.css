@@ -22,6 +22,7 @@
   width: 1px;
   background: var(--ds-line);
   cursor: col-resize;
+  -webkit-user-select: none;
   user-select: none;
   transition: background-color 150ms;
 }

@@ -86,7 +86,11 @@ const hears = (page: Page, phrases: Array<string>, error = "") =>
     { phrases, error }
   )
 
-test("audio-player plays, seeks and changes the volume, by pointer and by key", async ({ galleryPage }, testInfo) => {
+test("audio-player plays, seeks and changes the volume, by pointer and by key", async ({
+  browserName,
+  galleryPage
+}, testInfo) => {
+  test.skip(browserName === "firefox" && process.platform === "linux", "Firefox plays nothing without a sound card")
   story.init(testInfo)
   story.given("a tune of sixteen seconds")
   await galleryPage.goto("audio-player")
@@ -450,13 +454,14 @@ test("voice selector names a voice that's listed later", async ({ galleryPage },
 test("voice selector picks a voice, and plays a sample without picking it", async ({ galleryPage }, testInfo) => {
   story.init(testInfo)
   const { demo, page } = galleryPage
-  // A voice that never finishes, so the test decides when it stops.
+  // A voice that never finishes, so the test decides when it stops. WebKit may make
+  // `speechSynthesis` anew, so its prototype holds the change.
   await page.addInitScript(() => {
-    speechSynthesis.speak = () => {
+    SpeechSynthesis.prototype.speak = () => {
       document.documentElement.dataset.voice = "speaking"
     }
 
-    speechSynthesis.cancel = () => {
+    SpeechSynthesis.prototype.cancel = () => {
       document.documentElement.dataset.voice = "quiet"
     }
   })

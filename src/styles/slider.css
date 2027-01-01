@@ -7,3 +7,22 @@
 [data-slot="slider"][data-disabled] {
   opacity: 0.5;
 }
+
+/* Before its elements load, it already takes the same room. */
+ui-slider:not(:defined) {
+  display: block;
+}
+
+ui-slider-value:not(:defined) {
+  font: 0.875rem var(--ds-font-mono);
+}
+
+ui-slider-control:not(:defined) {
+  display: block;
+  height: 1.5rem;
+}
+
+ui-slider[orientation="vertical"]:not(:defined) > ui-slider-control {
+  width: 1.5rem;
+  height: 8rem;
+}
