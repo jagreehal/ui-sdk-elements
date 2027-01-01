@@ -1,0 +1,78 @@
+[data-slot="alert-dialog-backdrop"] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--ds-scrim);
+  backdrop-filter: blur(2px);
+  transition: opacity 150ms;
+}
+
+[data-slot="alert-dialog-content"] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  box-sizing: border-box;
+  width: min(92vw, 25rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--ds-line);
+  border-radius: 1rem;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, -50%);
+  transition: opacity 150ms, scale 150ms;
+}
+
+:is([data-slot="alert-dialog-backdrop"], [data-slot="alert-dialog-content"]):is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+[data-slot="alert-dialog-content"]:is([data-starting-style], [data-ending-style]) {
+  scale: 0.96;
+}
+
+[data-slot="alert-dialog-media"] {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--ds-radius);
+  background: var(--ds-paper-2);
+  font-size: 1.125rem;
+}
+
+[data-slot="alert-dialog-media"][data-variant="danger"] {
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+[data-slot="alert-dialog-title"] {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+[data-slot="alert-dialog-description"] {
+  margin-top: 0.375rem;
+  color: var(--ds-ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+[data-slot="alert-dialog-footer"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-slot="alert-dialog-backdrop"], [data-slot="alert-dialog-content"]) {
+    transition: none;
+  }
+}

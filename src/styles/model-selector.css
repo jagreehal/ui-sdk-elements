@@ -1,0 +1,14 @@
+/* Model selector: a small `<ui-menu>` in a composer that picks one thing for the next message */
+
+[data-slot="model-selector"] button[data-slot="menu-trigger"] {
+  gap: 0.375rem;
+  height: 2rem;
+  max-width: 100%;
+  font-size: 0.8125rem;
+}
+
+[data-slot="model-selector"] [data-slot="menu-group"] + [data-slot="menu-group"] {
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--ds-line);
+}

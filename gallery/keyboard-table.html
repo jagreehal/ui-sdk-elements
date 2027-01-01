@@ -1,0 +1,27 @@
+<!-- Keyboard Table | Docs | A table of shortcuts, with key caps on one side and what they do on the other. -->
+<div style="display: grid; gap: 1.5rem; max-width: 32rem">
+  <div data-slot="keyboard-table">
+    <table aria-label="Photo viewer">
+      <thead>
+        <tr><th scope="col">Key</th><th scope="col">Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><kbd data-slot="kbd">Space</kbd></td><td>Starts or stops the slideshow.</td></tr>
+        <tr><td><kbd data-slot="kbd">→</kbd></td><td>Shows the next photo.</td></tr>
+        <tr><td><kbd data-slot="kbd-group"><kbd data-slot="kbd">Shift</kbd>+<kbd data-slot="kbd">→</kbd></kbd></td><td>Skips to the next album.</td></tr>
+        <tr><td><kbd data-slot="kbd-group"><kbd data-slot="kbd">Ctrl</kbd>+<kbd data-slot="kbd">+</kbd></kbd></td><td>Zooms in.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div data-slot="keyboard-table" data-size="compact">
+    <table aria-label="Marking photos">
+      <thead>
+        <tr><th scope="col">Key</th><th scope="col">Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><kbd data-slot="kbd">F</kbd></td><td>Adds the photo to your favourites.</td></tr>
+        <tr><td><kbd data-slot="kbd-group"><kbd data-slot="kbd">Ctrl</kbd>+<kbd data-slot="kbd">D</kbd></kbd></td><td>Makes a copy.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>

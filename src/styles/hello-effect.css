@@ -1,0 +1,46 @@
+/* Hello Effect: a path with `pathLength="1"`, drawn once in the text colour over `--hello-effect-duration` */
+
+[data-slot="hello-effect"] {
+  display: block;
+  height: 7rem;
+  max-width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The dash is longer than the path by its gap, so no dot shows before the pen lands. */
+[data-slot="hello-effect"] path {
+  stroke-dasharray: 1 2;
+  animation: hello-effect-draw var(--hello-effect-duration, 3.5s) ease-in-out both;
+}
+
+/* `inert` while the pen is down: nobody can see it yet, so nobody can reach it either. */
+[data-slot="hello-effect-message"] {
+  transition: opacity 500ms;
+}
+
+[data-slot="hello-effect-message"][inert] {
+  opacity: 0;
+}
+
+@keyframes hello-effect-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="hello-effect"] path {
+    animation: none;
+  }
+
+  [data-slot="hello-effect-message"] {
+    transition: none;
+  }
+}

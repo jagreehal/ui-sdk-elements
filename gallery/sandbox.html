@@ -1,0 +1,65 @@
+<!-- Sandbox | Docs | HTML, CSS and JavaScript to edit, with a live preview and its console. -->
+<ui-sandbox>
+  <ui-tabs default-value="code">
+    <ui-tabs-list aria-label="Sandbox">
+      <ui-tabs-tab value="code"><button type="button">Code</button></ui-tabs-tab>
+      <ui-tabs-tab value="preview"><button type="button">Preview</button></ui-tabs-tab>
+      <ui-tabs-tab value="console"><button type="button">Console <ui-sandbox-count></ui-sandbox-count></button></ui-tabs-tab>
+    </ui-tabs-list>
+    <ui-tabs-panel value="code" keep-mounted>
+      <ui-tabs default-value="index.html">
+        <ui-tabs-list aria-label="Files">
+          <ui-tabs-tab value="index.html"><button type="button">index.html</button></ui-tabs-tab>
+          <ui-tabs-tab value="styles.css"><button type="button">styles.css</button></ui-tabs-tab>
+          <ui-tabs-tab value="script.js"><button type="button">script.js</button></ui-tabs-tab>
+        </ui-tabs-list>
+        <ui-tabs-panel value="index.html" keep-mounted>
+          <ui-code-editor><textarea name="index.html" aria-label="index.html" rows="10">
+<!doctype html>
+<link rel="stylesheet" href="styles.css">
+<main>
+  <h1>Fog signal</h1>
+  <p>Sound it for a boat you can't see.</p>
+  <button id="horn">Sound the horn</button>
+  <p id="count">Not sounded yet</p>
+</main>
+<script src="script.js"></script></textarea></ui-code-editor>
+        </ui-tabs-panel>
+        <ui-tabs-panel value="styles.css" keep-mounted>
+          <ui-code-editor><textarea name="styles.css" aria-label="styles.css" rows="10">
+body {
+  display: grid;
+  place-items: center;
+  font-family: system-ui;
+  text-align: center;
+}
+
+button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: #b45309;
+  color: white;
+  font: inherit;
+}</textarea></ui-code-editor>
+        </ui-tabs-panel>
+        <ui-tabs-panel value="script.js" keep-mounted>
+          <ui-code-editor><textarea name="script.js" aria-label="script.js" rows="10">
+let sounded = 0
+
+document.querySelector("#horn").onclick = () => {
+  sounded += 1
+  document.querySelector("#count").textContent = "Sounded " + sounded + " times"
+  console.log("Horn", sounded)
+}
+
+console.log("Fog signal ready")</textarea></ui-code-editor>
+        </ui-tabs-panel>
+      </ui-tabs>
+    </ui-tabs-panel>
+    <ui-tabs-panel value="preview" keep-mounted><ui-sandbox-preview aria-label="Preview"></ui-sandbox-preview></ui-tabs-panel>
+    <ui-tabs-panel value="console" keep-mounted>
+      <ui-sandbox-console aria-label="Console"><p>Nothing logged yet.</p></ui-sandbox-console>
+    </ui-tabs-panel>
+  </ui-tabs>
+</ui-sandbox>

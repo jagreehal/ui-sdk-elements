@@ -1,0 +1,27 @@
+/* Segmented control: `data-variant="underline"` */
+
+[data-slot="segmented-control"][data-variant="underline"] {
+  padding: 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: none;
+}
+
+[data-slot="segmented-control"][data-variant="underline"] [data-slot="segmented-control-indicator"] {
+  height: 2px;
+  border-radius: 0;
+  background: var(--ds-accent);
+  box-shadow: none;
+  translate: 0 calc(var(--segmented-control-indicator-height) - 1px);
+}
+
+[data-slot="segmented-control-item"][data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="segmented-control-indicator"] {
+    transition: none;
+  }
+}

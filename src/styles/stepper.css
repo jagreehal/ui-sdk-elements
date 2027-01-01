@@ -1,0 +1,202 @@
+[data-slot="stepper"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+[data-slot="stepper"][data-orientation="vertical"] {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+[data-slot="stepper-list"] {
+  display: flex;
+  gap: 0.5rem;
+}
+
+[data-slot="stepper-list"][data-orientation="vertical"] {
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+[data-slot="stepper-item"] {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+[data-slot="stepper-item"]:last-child {
+  flex: none;
+}
+
+[data-slot="stepper-item"][data-orientation="vertical"] {
+  flex: none;
+  flex-wrap: wrap;
+}
+
+button[data-slot="stepper-trigger"] {
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button[data-slot="stepper-trigger"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+button[data-slot="stepper-trigger"][data-disabled] {
+  cursor: default;
+}
+
+[data-slot="stepper-indicator"] {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--ds-line);
+  border-radius: 999px;
+  background: var(--ds-paper-2);
+  color: var(--ds-ink-soft);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 150ms;
+}
+
+[data-slot="stepper-indicator"]:is([data-current], [data-complete]) {
+  border-color: var(--ds-accent);
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+}
+
+/* The check takes the number's place. */
+[data-slot="stepper-indicator"][data-complete] {
+  font-size: 0;
+}
+
+[data-slot="stepper-indicator"][data-complete] > svg[data-icon] {
+  display: none;
+}
+
+[data-slot="stepper-indicator"][data-complete]::before {
+  content: "✓" / "";
+  font-size: 0.875rem;
+}
+
+[data-slot="stepper-indicator"] > svg[data-icon] {
+  width: 1rem;
+  height: 1rem;
+}
+
+[data-slot="stepper-title"] {
+  overflow-wrap: break-word;
+  font-weight: 500;
+}
+
+[data-slot="stepper-title"][data-upcoming] {
+  color: var(--ds-ink-soft);
+}
+
+[data-slot="stepper-description"] {
+  color: var(--ds-ink-soft);
+  font-size: 0.75rem;
+}
+
+[data-slot="stepper-separator"] {
+  flex: 1;
+  min-width: 0.75rem;
+  height: 2px;
+  background: var(--ds-line);
+}
+
+[data-slot="stepper-separator"][data-complete] {
+  background: var(--ds-accent);
+}
+
+[data-slot="stepper-separator"][data-orientation="vertical"] {
+  flex: none;
+  width: 2px;
+  min-width: 0;
+  height: 1.5rem;
+  margin-inline: calc(1rem - 1px) 100%;
+}
+
+[data-slot="stepper-panel"] {
+  padding: 1rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  font-size: 0.875rem;
+}
+
+[data-slot="stepper-panel"][data-orientation="vertical"],
+[data-slot="stepper"][data-orientation="vertical"] > [data-slot="stepper-panel"] {
+  padding: 0.375rem 0;
+  border: 0;
+}
+
+[data-slot="stepper-actions"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-slot="stepper-actions"] > output {
+  margin-inline-end: auto;
+  color: var(--ds-ink-soft);
+  font-size: 0.875rem;
+}
+
+:is(button[data-slot="stepper-previous"], button[data-slot="stepper-next"]) {
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button[data-slot="stepper-next"] {
+  border-color: var(--ds-accent);
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+}
+
+:is(button[data-slot="stepper-previous"], button[data-slot="stepper-next"]):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+:is(button[data-slot="stepper-previous"], button[data-slot="stepper-next"])[data-disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 639px) {
+  [data-slot="stepper-list"][data-orientation="horizontal"],
+  [data-slot="stepper-item"][data-orientation="horizontal"] {
+    gap: 0.25rem;
+  }
+
+  [data-slot="stepper-separator"][data-orientation="horizontal"] {
+    min-width: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="stepper-indicator"] {
+    transition: none;
+  }
+}

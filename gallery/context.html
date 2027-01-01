@@ -1,0 +1,52 @@
+<!-- Context | AI | How full a chat's context window is, on a button that opens the token counts and warns near the limit. -->
+<div style="display: grid; justify-items: center; gap: 1rem">
+  <div data-slot="context">
+    <ui-popover open-on-hover>
+      <ui-popover-trigger><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" /><path d="M21.21 15.89A10 10 0 1 1 8 2.83" /></svg><span id="percent">8% of context used</span></button></ui-popover-trigger>
+      <ui-popover-content hidden>
+        <ui-popover-title>Context window</ui-popover-title>
+        <ui-progress value="8" aria-label="Context used"><ui-progress-track><ui-progress-indicator></ui-progress-indicator></ui-progress-track></ui-progress>
+        <dl>
+          <div><dt>Instructions</dt><dd id="instructions">3,200</dd></div>
+          <div><dt>Messages</dt><dd id="messages">6,840</dd></div>
+          <div><dt>Files</dt><dd id="files">0</dd></div>
+          <div><dt>Total</dt><dd id="total">10,040 of 128,000</dd></div>
+        </dl>
+      </ui-popover-content>
+    </ui-popover>
+  </div>
+  <div style="display: flex; gap: 0.5rem">
+    <ui-button><button id="attach" type="button" data-size="sm">Attach a file</button></ui-button>
+    <ui-button><button id="compact" type="button" data-size="sm">Compact</button></ui-button>
+  </div>
+  <output id="note">Attach a few files to fill the window.</output>
+</div>
+<script type="module">
+  const $ = (id) => document.querySelector(`#${id}`)
+  const limit = 128_000
+  const file = 34_000
+  const tokens = { instructions: 3200, messages: 6840, files: 0 }
+  const show = (count) => count.toLocaleString("en")
+  const total = () => tokens.instructions + tokens.messages + tokens.files
+  const draw = (words) => {
+    // Rounded down, so 100% means full.
+    const percent = Math.floor((100 * total()) / limit)
+    const full = percent >= 80
+    document.querySelector("[data-slot=context]").toggleAttribute("data-full", full)
+    document.querySelector("ui-progress").setAttribute("value", percent)
+    $("percent").textContent = `${percent}% of context used${full ? ", nearly full" : ""}`
+    for (const [name, count] of Object.entries(tokens)) $(name).textContent = show(count)
+    $("total").textContent = `${show(total())} of ${show(limit)}`
+    $("note").textContent = words
+  }
+  $("attach").addEventListener("click", () => {
+    // Refused: the file doesn't fit in what's left.
+    if (total() + file > limit) return draw("That file won't fit. Compact the chat first.")
+    tokens.files += file
+    draw("Attached a file of 34,000 tokens.")
+  })
+  $("compact").addEventListener("click", () => {
+    Object.assign(tokens, { messages: 1900, files: 0 })
+    draw("Compacted: a summary stands in for the chat and its files.")
+  })
+</script>

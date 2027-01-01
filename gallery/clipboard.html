@@ -1,0 +1,25 @@
+<!-- Clipboard | Buttons | Text with a button that copies it, and says whether that worked. -->
+<div data-demo="clipboard" style="display: grid; gap: 0.75rem; max-width: 24rem">
+  <ui-clipboard>
+    <label for="invite-link">Invite link</label>
+    <div data-slot="clipboard-row">
+      <ui-clipboard-value><input id="invite-link" type="text" readonly value="https://example.com/crew/join/north-bay" /></ui-clipboard-value>
+      <ui-clipboard-button>
+        <ui-button><button type="button" aria-label="Copy invite link">
+          <svg data-icon data-show="idle" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><svg data-icon data-show="copied" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><svg data-icon data-show="failed" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          <span data-show="idle failed">Copy</span><span data-show="copied">Copied</span>
+        </button></ui-button>
+      </ui-clipboard-button>
+    </div>
+    <ui-clipboard-status></ui-clipboard-status>
+  </ui-clipboard>
+  <output>Anyone with the link can join the crew.</output>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=clipboard]")
+  let copies = 0
+  demo.querySelector("ui-clipboard").addEventListener("copied", () => {
+    copies += 1
+    demo.querySelector("output").textContent = copies === 1 ? "Copied once." : `Copied ${copies} times.`
+  })
+</script>

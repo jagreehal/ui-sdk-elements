@@ -1,0 +1,32 @@
+<!-- 3D Card | Effects | A card that tilts toward the pointer while its layers rise to depths you set. -->
+<ui-card-3d style="padding: 1.5rem 0">
+  <article data-slot="card-3d-body">
+    <h2 data-slot="card-3d-item" style="--card-3d-depth: 40px; font-size: 1.125rem">Dawn over Tern Bay</h2>
+    <p data-slot="card-3d-item" style="--card-3d-depth: 50px">A small boat, a flask of tea and the first light of the year.</p>
+    <svg data-slot="card-3d-item" style="--card-3d-depth: 80px; border-radius: 0.5rem" viewBox="0 0 320 160" role="img" aria-label="The sun rising behind hills over a calm bay">
+      <rect width="320" height="160" fill="#fda4af" />
+      <rect width="320" height="60" fill="#fbbf24" fill-opacity="0.45" />
+      <circle cx="210" cy="92" r="30" fill="#fff7ed" />
+      <path d="M0 98L50 58L92 88L140 46L196 100L250 72L320 104V160H0Z" fill="#9f1239" fill-opacity="0.7" />
+      <rect y="104" width="320" height="56" fill="#4c1d95" />
+      <path d="M184 114H238M174 126H248M192 138H230" stroke="#fed7aa" stroke-width="3" stroke-linecap="round" />
+    </svg>
+    <div data-slot="card-3d-item" style="--card-3d-depth: 60px; display: flex; justify-content: space-between">
+      <ui-button><button data-variant="ghost" id="seat-cancel">Cancel</button></ui-button>
+      <ui-button><button data-variant="solid" id="seat-reserve">Reserve a seat</button></ui-button>
+    </div>
+    <output id="seat-note">No seats reserved yet.</output>
+  </article>
+</ui-card-3d>
+<script type="module">
+  const note = document.getElementById("seat-note")
+  let seats = 0
+  document.getElementById("seat-reserve").addEventListener("click", () => {
+    if (seats === 2) note.textContent = "2 seats each, so that's your lot."
+    else note.textContent = ++seats === 1 ? "1 seat reserved." : "2 seats reserved."
+  })
+  document.getElementById("seat-cancel").addEventListener("click", () => {
+    seats = 0
+    note.textContent = "No seats reserved yet."
+  })
+</script>

@@ -1,0 +1,29 @@
+/* Skip nav: `<a data-slot="skip-nav" href="#content">` first in the page, and `<main id="content" tabindex="-1">` */
+
+a[data-slot="skip-nav"][href] {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 50;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--ds-radius);
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+[data-slot="skip-nav"]:focus {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+a[data-slot="skip-nav"][href]:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

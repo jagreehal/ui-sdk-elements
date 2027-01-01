@@ -1,0 +1,34 @@
+<!-- Alert | Feedback | A callout beside the content it is about, with an icon, a title and a way to act on it. -->
+<div data-demo="alert" style="display: grid; gap: 0.75rem; max-width: 30rem">
+  <div data-slot="alert" role="status">
+    <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+    <p data-slot="alert-title">Backups run every night</p>
+    <p data-slot="alert-description">The next one starts at 02:00. You can keep working while it runs.</p>
+  </div>
+  <div data-slot="alert" data-variant="danger" role="alert">
+    <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg>
+    <p data-slot="alert-title">Last night's backup failed</p>
+    <p data-slot="alert-description">The drive was disconnected. Plug it in, then try again.</p>
+    <div data-slot="alert-action"><ui-button><button type="button" data-size="sm">Retry</button></ui-button></div>
+  </div>
+  <template>
+    <div data-slot="alert" role="alert">
+      <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg>
+      <p data-slot="alert-title">Backup saved</p>
+      <p data-slot="alert-description">312 files are safe on the drive.</p>
+      <div data-slot="alert-action"><ui-button><button type="button" data-variant="ghost" data-size="sm">Undo</button></ui-button></div>
+    </div>
+  </template>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=alert]")
+  const failed = demo.querySelector("[role=alert]")
+  const saved = demo.querySelector("template").content.firstElementChild
+  // Replaced, not hidden, so screen readers hear each alert as it appears.
+  const swap = (from, to) => {
+    from.replaceWith(to)
+    to.querySelector("button").focus()
+  }
+  failed.querySelector("button").addEventListener("click", () => swap(failed, saved))
+  saved.querySelector("button").addEventListener("click", () => swap(saved, failed))
+</script>

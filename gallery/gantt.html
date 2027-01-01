@@ -1,0 +1,45 @@
+<!-- Gantt | Data | A timeline of tasks people drag to reschedule and stretch to resize, by pointer or keyboard. -->
+<ui-toggle-group id="plan-zoom" default-value="8" deselectable="false" aria-label="Zoom" style="margin-bottom: 0.75rem">
+  <ui-toggle value="28"><button>Day</button></ui-toggle>
+  <ui-toggle value="8"><button>Month</button></ui-toggle>
+  <ui-toggle value="4"><button>Quarter</button></ui-toggle>
+</ui-toggle-group>
+<ui-gantt aria-label="Release plan" from="2026-03-01" to="2026-06-14" day-width="8" locale="en-GB">
+  <ui-gantt-task value="design" start="2026-03-05" end="2026-03-20" status="done">Design</ui-gantt-task>
+  <ui-gantt-task value="build" start="2026-03-23" end="2026-04-24" status="active">Build</ui-gantt-task>
+  <ui-gantt-task value="copy" start="2026-04-01" end="2026-04-18" status="active">Help pages</ui-gantt-task>
+  <ui-gantt-task value="test" start="2026-04-27" end="2026-05-15" status="planned">Beta test</ui-gantt-task>
+  <ui-gantt-task value="launch" start="2026-05-18" end="2026-05-24" status="planned">Launch week</ui-gantt-task>
+  <ui-gantt-marker day="2026-04-08"><span>Today</span></ui-gantt-marker>
+  <ui-gantt-marker day="2026-05-18"><span>Conference</span></ui-gantt-marker>
+</ui-gantt>
+<p><output id="plan-note">Build waits for Design, Beta test for Build, and Launch week for Beta test.</output></p>
+<script type="module">
+  const gantt = document.querySelector("ui-gantt")
+  const waitsFor = { build: "design", test: "build", launch: "test" }
+  const names = { design: "Design", build: "Build", copy: "Help pages", test: "Beta test", launch: "Launch week" }
+  const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
+  const short = (date) => day.format(Date.parse(date))
+  const dates = (task) => {
+    const el = gantt.querySelector(`ui-gantt-task[value=${task}]`)
+    return el && { start: el.getAttribute("start"), end: el.getAttribute("end") }
+  }
+
+  gantt.addEventListener("taskchange", (event) => {
+    const { task, start, end } = event.detail.value
+    const before = waitsFor[task]
+    const after = Object.keys(waitsFor).find((other) => waitsFor[other] === task)
+    let note = `${names[task]} runs ${short(start)} to ${short(end)}.`
+    if (dates(before) && start <= dates(before).end) {
+      event.preventDefault()
+      note = `${names[task]} waits for ${names[before]}, which ends on ${short(dates(before).end)}, so it stayed.`
+    } else if (dates(after) && end >= dates(after).start) {
+      event.preventDefault()
+      note = `${names[after]} starts on ${short(dates(after).start)} and waits for ${names[task]}, so it stayed.`
+    }
+    document.querySelector("#plan-note").textContent = note
+  })
+  document.querySelector("#plan-zoom").addEventListener("valuechange", (event) => {
+    gantt.setAttribute("day-width", event.detail.value)
+  })
+</script>

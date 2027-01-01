@@ -1,0 +1,61 @@
+[data-slot="avatar"],
+[data-slot="avatar-count"] {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  user-select: none;
+}
+
+[data-slot="avatar"][data-size="lg"] {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1rem;
+}
+
+[data-slot="avatar-image"] {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+[data-slot="avatar-fallback"],
+[data-slot="avatar-count"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ds-paper-2);
+  color: var(--ds-ink-soft);
+}
+
+[data-slot="avatar-fallback"] {
+  width: 100%;
+}
+
+[data-slot="avatar-badge"] {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  width: 27%;
+  height: 27%;
+  border-radius: 50%;
+  background: var(--ds-ok);
+  box-shadow: 0 0 0 2px var(--ds-surface);
+}
+
+[data-slot="avatar-group"] {
+  display: flex;
+}
+
+[data-slot="avatar-group"] > * {
+  box-shadow: 0 0 0 2px var(--ds-surface);
+}
+
+[data-slot="avatar-group"] > * + * {
+  margin-inline-start: -0.5rem;
+}

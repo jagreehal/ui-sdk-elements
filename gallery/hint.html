@@ -1,0 +1,35 @@
+<!-- Hint | Feedback | A one-line note with an arrow that describes a control at once, on hover or focus. -->
+<div data-demo="hint" style="display: grid; justify-items: center; gap: 1rem">
+  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+    <span data-slot="hint">
+      <ui-tooltip delay="0" type="description">
+        <ui-tooltip-trigger><ui-button><button type="button">Add a title</button></ui-button></ui-tooltip-trigger>
+        <ui-tooltip-content side="bottom" side-offset="8">Readers see the title first, in their feed and in search. Keep it under ten words.<ui-tooltip-arrow></ui-tooltip-arrow></ui-tooltip-content>
+      </ui-tooltip>
+    </span>
+    <span data-slot="hint">
+      <ui-tooltip delay="0" type="description" close-on-press="false">
+        <ui-tooltip-trigger><ui-button><button type="button" data-variant="solid">Publish</button></ui-button></ui-tooltip-trigger>
+        <ui-tooltip-content side-offset="8"><span>It needs a title first.</span><ui-tooltip-arrow></ui-tooltip-arrow></ui-tooltip-content>
+      </ui-tooltip>
+    </span>
+  </div>
+  <output>Draft: no title yet</output>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=hint]")
+  const status = demo.querySelector("output")
+  const [title, publish] = demo.querySelectorAll("button")
+  const hint = publish.closest("ui-tooltip")
+  let titled = false
+  title.addEventListener("click", () => {
+    titled = true
+    hint.querySelector("ui-tooltip-content span").textContent = "Everyone can read it."
+    status.textContent = "Draft: Notes from the pier"
+  })
+  publish.addEventListener("click", () => {
+    // Refused without a title: the hint opens to say why.
+    hint.open = !titled
+    if (titled) status.textContent = "Published."
+  })
+</script>

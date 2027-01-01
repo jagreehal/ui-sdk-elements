@@ -1,0 +1,45 @@
+[data-slot="action-bar"] {
+  position: fixed;
+  inset: auto 0 max(1rem, env(safe-area-inset-bottom));
+  z-index: 50;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(100vw - 1rem);
+  margin: 0 auto;
+  padding: 0.375rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 0.875rem;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.35);
+  transition: opacity 200ms ease-out, translate 200ms ease-out;
+}
+
+@starting-style {
+  [data-slot="action-bar"]:popover-open {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+[data-slot="action-bar"] > [data-slot="toolbar"] {
+  gap: 0.375rem;
+}
+
+[data-slot="action-bar-label"] {
+  padding-inline: 0.5rem 0.25rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot="action-bar"] button[data-slot="button"][data-size="icon-sm"] {
+  width: 2rem;
+  height: 2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="action-bar"] {
+    transition: none;
+  }
+}

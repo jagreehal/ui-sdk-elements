@@ -1,0 +1,72 @@
+<!-- Context Menu | Menus | A menu of actions at the pointer, opened by a right-click, a long press or the menu key. -->
+<div id="files" style="display: grid; gap: 0.5rem; max-width: 20rem">
+  <ui-menu data-file="Tide table.pdf">
+    <ui-menu-context-trigger tabindex="0" role="group" aria-label="Tide table.pdf"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg> Tide table.pdf</ui-menu-context-trigger>
+    <ui-menu-content hidden>
+      <ui-menu-item value="rename">Rename</ui-menu-item>
+      <ui-menu-checkbox-item value="star" default-checked><ui-menu-item-indicator><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></ui-menu-item-indicator>Starred</ui-menu-checkbox-item>
+      <ui-menu-sub>
+        <ui-menu-sub-trigger>Send to <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></ui-menu-sub-trigger>
+        <ui-menu-sub-content hidden>
+          <ui-menu-item value="send to phone">Phone</ui-menu-item>
+          <ui-menu-item value="send to plotter">Chart plotter</ui-menu-item>
+        </ui-menu-sub-content>
+      </ui-menu-sub>
+      <ui-menu-separator></ui-menu-separator>
+      <ui-menu-radio-group default-value="read">
+        <ui-menu-group-label>Crew can</ui-menu-group-label>
+        <ui-menu-radio-item value="read"><ui-menu-item-indicator></ui-menu-item-indicator>Read</ui-menu-radio-item>
+        <ui-menu-radio-item value="write"><ui-menu-item-indicator></ui-menu-item-indicator>Read and write</ui-menu-radio-item>
+      </ui-menu-radio-group>
+      <ui-menu-separator></ui-menu-separator>
+      <ui-menu-item value="delete" destructive>Delete</ui-menu-item>
+    </ui-menu-content>
+  </ui-menu>
+  <ui-menu data-file="Old route.gpx">
+    <ui-menu-context-trigger tabindex="0" role="group" aria-label="Old route.gpx"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg> Old route.gpx</ui-menu-context-trigger>
+    <ui-menu-content hidden>
+      <ui-menu-item value="rename">Rename</ui-menu-item>
+      <ui-menu-checkbox-item value="star"><ui-menu-item-indicator><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></ui-menu-item-indicator>Starred</ui-menu-checkbox-item>
+      <ui-menu-sub>
+        <ui-menu-sub-trigger>Send to <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></ui-menu-sub-trigger>
+        <ui-menu-sub-content hidden>
+          <ui-menu-item value="send to phone">Phone</ui-menu-item>
+          <ui-menu-item value="send to plotter">Chart plotter</ui-menu-item>
+        </ui-menu-sub-content>
+      </ui-menu-sub>
+      <ui-menu-separator></ui-menu-separator>
+      <ui-menu-radio-group default-value="write">
+        <ui-menu-group-label>Crew can</ui-menu-group-label>
+        <ui-menu-radio-item value="read"><ui-menu-item-indicator></ui-menu-item-indicator>Read</ui-menu-radio-item>
+        <ui-menu-radio-item value="write"><ui-menu-item-indicator></ui-menu-item-indicator>Read and write</ui-menu-radio-item>
+      </ui-menu-radio-group>
+      <ui-menu-separator></ui-menu-separator>
+      <ui-menu-item value="delete" destructive>Delete</ui-menu-item>
+    </ui-menu-content>
+  </ui-menu>
+</div>
+<p><output id="note">Right-click a file, or press the menu key on it.</output></p>
+<script type="module">
+  const note = document.querySelector("#note")
+  for (const menu of document.querySelectorAll("#files > ui-menu")) {
+    const { file } = menu.dataset
+    const group = menu.querySelector("ui-menu-radio-group")
+    let access = group.getAttribute("default-value")
+    menu.addEventListener("action", (event) => {
+      const { value } = event.detail
+      if (value !== "delete") note.textContent = `Chose ${value} for ${file}.`
+      else if (access === "read") note.textContent = `${file} is read-only. Let people write to it first.`
+      else {
+        note.textContent = `Deleted ${file}.`
+        menu.remove()
+      }
+    })
+    menu.querySelector("ui-menu-checkbox-item").addEventListener("checkedchange", (event) => {
+      note.textContent = `${event.detail.value ? "Starred" : "Unstarred"} ${file}.`
+    })
+    group.addEventListener("valuechange", (event) => {
+      access = event.detail.value
+      note.textContent = `${file} is ${access === "read" ? "read-only" : "writable"}.`
+    })
+  }
+</script>

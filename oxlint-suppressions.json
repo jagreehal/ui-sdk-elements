@@ -1,0 +1,1077 @@
+{
+  "examples/acme-cdn/entries/acme-badge.ts": {
+    "curly": {
+      "count": 1
+    }
+  },
+  "examples/pulse/clock.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 6
+    },
+    "curly": {
+      "count": 1
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 2
+    }
+  },
+  "examples/pulse/edit.ts": {
+    "anti-slop/no-array-filter-map": {
+      "count": 2
+    },
+    "anti-slop/require-readable-spacing": {
+      "count": 29
+    },
+    "curly": {
+      "count": 18
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 3
+    },
+    "max-params": {
+      "count": 2
+    },
+    "typescript/array-type": {
+      "count": 15
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 11
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 12
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 4
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 12
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    },
+    "unicorn/prefer-array-find": {
+      "count": 1
+    }
+  },
+  "examples/pulse/engine.ts": {
+    "anti-slop/no-exposed-mutable-field": {
+      "count": 4
+    },
+    "anti-slop/require-readable-spacing": {
+      "count": 7
+    },
+    "curly": {
+      "count": 3
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 3
+    },
+    "typescript/array-type": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 6
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    }
+  },
+  "examples/pulse/export.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 13
+    },
+    "curly": {
+      "count": 9
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 2
+    },
+    "typescript/no-misused-spread": {
+      "count": 1
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 3
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 3
+    },
+    "unicorn/numeric-separators-style": {
+      "count": 2
+    }
+  },
+  "examples/pulse/genres.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 1
+    }
+  },
+  "examples/pulse/instruments.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 8
+    },
+    "curly": {
+      "count": 2
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 2
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 3
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 2
+    },
+    "unicorn/numeric-separators-style": {
+      "count": 6
+    },
+    "unicorn/prefer-string-replace-all": {
+      "count": 1
+    }
+  },
+  "examples/pulse/link.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 10
+    },
+    "curly": {
+      "count": 5
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 2
+    },
+    "typescript/array-type": {
+      "count": 2
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 2
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 2
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 1
+    },
+    "unicorn/prefer-number-properties": {
+      "count": 2
+    }
+  },
+  "examples/pulse/main.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 62
+    },
+    "complexity": {
+      "count": 1
+    },
+    "curly": {
+      "count": 43
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 5
+    },
+    "typescript/array-type": {
+      "count": 9
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 17
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 13
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 7
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    },
+    "unicorn/prefer-top-level-await": {
+      "count": 1
+    }
+  },
+  "examples/pulse/markup.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 4
+    },
+    "max-params": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 3
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 4
+    }
+  },
+  "examples/pulse/measure.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 7
+    },
+    "curly": {
+      "count": 2
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 2
+    },
+    "typescript/array-type": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    }
+  },
+  "examples/pulse/percussion.ts": {
+    "import/consistent-type-specifier-style": {
+      "count": 1
+    }
+  },
+  "examples/pulse/recipes.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 3
+    },
+    "typescript/array-type": {
+      "count": 5
+    }
+  },
+  "examples/pulse/scope.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 10
+    },
+    "complexity": {
+      "count": 1
+    },
+    "curly": {
+      "count": 4
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 3
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    }
+  },
+  "examples/pulse/score.test.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 12
+    },
+    "curly": {
+      "count": 4
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "typescript/no-floating-promises": {
+      "count": 28
+    },
+    "typescript/no-inferrable-types": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 43
+    },
+    "unicorn/consistent-assert": {
+      "count": 4
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 2
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    }
+  },
+  "examples/pulse/score.ts": {
+    "anti-slop/no-array-filter-map": {
+      "count": 1
+    },
+    "anti-slop/require-readable-spacing": {
+      "count": 116
+    },
+    "complexity": {
+      "count": 3
+    },
+    "curly": {
+      "count": 62
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 6
+    },
+    "no-nested-ternary": {
+      "count": 7
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 2
+    },
+    "typescript/array-type": {
+      "count": 32
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 18
+    },
+    "typescript/no-misused-spread": {
+      "count": 3
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 24
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 5
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 22
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 4
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 3
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    },
+    "unicorn/prefer-includes": {
+      "count": 1
+    },
+    "unicorn/prefer-string-replace-all": {
+      "count": 3
+    }
+  },
+  "examples/pulse/synth.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 77
+    },
+    "complexity": {
+      "count": 3
+    },
+    "curly": {
+      "count": 31
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 3
+    },
+    "max-params": {
+      "count": 7
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 6
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 5
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 10
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 6
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 4
+    },
+    "unicorn/numeric-separators-style": {
+      "count": 1
+    }
+  },
+  "examples/pulse/webmcp.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 6
+    },
+    "curly": {
+      "count": 1
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 2
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 2
+    },
+    "typescript/no-unnecessary-boolean-literal-compare": {
+      "count": 2
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 2
+    },
+    "typescript/no-unnecessary-type-conversion": {
+      "count": 2
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 1
+    }
+  },
+  "examples/studio/main.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 7
+    },
+    "curly": {
+      "count": 6
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 4
+    },
+    "typescript/no-misused-promises": {
+      "count": 1
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 2
+    },
+    "typescript/no-unnecessary-type-parameters": {
+      "count": 2
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 3
+    },
+    "unicorn/prefer-number-properties": {
+      "count": 1
+    },
+    "unicorn/prefer-top-level-await": {
+      "count": 1
+    }
+  },
+  "examples/studio/tokens.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 8
+    },
+    "complexity": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 2
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 1
+    },
+    "unicorn/prefer-number-properties": {
+      "count": 1
+    }
+  },
+  "playwright.config.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 2
+    },
+    "unicorn/numeric-separators-style": {
+      "count": 1
+    }
+  },
+  "scripts/pulse-loudness.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 5
+    },
+    "typescript/array-type": {
+      "count": 1
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 2
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    }
+  },
+  "src/agent.js": {
+    "anti-slop/require-readable-spacing": {
+      "count": 11
+    },
+    "curly": {
+      "count": 4
+    },
+    "import/no-duplicates": {
+      "count": 1
+    },
+    "typescript/no-floating-promises": {
+      "count": 1
+    },
+    "typescript/no-misused-promises": {
+      "count": 2
+    },
+    "unicorn/prefer-top-level-await": {
+      "count": 1
+    }
+  },
+  "src/catalog.ts": {
+    "import/consistent-type-specifier-style": {
+      "count": 1
+    }
+  },
+  "src/cdn-zod-stub.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 1
+    },
+    "prefer-arrow-callback": {
+      "count": 1
+    },
+    "typescript/no-explicit-any": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 1
+    },
+    "typescript/no-unsafe-return": {
+      "count": 2
+    }
+  },
+  "src/components/step-grid.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 19
+    },
+    "curly": {
+      "count": 8
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 2
+    },
+    "max-params": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 10
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "typescript/no-misused-spread": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 1
+    },
+    "unicorn/prefer-string-replace-all": {
+      "count": 2
+    }
+  },
+  "src/create-loader.test.ts": {
+    "typescript/no-floating-promises": {
+      "count": 2
+    }
+  },
+  "src/create-loader.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 18
+    },
+    "curly": {
+      "count": 10
+    },
+    "no-console": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 7
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 1
+    },
+    "typescript/use-unknown-in-catch-callback-variable": {
+      "count": 1
+    }
+  },
+  "src/generate.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 7
+    },
+    "curly": {
+      "count": 1
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "typescript/no-deprecated": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 2
+    }
+  },
+  "src/loader.ts": {
+    "curly": {
+      "count": 2
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 1
+    }
+  },
+  "src/main.js": {
+    "anti-slop/require-readable-spacing": {
+      "count": 3
+    },
+    "curly": {
+      "count": 7
+    }
+  },
+  "src/model.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 2
+    }
+  },
+  "src/ollama.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 2
+    },
+    "curly": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 2
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 1
+    }
+  },
+  "src/render-spec.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 2
+    }
+  },
+  "src/runtime.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 11
+    },
+    "complexity": {
+      "count": 1
+    },
+    "curly": {
+      "count": 7
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 3
+    },
+    "no-console": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 5
+    }
+  },
+  "src/spec-html.test.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 5
+    },
+    "curly": {
+      "count": 2
+    },
+    "no-script-url": {
+      "count": 3
+    },
+    "typescript/no-floating-promises": {
+      "count": 6
+    }
+  },
+  "src/spec-html.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 32
+    },
+    "complexity": {
+      "count": 1
+    },
+    "curly": {
+      "count": 10
+    },
+    "import/consistent-type-specifier-style": {
+      "count": 2
+    },
+    "max-params": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 8
+    },
+    "typescript/no-base-to-string": {
+      "count": 3
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 2
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 3
+    },
+    "typescript/no-unsafe-type-assertion": {
+      "count": 2
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 18
+    },
+    "unicorn/no-array-callback-reference": {
+      "count": 1
+    },
+    "unicorn/prefer-string-raw": {
+      "count": 1
+    },
+    "unicorn/prefer-string-replace-all": {
+      "count": 2
+    }
+  },
+  "src/vite.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 11
+    },
+    "curly": {
+      "count": 5
+    },
+    "typescript/array-type": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 3
+    },
+    "unicorn/prefer-import-meta-properties": {
+      "count": 1
+    }
+  },
+  "tests/components/AgentBridge.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 5
+    },
+    "typescript/array-type": {
+      "count": 7
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 2
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 1
+    }
+  },
+  "tests/components/StepGrid.ts": {
+    "typescript/explicit-module-boundary-types": {
+      "count": 5
+    }
+  },
+  "tests/components/WebMcp.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 15
+    },
+    "curly": {
+      "count": 2
+    },
+    "typescript/array-type": {
+      "count": 11
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 1
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 3
+    },
+    "typescript/no-unnecessary-type-conversion": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 7
+    },
+    "typescript/require-await": {
+      "count": 2
+    },
+    "unicorn/consistent-function-scoping": {
+      "count": 1
+    }
+  },
+  "tests/fixtures.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 1
+    },
+    "typescript/no-invalid-void-type": {
+      "count": 1
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 1
+    }
+  },
+  "tests/generated-page.story.spec.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 1
+    },
+    "curly": {
+      "count": 1
+    }
+  },
+  "tests/pages/AcmePage.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 3
+    },
+    "curly": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 8
+    }
+  },
+  "tests/pages/GeneratedPage.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 3
+    },
+    "curly": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 17
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 1
+    }
+  },
+  "tests/pages/LandingPage.ts": {
+    "typescript/explicit-module-boundary-types": {
+      "count": 5
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    }
+  },
+  "tests/pages/PulsePage.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 4
+    },
+    "typescript/array-type": {
+      "count": 1
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 31
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 2
+    }
+  },
+  "tests/pages/ShowcasePage.ts": {
+    "anti-slop/no-array-filter-map": {
+      "count": 1
+    },
+    "anti-slop/require-readable-spacing": {
+      "count": 5
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 11
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 17
+    }
+  },
+  "tests/pages/StudioPage.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 2
+    },
+    "typescript/explicit-module-boundary-types": {
+      "count": 18
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 7
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 4
+    }
+  },
+  "tests/pulse.story.spec.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 7
+    },
+    "curly": {
+      "count": 5
+    },
+    "typescript/array-type": {
+      "count": 2
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 1
+    },
+    "unicorn/numeric-separators-style": {
+      "count": 2
+    }
+  },
+  "tests/site.story.spec.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 4
+    }
+  },
+  "tests/studio.story.spec.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 3
+    },
+    "curly": {
+      "count": 1
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 1
+    }
+  },
+  "tests/webmcp.story.spec.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 7
+    },
+    "curly": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 1
+    }
+  },
+  "vite-plugin-generate.ts": {
+    "anti-slop/require-readable-spacing": {
+      "count": 18
+    },
+    "complexity": {
+      "count": 1
+    },
+    "curly": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    },
+    "typescript/array-type": {
+      "count": 1
+    },
+    "typescript/consistent-type-imports": {
+      "count": 1
+    },
+    "typescript/no-deprecated": {
+      "count": 1
+    },
+    "typescript/no-misused-promises": {
+      "count": 1
+    },
+    "typescript/no-unsafe-argument": {
+      "count": 1
+    },
+    "typescript/no-unsafe-assignment": {
+      "count": 1
+    },
+    "typescript/no-unsafe-member-access": {
+      "count": 2
+    },
+    "typescript/no-unsafe-return": {
+      "count": 1
+    },
+    "typescript/prefer-nullish-coalescing": {
+      "count": 4
+    },
+    "typescript/strict-boolean-expressions": {
+      "count": 7
+    },
+    "unicorn/prefer-node-protocol": {
+      "count": 1
+    }
+  },
+  "vite.config.js": {
+    "anti-slop/require-readable-spacing": {
+      "count": 1
+    },
+    "curly": {
+      "count": 1
+    }
+  },
+  "vite.lib.config.js": {
+    "anti-slop/require-readable-spacing": {
+      "count": 1
+    }
+  }
+}

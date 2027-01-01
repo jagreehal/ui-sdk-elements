@@ -1,0 +1,26 @@
+<!-- Navigation Menu | Navigation | The links across a site's header, some of which open a panel of related pages. -->
+<div style="min-height: 19rem">
+  <ui-navigation-menu aria-label="Botanic garden">
+    <ui-navigation-menu-list>
+      <ui-navigation-menu-item value="visit">
+        <ui-navigation-menu-trigger><button>Visit <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-navigation-menu-trigger>
+        <ui-navigation-menu-content style="width: 20rem">
+          <ui-navigation-menu-link><a href="#hours">Opening hours <span data-slot="navigation-menu-hint">When the gardens and the café are open this season.</span></a></ui-navigation-menu-link>
+          <ui-navigation-menu-link><a href="#getting-here">Getting here <span data-slot="navigation-menu-hint">Trains, buses and where to leave a bike.</span></a></ui-navigation-menu-link>
+          <ui-navigation-menu-link><a href="#tickets">Tickets <span data-slot="navigation-menu-hint">Day tickets, yearly passes and free days for neighbours.</span></a></ui-navigation-menu-link>
+        </ui-navigation-menu-content>
+      </ui-navigation-menu-item>
+      <ui-navigation-menu-item value="gardens">
+        <ui-navigation-menu-trigger><button>Gardens <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-navigation-menu-trigger>
+        <ui-navigation-menu-content style="width: 20rem">
+          <ui-navigation-menu-link><a href="#glasshouse">Glasshouse <span data-slot="navigation-menu-hint">Ferns, orchids and one very old cycad.</span></a></ui-navigation-menu-link>
+          <ui-navigation-menu-link><a href="#orchard">Orchard <span data-slot="navigation-menu-hint">Sixty kinds of apple, and the bees.</span></a></ui-navigation-menu-link>
+        </ui-navigation-menu-content>
+      </ui-navigation-menu-item>
+      <ui-navigation-menu-item>
+        <ui-navigation-menu-link current><a href="#shop">Shop</a></ui-navigation-menu-link>
+      </ui-navigation-menu-item>
+    </ui-navigation-menu-list>
+    <ui-navigation-menu-viewport></ui-navigation-menu-viewport>
+  </ui-navigation-menu>
+</div>

@@ -1,0 +1,34 @@
+<!-- Resizable | Layout | Panels that trade room when people drag the line between them or press an arrow key. -->
+<div style="max-width: 30rem">
+  <div style="height: 14rem; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); overflow: hidden">
+    <ui-resizable step="5" id="columns">
+      <ui-resizable-panel default-size="40" min-size="25" collapsible>
+        <div style="display: grid; place-content: center; height: 100%; padding: 0.5rem; box-sizing: border-box; text-align: center; font-size: 0.875rem"><strong>Chapters</strong>Drag past half to shut</div>
+      </ui-resizable-panel>
+      <ui-resizable-handle aria-label="Resize chapters"><span data-slot="resizable-grip"></span></ui-resizable-handle>
+      <ui-resizable-panel default-size="60" min-size="30">
+        <ui-resizable step="5" orientation="vertical">
+          <ui-resizable-panel default-size="40" min-size="20">
+            <div style="display: grid; place-content: center; height: 100%; padding: 0.5rem; box-sizing: border-box; text-align: center; font-size: 0.875rem"><strong>Outline</strong>What happens</div>
+          </ui-resizable-panel>
+          <ui-resizable-handle aria-label="Resize outline"><span data-slot="resizable-grip"></span></ui-resizable-handle>
+          <ui-resizable-panel default-size="60" min-size="20">
+            <div style="display: grid; place-content: center; height: 100%; padding: 0.5rem; box-sizing: border-box; text-align: center; font-size: 0.875rem"><strong>Draft</strong>How it is told</div>
+          </ui-resizable-panel>
+        </ui-resizable>
+      </ui-resizable-panel>
+    </ui-resizable>
+  </div>
+  <p style="margin: 0.75rem 0 0"><ui-button><button data-size="sm" id="chapters" style="min-width: 7.75rem">Hide chapters</button></ui-button></p>
+</div>
+<script type="module">
+  const columns = document.getElementById("columns")
+  const button = document.getElementById("chapters")
+  columns.addEventListener("layoutchange", (event) => {
+    if (event.target === columns) button.textContent = event.detail.value[0] === 0 ? "Show chapters" : "Hide chapters"
+  })
+  button.addEventListener("click", () => {
+    if (columns.layout[0] === 0) columns.api.expand(0)
+    else columns.api.collapse(0)
+  })
+</script>

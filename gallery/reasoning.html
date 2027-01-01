@@ -1,0 +1,29 @@
+<!-- Reasoning | AI | A model's thinking on one line, open while it streams in and folded once it ends, unless the reader chose. -->
+<ui-reasoning id="thinking" style="max-width: 26rem">
+  <div data-slot="trace">
+    <ui-collapsible>
+      <ui-collapsible-trigger>
+        <button type="button"><span data-slot="trace-line"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 01-3-4 4.17 4.17 0 01-3 4" /><path d="M17.707 6.294A3 3 0 1012 5a3 3 0 10-5.707 1.294" /><path d="M17.996 5.125a4 4 0 012.526 5.77" /><path d="M18 18a4 4 0 002-7.465" /><path d="M19.967 17.482a4 4 0 11-7.967.517 4 4 0 11-7.967-.517" /><path d="M6 18a4 4 0 01-2-7.465" /><path d="M6.004 5.125a4 4 0 00-2.526 5.77" /></svg><span data-slot="reasoning-now">Thinking</span><span data-slot="reasoning-done">Thought for 4s</span></span></button>
+      </ui-collapsible-trigger>
+      <ui-collapsible-panel hidden>
+        <p>The leaves are yellow from the bottom up, and the soil is wet two inches down. That points at the roots, not at the light.</p>
+        <p>Too little nitrogen also starts at the bottom, but it wouldn't leave the pot heavy a week after watering. So: too much water.</p>
+      </ui-collapsible-panel>
+    </ui-collapsible>
+  </div>
+</ui-reasoning>
+<p>It's getting too much water. Let the soil dry until the pot feels light, then water once.</p>
+<ui-button><button id="think" type="button" data-size="sm" style="min-width: 6.25rem">Think again</button></ui-button>
+
+<script type="module">
+  // Your app sets `streaming` while the thinking comes in. A timer stands in for the model.
+  const thinking = document.querySelector("#thinking")
+  const button = document.querySelector("#think")
+  let timer
+  button.addEventListener("click", () => {
+    clearTimeout(timer)
+    thinking.streaming = !thinking.streaming
+    if (thinking.streaming) timer = setTimeout(() => button.click(), 4000)
+    button.textContent = thinking.streaming ? "Stop" : "Think again"
+  })
+</script>

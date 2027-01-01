@@ -1,0 +1,49 @@
+/* Agent: an agent's setup on one card */
+
+[data-slot="agent"] {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 0.875rem;
+}
+
+[data-slot="agent"] > * {
+  min-width: 0;
+}
+
+[data-slot="agent-header"],
+[data-slot="agent-label"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-slot="agent-header"] h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+[data-slot="agent-label"] {
+  justify-content: space-between;
+  min-height: 2rem;
+  margin: 0;
+  color: var(--ds-ink-soft);
+  font-size: inherit;
+  font-weight: 500;
+}
+
+[data-slot="agent-instructions"] {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: var(--ds-radius);
+  background: var(--ds-paper);
+  color: var(--ds-ink-soft);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}

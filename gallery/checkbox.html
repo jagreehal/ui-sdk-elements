@@ -1,0 +1,24 @@
+<!-- Checkbox | Selection | A box to tick, alone or in a group with a parent that ticks them all. -->
+<label data-slot="checkbox-label">
+  <ui-checkbox name="terms"><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox>
+  I have no nut allergy
+</label>
+
+<ui-checkbox-group aria-label="Toppings" default-value="olives" all-values="olives,peppers,mushrooms" style="margin-top: 1.5rem">
+  <label data-slot="checkbox-label">
+    <ui-checkbox parent><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox>
+    Every topping
+  </label>
+  <label data-slot="checkbox-label">
+    <ui-checkbox value="olives"><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox>
+    Olives
+  </label>
+  <label data-slot="checkbox-label">
+    <ui-checkbox value="peppers"><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox>
+    Peppers
+  </label>
+  <label data-slot="checkbox-label">
+    <ui-checkbox value="mushrooms"><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox>
+    Mushrooms
+  </label>
+</ui-checkbox-group>

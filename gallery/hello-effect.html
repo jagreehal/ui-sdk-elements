@@ -1,0 +1,26 @@
+<!-- Hello Effect | Effects | The word hello, written in one cursive line, with a message once the pen lifts. -->
+<div style="display: grid; justify-items: center; gap: 1.5rem">
+  <svg data-slot="hello-effect" viewBox="0 0 268 116" role="img" aria-label="hello">
+    <path pathLength="1" d="M 10,100 C 30,88 54,52 55,28 C 56,10 42,8 38,24 C 32,48 31,78 29,102 C 32,76 44,58 56,58 C 68,58 65,76 63,88 C 61,100 70,104 82,97 C 98,89 112,78 111,67 C 110,56 97,55 91,68 C 84,84 91,103 107,102 C 130,100 150,54 151,28 C 152,8 138,8 134,26 C 129,48 125,72 127,88 C 128,99 136,104 146,98 C 166,86 184,52 185,28 C 186,8 172,8 168,26 C 163,48 159,72 161,88 C 162,99 170,104 180,98 C 198,87 204,62 225,60 C 206,56 194,70 194,84 C 194,96 202,103 212,103 C 226,103 236,90 236,77 C 236,66 231,60 224,60 C 228,73 245,72 258,62" />
+  </svg>
+  <div data-slot="hello-effect-message" style="display: grid; justify-items: center; gap: 0.75rem">
+    <p style="margin: 0">Your notebook is ready.</p>
+    <ui-button><button id="hello-again"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>Write it again</button></ui-button>
+  </div>
+</div>
+<script type="module">
+  const message = document.querySelector("[data-slot=hello-effect-message]")
+  // Empty under reduced motion, so the message shows at once.
+  const drawing = document.querySelector("[data-slot=hello-effect]").getAnimations({ subtree: true })
+  const write = async () => {
+    message.inert = true
+    for (const animation of drawing) {
+      animation.currentTime = 0
+      animation.play()
+    }
+    await Promise.all(drawing.map((animation) => animation.finished))
+    message.inert = false
+  }
+  document.getElementById("hello-again").addEventListener("click", write)
+  write()
+</script>

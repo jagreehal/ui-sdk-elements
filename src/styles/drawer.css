@@ -1,0 +1,146 @@
+/* Drawer: ui-sdk moves it and fades the backdrop, so neither has a transition here */
+
+[data-slot="drawer-backdrop"] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--ds-scrim);
+}
+
+[data-slot="drawer-content"] {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 32rem;
+  max-height: 85dvh;
+  margin-inline: auto;
+  padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  border: 0 solid var(--ds-line);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: 0.875rem;
+  box-shadow: var(--ds-shadow);
+  outline: none;
+}
+
+[data-slot="drawer-content"][data-side="bottom"] {
+  border-top-width: 1px;
+  border-radius: 1rem 1rem 0 0;
+}
+
+[data-slot="drawer-content"][data-side="top"] {
+  border-bottom-width: 1px;
+  border-radius: 0 0 1rem 1rem;
+}
+
+[data-slot="drawer-content"]:is([data-side="left"], [data-side="right"]) {
+  width: min(85vw, 24rem);
+  height: 100%;
+  max-height: none;
+  margin-inline: 0;
+  border-inline-width: 1px;
+}
+
+/* Covers the page past its edge when a drag pulls it further out. */
+[data-slot="drawer-content"]::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 -6rem;
+  background: inherit;
+}
+
+[data-slot="drawer-content"][data-side="top"]::after {
+  inset: -6rem 0 100%;
+}
+
+[data-slot="drawer-content"][data-side="left"]::after {
+  inset: 0 100% 0 -6rem;
+}
+
+[data-slot="drawer-content"][data-side="right"]::after {
+  inset: 0 -6rem 0 100%;
+}
+
+[data-slot="drawer-content"][data-dragging] {
+  user-select: none;
+}
+
+[data-slot="drawer-grip"] {
+  flex-shrink: 0;
+  width: 5rem;
+  height: 0.375rem;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: var(--ds-line);
+}
+
+[data-slot="drawer-title"] {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+[data-slot="drawer-description"] {
+  margin-top: 0.25rem;
+  color: var(--ds-ink-soft);
+}
+
+/* What scrolls between the title and the actions. */
+[data-slot="drawer-body"] {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+[data-slot="drawer-footer"] {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+[data-slot="drawer-choice"] {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.125rem 0.125rem 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  cursor: pointer;
+}
+
+[data-slot="drawer-choice"]:has(:checked) {
+  border-color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+}
+
+[data-slot="drawer-choice"]:has(:focus-visible) {
+  outline: 2px solid var(--ds-accent);
+}
+
+[data-slot="drawer-choice"] > span {
+  flex: 1;
+}
+
+[data-slot="drawer-choice"] small {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--ds-ink-soft);
+  font-size: 0.8125rem;
+}
+
+[data-slot="drawer-choice"] input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--ds-accent);
+  outline: none;
+}
+
+[data-slot="drawer-message"] {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--ds-danger);
+}

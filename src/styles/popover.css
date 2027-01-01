@@ -1,0 +1,21 @@
+/* Popover: a form and its actions in a row */
+
+[data-slot="popover-content"] {
+  color: var(--ds-ink);
+}
+
+[data-slot="popover-content"] form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+[data-slot="popover-footer"] {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+[data-slot="popover-footer"] ui-popover-close {
+  margin: 0;
+}

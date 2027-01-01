@@ -1,0 +1,16 @@
+<!-- Status | Feedback | A colored dot beside a word, such as online or failed, in three sizes. -->
+<div style="display: grid; justify-items: start; gap: 1.5rem">
+  <ul style="display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none">
+    <li><span data-slot="status" data-variant="ok" aria-hidden="true"></span> Website: up</li>
+    <li><span data-slot="status" data-variant="info" aria-hidden="true"></span> Search index: rebuilding</li>
+    <li><span data-slot="status" data-variant="warn" aria-hidden="true"></span> Email: slow</li>
+    <li><span data-slot="status" data-variant="danger" aria-hidden="true"></span> Image resizer: down</li>
+    <li><span data-slot="status" aria-hidden="true"></span> Old API: retired</li>
+  </ul>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1rem">
+    <span><span data-slot="status" data-variant="ok" data-size="sm" aria-hidden="true"></span> Small</span>
+    <span><span data-slot="status" data-variant="ok" aria-hidden="true"></span> Medium</span>
+    <span><span data-slot="status" data-variant="ok" data-size="lg" aria-hidden="true"></span> Large</span>
+    <span data-slot="badge"><span data-slot="status" data-variant="warn" data-size="sm" aria-hidden="true"></span>Away</span>
+  </div>
+</div>

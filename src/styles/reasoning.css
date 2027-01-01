@@ -1,0 +1,6 @@
+/* Reasoning: write both `reasoning-now` ("Thinking") and `reasoning-done` ("Thought for 4s"); one shows */
+
+[data-slot="reasoning"][data-streaming] [data-slot="reasoning-done"],
+[data-slot="reasoning"]:not([data-streaming]) [data-slot="reasoning-now"] {
+  display: none;
+}

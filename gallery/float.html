@@ -1,0 +1,38 @@
+<!-- Float | Layout | Pin a count, a dot or a button to a corner or edge of another element. -->
+<ul style="display: flex; flex-wrap: wrap; align-items: center; gap: 2rem; margin: 0; padding: 0; list-style: none">
+  <li data-slot="float-anchor">
+    <ui-button><button data-size="icon" id="bell" aria-label="Notifications, 12 unread"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg></button></ui-button>
+    <span data-slot="float" aria-hidden="true" style="pointer-events: none"><span data-slot="badge" data-variant="solid">9+</span></span>
+  </li>
+  <li data-slot="float-anchor">
+    <span style="display: grid; place-items: center; width: 4.5rem; height: 3.5rem; border-radius: 0.75rem; background: var(--ds-accent-soft); color: var(--ds-accent-ink); font-weight: 600">Yusuf</span>
+    <span data-slot="float" data-placement="bottom-center"><span data-slot="badge">Owner</span></span>
+  </li>
+  <li data-slot="float-anchor">
+    <span style="display: grid; place-items: center; width: 4.5rem; height: 3.5rem; border-radius: 0.75rem; background: var(--ds-accent-soft); color: var(--ds-accent-ink); font-weight: 600">Freya</span>
+    <span data-slot="float">
+      <ui-button><button data-size="icon-sm" aria-label="Remove Freya" style="border-radius: 999px"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button></ui-button>
+    </span>
+  </li>
+  <li data-slot="float-anchor">
+    <span style="display: grid; place-items: center; width: 4.5rem; height: 3.5rem; border-radius: 0.75rem; background: var(--ds-accent-soft); color: var(--ds-accent-ink); font-weight: 600">Mateo</span>
+    <span data-slot="float">
+      <ui-button><button data-size="icon-sm" aria-label="Remove Mateo" style="border-radius: 999px"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button></ui-button>
+    </span>
+  </li>
+</ul>
+<p style="margin: 1.5rem 0 0"><output id="float-note" tabindex="-1">Yusuf owns this project.</output></p>
+<script type="module">
+  const note = document.getElementById("float-note")
+  document.getElementById("bell").addEventListener("click", ({ currentTarget: bell }) => {
+    bell.ariaLabel = "Notifications, 0 unread"
+    bell.closest("li").querySelector("[data-slot=float]").hidden = true
+    note.textContent = "Everything is read."
+  })
+  for (const remove of document.querySelectorAll("[aria-label^=Remove]"))
+    remove.addEventListener("click", () => {
+      note.textContent = `${remove.ariaLabel.replace("Remove ", "")} left the project.`
+      remove.closest("li").remove()
+      note.focus()
+    })
+</script>

@@ -1,0 +1,67 @@
+/* Circular progress: `<div data-slot="circular-progress">` around a `<ui-progress>`. Sized by `--size` and `--thickness` */
+
+/* Registered, so the ring can glide to a new value. */
+@property --circular-progress-fill {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+[data-slot="circular-progress"] {
+  display: inline-block;
+}
+
+[data-slot="circular-progress"] > ui-progress {
+  display: inline-grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+[data-slot="circular-progress"] [data-slot="progress-track"] {
+  --circular-progress-fill: var(--progress-value, 30%);
+  grid-area: 1 / 1;
+  width: var(--size, 2.5rem);
+  height: var(--size, 2.5rem);
+  background: conic-gradient(
+    var(--ds-accent) var(--circular-progress-fill),
+    color-mix(in oklab, var(--ds-line), transparent 30%) 0
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--thickness, 0.25rem) - 0.5px),
+    #000 calc(100% - var(--thickness, 0.25rem))
+  );
+  transition: --circular-progress-fill 300ms;
+}
+
+[data-slot="circular-progress"] [data-slot="progress-track"][data-indeterminate] {
+  animation: ds-circular-progress-turn 1s linear infinite;
+}
+
+[data-slot="circular-progress"] [data-slot="progress-value"] {
+  grid-area: 1 / 1;
+  align-self: center;
+  margin: 0;
+  color: var(--ds-ink);
+  font-weight: 500;
+}
+
+[data-slot="circular-progress"] [data-slot="progress-label"] {
+  color: var(--ds-ink-soft);
+}
+
+@keyframes ds-circular-progress-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="circular-progress"] [data-slot="progress-track"] {
+    transition: none;
+  }
+
+  [data-slot="circular-progress"] [data-slot="progress-track"][data-indeterminate] {
+    animation: none;
+  }
+}

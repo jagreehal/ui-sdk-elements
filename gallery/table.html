@@ -1,0 +1,32 @@
+<!-- Table | Data | Rows and columns with a caption and a totals footer, scrolling sideways when they don't fit. -->
+<div data-slot="table" role="region" aria-label="Invoices" tabindex="0">
+  <table>
+    <caption>Invoices sent this month.</caption>
+    <thead>
+      <tr><th scope="col">Invoice</th><th scope="col">Client</th><th scope="col">Status</th><th scope="col" data-numeric aria-sort="none"><button>Amount</button></th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">A-1042</th><td>Harbour Bakery</td><td><span data-slot="badge" data-variant="ok">Paid</span></td><td data-numeric data-amount="320">£320.00</td></tr>
+      <tr><th scope="row">A-1043</th><td>Northlight Studio</td><td><span data-slot="badge">Due</span></td><td data-numeric data-amount="1250">£1,250.00</td></tr>
+      <tr><th scope="row">A-1044</th><td>Fennel &amp; Co</td><td><span data-slot="badge" data-variant="ok">Paid</span></td><td data-numeric data-amount="90">£90.00</td></tr>
+      <tr><th scope="row">A-1045</th><td>Tidewater Boats</td><td><span data-slot="badge" data-variant="danger">Overdue</span></td><td data-numeric data-amount="775">£775.00</td></tr>
+      <tr><th scope="row">A-1046</th><td>Greenhouse Labs</td><td><span data-slot="badge">Due</span></td><td data-numeric data-amount="540">£540.00</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><th scope="row" colspan="3">Total</th><td data-numeric>£2,975.00</td></tr>
+    </tfoot>
+  </table>
+</div>
+<script type="module">
+  const table = document.querySelector("[data-slot=table] > table")
+  const header = table.querySelector("[aria-sort]")
+  const sent = [...table.tBodies[0].rows]
+  const next = { none: "ascending", ascending: "descending", descending: "none" }
+  const amount = (row) => Number(row.cells[3].dataset.amount)
+  header.querySelector("button").addEventListener("click", () => {
+    const order = next[header.getAttribute("aria-sort")]
+    header.setAttribute("aria-sort", order)
+    const sign = { none: 0, ascending: 1, descending: -1 }[order]
+    table.tBodies[0].append(...sent.toSorted((a, b) => sign * (amount(a) - amount(b))))
+  })
+</script>

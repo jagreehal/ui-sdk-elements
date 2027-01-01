@@ -1,0 +1,165 @@
+/* Animated Testimonials: a stack of portraits beside a ui-carousel of quotes */
+
+[data-slot="animated-testimonials"] {
+  display: block;
+  container-type: inline-size;
+}
+
+[data-slot="animated-testimonials"] > [data-slot="carousel"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+}
+
+[data-slot="animated-testimonials-portraits"] {
+  position: relative;
+  width: 100%;
+  max-width: 16rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+[data-slot="animated-testimonials-portrait"] {
+  position: absolute;
+  inset: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-paper-2);
+  box-shadow: var(--ds-shadow);
+  opacity: 0.6;
+  rotate: -8deg;
+  transition: rotate 500ms, opacity 500ms;
+}
+
+[data-slot="animated-testimonials-portrait"]:nth-child(even) {
+  rotate: 6deg;
+}
+
+[data-slot="animated-testimonials-portrait"]:nth-child(3n) {
+  rotate: -3deg;
+}
+
+[data-slot="animated-testimonials-portrait"][data-current] {
+  z-index: 1;
+  opacity: 1;
+  rotate: 0deg;
+}
+
+[data-slot="animated-testimonials-portrait"] > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-slot="animated-testimonials"] [data-slot="carousel-viewport"] {
+  border-radius: var(--ds-radius);
+  scrollbar-width: none;
+}
+
+[data-slot="animated-testimonials"] [data-slot="carousel-viewport"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+[data-slot="animated-testimonials"] [data-slot="carousel-item"] {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+[data-slot="animated-testimonials-name"],
+[data-slot="animated-testimonials-role"],
+[data-slot="animated-testimonials-quote"] {
+  margin: 0;
+}
+
+[data-slot="animated-testimonials-name"] {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+[data-slot="animated-testimonials-role"] {
+  font-size: 0.875rem;
+  color: var(--ds-ink-soft);
+}
+
+[data-slot="animated-testimonials-quote"] {
+  margin-top: 1.25rem;
+  line-height: 1.6;
+  color: var(--ds-ink-soft);
+}
+
+[data-slot="animated-testimonials"] [data-slot="carousel-item"][data-active] [data-slot="animated-testimonials-quote"] > span {
+  animation: animated-testimonials-word 300ms ease-out calc(var(--word) * 25ms) backwards;
+}
+
+[data-slot="animated-testimonials-controls"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+[data-slot="animated-testimonials-controls"] button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: 50%;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  [data-slot="animated-testimonials-controls"] button:hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+[data-slot="animated-testimonials-controls"] button:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+[data-slot="animated-testimonials-controls"] [data-when] {
+  display: grid;
+}
+
+[data-slot="animated-testimonials-controls"] svg:dir(rtl) {
+  scale: -1 1;
+}
+
+/* One button, two faces: its name says what a press does. */
+[data-slot="animated-testimonials-controls"] button[data-playing] [data-when="paused"],
+[data-slot="animated-testimonials-controls"] button:not([data-playing]) [data-when="playing"] {
+  display: none;
+}
+
+@container (min-width: 36rem) {
+  [data-slot="animated-testimonials"] > [data-slot="carousel"] {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+}
+
+@keyframes animated-testimonials-word {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="animated-testimonials-portrait"] {
+    transition: none;
+  }
+
+  [data-slot="animated-testimonials"] [data-slot="carousel-item"][data-active] [data-slot="animated-testimonials-quote"] > span {
+    animation: none;
+  }
+}

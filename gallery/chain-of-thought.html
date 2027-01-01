@@ -1,0 +1,74 @@
+<!-- Chain of Thought | AI | An agent's tool calls folded under one line, each step opening onto what it returned. -->
+<div style="display: grid; align-content: start; gap: 1rem; max-width: 28rem; min-height: 20rem">
+  <div data-slot="bubble" data-variant="muted" data-align="end"><div data-slot="bubble-content">Why did my power bill jump in May?</div></div>
+  <ui-reasoning>
+    <div data-slot="trace">
+      <ui-collapsible>
+        <ui-collapsible-trigger>
+          <button type="button"><span data-slot="trace-line" id="summary"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg><span data-slot="reasoning-now">Researching</span><span data-slot="reasoning-done">Researched in 3 steps</span><span data-slot="trace-detail" id="failed" hidden>1 failed</span></span></button>
+        </ui-collapsible-trigger>
+        <ui-collapsible-panel hidden>
+          <ui-collapsible class="step" data-doing="Reading the energy bill">
+            <ui-collapsible-trigger><button type="button"><span data-slot="trace-line"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg><span data-slot="trace-title">Read the energy bill</span></span></button></ui-collapsible-trigger>
+            <ui-collapsible-panel hidden><pre tabindex="0" role="region" aria-label="Energy bill">March      212 kWh
+April      198 kWh
+May        341 kWh</pre></ui-collapsible-panel>
+          </ui-collapsible>
+          <ui-collapsible class="step" data-doing="Looking up the May weather" data-failure="The weather service didn't answer within 10 seconds.">
+            <ui-collapsible-trigger><button type="button"><span data-slot="trace-line"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg><span data-slot="trace-title">Looked up the May weather</span></span></button></ui-collapsible-trigger>
+            <ui-collapsible-panel hidden><p>Average high 19 °C, two degrees under normal.</p></ui-collapsible-panel>
+          </ui-collapsible>
+          <ui-collapsible class="step" data-doing="Comparing hour by hour">
+            <ui-collapsible-trigger><button type="button"><span data-slot="trace-line"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2" /><line x1="8" x2="16" y1="6" y2="6" /><line x1="16" x2="16" y1="14" y2="18" /><path d="M16 10h.01" /><path d="M12 10h.01" /><path d="M8 10h.01" /><path d="M12 14h.01" /><path d="M8 14h.01" /><path d="M12 18h.01" /><path d="M8 18h.01" /></svg><span data-slot="trace-title">Compared hour by hour</span></span></button></ui-collapsible-trigger>
+            <ui-collapsible-panel hidden><p>01:00 to 05:00 went from 0.2 to 1.4 kWh an hour.</p></ui-collapsible-panel>
+          </ui-collapsible>
+        </ui-collapsible-panel>
+      </ui-collapsible>
+    </div>
+  </ui-reasoning>
+  <p id="answer" role="status" style="margin: 0">Something new runs at night. It wasn't the weather: May was cooler than usual. A 1.2 kW load from one to five fits a water heater whose timer was reset.</p>
+  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+    <ui-button><button id="replay" type="button" data-size="sm">Replay</button></ui-button>
+    <ui-button><button id="fail" type="button" data-size="sm">Replay with a failed step</button></ui-button>
+  </div>
+</div>
+<script type="module">
+  const reasoning = document.querySelector("ui-reasoning")
+  const answer = document.querySelector("#answer")
+  const failed = document.querySelector("#failed")
+  const summary = document.querySelector("#summary")
+  const whole = answer.textContent
+  const partial =
+    "Something new runs at night, from one to five. I couldn't check the weather, but heating or cooling rarely keeps such exact hours. Look at the water heater's timer first."
+  const steps = [...document.querySelectorAll(".step")].map((step) => {
+    const text = step.querySelector("p, pre")
+    const title = step.querySelector("[data-slot=trace-title]")
+    return { step, text, title, line: title.parentElement, done: title.textContent, output: text.textContent }
+  })
+  // A timer stands in for the agent. Each step shows as it starts, and opens once it has something to show.
+  let timer
+  const run = (at, fails) => {
+    reasoning.streaming = at < steps.length
+    steps.forEach(({ done, line, output, step, text, title }, index) => {
+      const { doing, failure } = step.dataset
+      const broke = fails && failure !== undefined && index < at
+      step.hidden = index > at
+      step.open = step.open && index < at
+      line.dataset.status = broke ? "error" : index === at ? "running" : "done"
+      title.textContent = index === at ? doing : broke ? "Failed to look up the May weather" : done
+      text.textContent = broke ? failure : output
+      line.closest("button").disabled = index === at
+    })
+    const over = at === steps.length
+    failed.hidden = !(over && fails)
+    summary.dataset.status = over ? (fails ? "error" : "done") : "running"
+    answer.textContent = over ? (fails ? partial : whole) : ""
+    if (!over) timer = setTimeout(() => run(at + 1, fails), 1200)
+  }
+  const replay = (fails) => () => {
+    clearTimeout(timer)
+    run(0, fails)
+  }
+  document.querySelector("#replay").addEventListener("click", replay(false))
+  document.querySelector("#fail").addEventListener("click", replay(true))
+</script>

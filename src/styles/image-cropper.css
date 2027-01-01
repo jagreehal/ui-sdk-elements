@@ -1,0 +1,103 @@
+[data-slot="image-cropper"] {
+  display: grid;
+  gap: 0.75rem;
+}
+
+[data-slot="image-cropper-viewport"] {
+  display: block;
+  max-height: 24rem;
+  aspect-ratio: var(--image-cropper-aspect-ratio, 3 / 2);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-paper-2);
+}
+
+[data-slot="image-cropper-image"] {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-slot="image-cropper-selection"] {
+  outline: 2px solid var(--ds-white);
+  box-shadow: 0 0 0 100vmax var(--ds-scrim);
+}
+
+[data-slot="image-cropper-selection"]:focus-visible {
+  outline-width: 4px;
+}
+
+[data-slot="image-cropper-selection"][data-shape="circle"],
+[data-slot="image-cropper-grid"][data-shape="circle"] {
+  border-radius: 50%;
+}
+
+[data-slot="image-cropper-grid"] {
+  --line: transparent 33.1%, var(--ds-white) 33.1% 33.5%, transparent 33.5% 66.5%, var(--ds-white) 66.5% 66.9%, transparent 66.9%;
+  background: linear-gradient(to right, var(--line)), linear-gradient(var(--line));
+  opacity: 0;
+}
+
+[data-slot="image-cropper-grid"][data-dragging] {
+  opacity: 0.6;
+}
+
+[data-slot="image-cropper-handle"] {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.125rem;
+  background: var(--ds-white);
+  outline: 1px solid var(--ds-scrim);
+  translate: -50% -50%;
+}
+
+/* Room for a finger. */
+[data-slot="image-cropper-handle"]::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+}
+
+[data-slot="image-cropper-handle"]:focus-visible {
+  outline: 3px solid var(--ds-accent);
+}
+
+[data-slot="image-cropper-tools"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+ui-image-cropper-zoom {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-slot="image-cropper-zoom"]:is(input) {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--ds-accent);
+}
+
+:is([data-slot="image-cropper-rotate"], [data-slot="image-cropper-flip"]):is(button) {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-paper);
+  color: var(--ds-ink);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :is([data-slot="image-cropper-rotate"], [data-slot="image-cropper-flip"]):is(button):hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+:is([data-slot="image-cropper-zoom"], [data-slot="image-cropper-rotate"], [data-slot="image-cropper-flip"]):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}

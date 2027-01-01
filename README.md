@@ -18,8 +18,8 @@ Not affiliated with or endorsed by Vercel.
 This package's own CDN: every component below, themed, from npm via jsDelivr. Pin a version to keep your pages on the release you tested.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ui-sdk-elements@0.1/dist/cdn/theme.css" />
-<script type="module" src="https://cdn.jsdelivr.net/npm/ui-sdk-elements@0.1/dist/cdn/loader.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ui-sdk-elements@0.3/dist/cdn/theme.css" />
+<script type="module" src="https://cdn.jsdelivr.net/npm/ui-sdk-elements@0.3/dist/cdn/loader.js"></script>
 
 <ui-toggle><button>Bold</button></ui-toggle>
 
@@ -35,7 +35,17 @@ This package's own CDN: every component below, themed, from npm via jsDelivr. Pi
 
 The page above fetches the toggle and dialog chunks and nothing else. Tags added later, by a framework or an agent, load when they appear.
 
-Components: `accordion`, `button`, `checkbox`, `color-picker`, `dialog`, `field`, `input`, `menu`, `menubar`, `meter`, `popover`, `segmented-control`, `select`, `slider`, `switch`, `tabs`, `textarea`, `toast`, `toggle`, `toolbar`, `tooltip`, and the composed `step-grid`. Markup for each is in the [ui-sdk docs](https://ui-sdk.dev/docs).
+## Components
+
+[The gallery](https://jagreehal.github.io/ui-sdk-elements/gallery/) has 174 of them, from buttons and dates to Gantt charts, chat and phone frames. Each page has the markup to copy and lists the files it needs. Many need no JavaScript at all.
+
+A page pays only for what it uses:
+
+- `theme.css` (5 kB gzipped) has the tokens and the base components: `accordion`, `button`, `checkbox`, `color-picker`, `dialog`, `field`, `input`, `menu`, `menubar`, `meter`, `popover`, `segmented-control`, `select`, `slider`, `switch`, `tabs`, `textarea`, `toast`, `toggle`, `toolbar`, `tooltip` and `step-grid`.
+- `styles/<name>.css` styles one gallery component. `gallery.css` (43 kB gzipped) has them all, for prototypes.
+- The loader fetches a component's script when its tag appears. With a bundler, import only the entries you use: ui-sdk's shared core is about 16 kB gzipped, once, and `pnpm check:bundles` keeps each component within its limit.
+
+Markup for ui-sdk's own parts is in the [ui-sdk docs](https://ui-sdk.dev/docs).
 
 ## Build your own CDN
 
@@ -103,14 +113,16 @@ A brand overrides tokens after the theme:
 | `--ds-line` | Borders |
 | `--ds-accent`, `--ds-accent-soft`, `--ds-accent-ink` | Brand color, its tint, text on the tint |
 | `--ds-on-accent` | Text and icons on the accent |
-| `--ds-scrim`, `--ds-warn`, `--ds-warn-soft` | Backdrops, warnings |
-| `--ds-radius`, `--ds-radius-lg`, `--ds-font`, `--ds-font-mono`, `--ds-shadow` | Shape and type |
+| `--ds-scrim` | Backdrops |
+| `--ds-warn`, `--ds-ok`, `--ds-danger`, each with a `-soft` tint | Warnings, success, errors |
+| `--ds-on-danger` | Text and icons on the danger color |
+| `--ds-radius`, `--ds-radius-lg`, `--ds-font`, `--ds-font-mono`, `--ds-shadow`, `--ds-ease-out` | Shape, type and motion |
 
 [Pulse](./examples/pulse/style.css) is a dark brand written this way. [Brand Studio](https://jagreehal.github.io/ui-sdk-elements/examples/studio/) derives the whole set from an accent, a mode, a radius and a typeface, checks WCAG contrast, and gives you the CSS.
 
 ## Compose a component
 
-When ui-sdk doesn't ship a component, build it from `@ui-sdk/core` behaviors so it gets the same keyboard, focus, ARIA and agent support. [`src/components/step-grid.ts`](./src/components/step-grid.ts) is the template: a `definePrimitive` on `createGridFocus` (one tab stop, arrow keys, Space to toggle, `role="grid"`), `agent.actions` so agents can call `setTrack` and `clear`, and `createParts` to register its tags. Its styles live in the theme, so every brand restyles it, and a CDN entry ships it like any other.
+When ui-sdk doesn't ship a component, build it from `@ui-sdk/core` behaviors so it gets the same keyboard, focus, ARIA and agent support. [`src/components/step-grid.ts`](./src/components/step-grid.ts) is the template: a `definePrimitive` on `createGridFocus` (one tab stop, arrow keys, Space to toggle, `role="grid"`), `agent.actions` so agents can call `setTrack` and `clear`, and `createParts` to register its tags. It reads the theme's tokens, so every brand restyles it, and a CDN entry ships it like any other.
 
 ```ts
 import { stepGridHtml } from "ui-sdk-elements/step-grid"
@@ -131,7 +143,10 @@ pnpm add ui-sdk-elements @ui-sdk/web @ui-sdk/core
 ```ts
 import "ui-sdk-elements/theme.css"
 import "ui-sdk-elements/dialog"
-import "ui-sdk-elements/toggle"
+
+// A gallery component: its stylesheet, and its entry if it has one.
+import "ui-sdk-elements/styles/timer.css"
+import "ui-sdk-elements/timer"
 ```
 
 `@ui-sdk/web` and `@ui-sdk/core` are peer dependencies; `vite` is an optional peer for `ui-sdk-elements/vite`. Every module ships types.
@@ -148,7 +163,7 @@ import { specToPage } from "ui-sdk-elements/spec-html"
 const { text } = await generateText({ model, system: catalog.prompt(), prompt: brief })
 const spec = compileSpecStream(text)
 if (!catalog.validate(spec).success) throw new Error("invalid spec")
-const html = specToPage(spec, { title: "Fieldnote", assetsBase: "https://cdn.jsdelivr.net/npm/ui-sdk-elements@0.1/dist/cdn/" })
+const html = specToPage(spec, { title: "Fieldnote", assetsBase: "https://cdn.jsdelivr.net/npm/ui-sdk-elements@0.3/dist/cdn/" })
 ```
 
 `specToPage` runs in plain Node and puts the content in the HTML. Specs may use `state`, `visible`, `repeat`, `on.press → setState` and `$bindState`; the loader fetches the 8 kB runtime only for pages that need it. `renderSpec(spec, mount)` renders into a live page instead.
@@ -183,6 +198,7 @@ pnpm quality    # types, lint, format, unit tests, stories
 | --- | --- |
 | `pnpm build` | npm `dist/`, the CDN in `dist/cdn/`, types |
 | `pnpm pages` | `docs/`: the site, this package's CDN, Acme's CDN and the examples |
+| `pnpm check:bundles` | Imports each component alone: its tag must survive tree shaking, within its size limit |
 | `pnpm test` | Unit tests for the renderer and Pulse |
 | `pnpm pulse:loudness` | Measures every Pulse instrument and rewrites `examples/pulse/loudness.ts` |
 | `pnpm test:e2e` | Playwright executable stories against `docs/`, served under `/ui-sdk-elements/` as on Pages; writes `docs/report/` |

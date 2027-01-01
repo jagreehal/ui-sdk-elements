@@ -1,0 +1,86 @@
+<!-- Map | Data | A map drawn as SVG with panning, zooming, markers and popups. It has no street tiles or geographic coordinates: you draw the place. -->
+<ui-map width="800" height="560">
+  <ui-map-surface aria-label="Map of Port Ellery">
+    <svg viewBox="0 0 800 560" aria-hidden="true">
+      <path fill="var(--ds-paper)" d="M0 0H800V560H0Z" />
+      <path fill="color-mix(in srgb, #34d399 30%, var(--ds-paper))" d="M606 184L710 178L810 172V278L628 264ZM476 20L584 16L590 84L478 94Z" />
+      <g fill="none" stroke="var(--ds-line)" stroke-linecap="round">
+        <path stroke-width="6" d="M-10 110L340 105L595 90L810 80M120-10L130 212L150 330M230-10L240 215L265 300M460-10L470 200L500 330M700-10L710 178M150 160L470 150M390 270L620 265M20 270L260 275M620 265L810 280" />
+        <path stroke-width="12" d="M-10 210L230 215L470 200L810 170M340-10L350 120L380 260L400 330M590-10L600 180L640 330L810 390" />
+      </g>
+      <path fill="color-mix(in srgb, #38bdf8 30%, var(--ds-surface))" d="M-10 350C80 320 150 330 260 325C330 322 350 350 400 340C470 326 520 350 600 370C690 392 740 420 810 415V570H-10Z" />
+      <path fill="var(--ds-paper)" d="M60 325C80 390 70 440 100 500C120 530 165 525 165 490C160 430 130 380 135 324Z" />
+      <polyline id="walk" fill="none" stroke="var(--ds-accent)" stroke-width="3" stroke-dasharray="7 7" vector-effect="non-scaling-stroke" />
+    </svg>
+  </ui-map-surface>
+  <ui-map-marker value="bakery" x="290" y="170"><button><span>Tide Bakery</span></button></ui-map-marker>
+  <ui-map-marker value="library" x="520" y="120"><button><span>Old Library</span></button></ui-map-marker>
+  <ui-map-marker value="ferry" x="400" y="330"><button><span>Ferry Steps</span></button></ui-map-marker>
+  <ui-map-marker value="glasshouse" x="670" y="235"><button><span>Glasshouse</span></button></ui-map-marker>
+  <ui-map-marker value="lighthouse" x="130" y="480"><button><span>Lighthouse</span></button></ui-map-marker>
+  <ui-map-popup value="bakery" hidden>
+    <h3>Tide Bakery</h3>
+    <p>Rye loaves until they run out.</p>
+    <ui-button><button data-size="sm">Add to the walk</button></ui-button>
+    <ui-map-close><button aria-label="Close"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-map-close>
+  </ui-map-popup>
+  <ui-map-popup value="library" hidden>
+    <h3>Old Library</h3>
+    <p>Reading room with a view of the park.</p>
+    <ui-button><button data-size="sm">Add to the walk</button></ui-button>
+    <ui-map-close><button aria-label="Close"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-map-close>
+  </ui-map-popup>
+  <ui-map-popup value="ferry" hidden>
+    <h3>Ferry Steps</h3>
+    <p>Boats every half hour.</p>
+    <ui-button><button data-size="sm">Add to the walk</button></ui-button>
+    <ui-map-close><button aria-label="Close"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-map-close>
+  </ui-map-popup>
+  <ui-map-popup value="glasshouse" hidden>
+    <h3>Glasshouse</h3>
+    <p>Ferns, and a small café.</p>
+    <ui-button><button data-size="sm">Add to the walk</button></ui-button>
+    <ui-map-close><button aria-label="Close"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-map-close>
+  </ui-map-popup>
+  <ui-map-popup value="lighthouse" hidden>
+    <h3>Lighthouse</h3>
+    <p>Closed for painting this spring.</p>
+    <ui-button><button data-size="sm">Add to the walk</button></ui-button>
+    <ui-map-close><button aria-label="Close"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-map-close>
+  </ui-map-popup>
+  <div data-slot="map-controls">
+    <ui-map-zoom-in><button aria-label="Zoom in"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg></button></ui-map-zoom-in>
+    <ui-map-zoom-out><button aria-label="Zoom out"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button></ui-map-zoom-out>
+  </div>
+</ui-map>
+<p><output id="walk-note">Press a place to add it to your walk, up to 3 stops.</output></p>
+<script type="module">
+  const map = document.querySelector("ui-map")
+  const closed = ["lighthouse"]
+  let stops = []
+  const nameOf = (stop) => map.querySelector(`ui-map-popup[value=${stop}] h3`).textContent
+  const pointOf = (stop) => {
+    const marker = map.querySelector(`ui-map-marker[value=${stop}]`)
+    return `${marker.getAttribute("x")},${marker.getAttribute("y")}`
+  }
+
+  map.addEventListener("click", (event) => {
+    const button = event.target.closest("ui-map-popup ui-button > button")
+    if (!button) return
+    const note = document.querySelector("#walk-note")
+    const stop = button.closest("ui-map-popup").getAttribute("value")
+    if (stops.includes(stop)) {
+      stops = stops.filter((other) => other !== stop)
+      note.textContent = `${nameOf(stop)} is off the walk.`
+    } else if (closed.includes(stop)) {
+      note.textContent = `${nameOf(stop)} is closed, so it wasn't added.`
+    } else if (stops.length === 3) {
+      note.textContent = `A walk has 3 stops at most. Take one off to add ${nameOf(stop)}.`
+    } else {
+      stops.push(stop)
+      note.textContent = `Walk: ${stops.map(nameOf).join(", ")}.`
+    }
+    button.textContent = stops.includes(stop) ? "Take off the walk" : "Add to the walk"
+    document.querySelector("#walk").setAttribute("points", stops.map(pointOf).join(" "))
+  })
+</script>

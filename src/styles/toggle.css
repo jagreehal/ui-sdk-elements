@@ -1,0 +1,53 @@
+button[data-slot="toggle"] {
+  justify-content: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  button[data-slot="toggle"][data-pressed]:hover {
+    background: var(--ds-accent-ink);
+  }
+}
+
+button[data-slot="toggle"]:is(:disabled, [data-disabled]) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-slot="toggle"][data-pressed] [data-slot="toggle-icon"][data-variant="fill"] svg {
+  fill: currentColor;
+}
+
+[data-slot="toggle-icon"] {
+  display: contents;
+}
+
+[data-slot="toggle-group"] {
+  display: flex;
+  gap: 0.5rem;
+  width: fit-content;
+}
+
+[data-slot="toggle-group"][data-orientation="vertical"] {
+  flex-direction: column;
+}
+
+[data-slot="toggle-group"][data-variant="joined"] {
+  gap: 0;
+}
+
+[data-slot="toggle-group"][data-variant="joined"] > :not(:first-child) > button {
+  margin-inline-start: -1px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+[data-slot="toggle-group"][data-variant="joined"] > :not(:last-child) > button {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+[data-slot="toggle-group"][data-variant="joined"] button:focus-visible {
+  position: relative;
+}

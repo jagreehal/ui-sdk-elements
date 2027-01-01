@@ -1,0 +1,34 @@
+<!-- Item | Layout | A row with an icon, a title, a line of detail and its actions. -->
+<ul data-slot="item-group" style="max-width: 28rem">
+  <li data-slot="item" data-variant="outline">
+    <span data-slot="item-media"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></svg></span>
+    <div data-slot="item-content">
+      <span data-slot="item-title">Reading digest</span>
+      <p data-slot="item-description" id="digest">Five long reads, every Sunday morning.</p>
+    </div>
+    <div data-slot="item-actions">
+      <ui-button><button data-size="sm" id="digest-toggle" style="min-width: 4.75rem">Pause</button></ui-button>
+    </div>
+  </li>
+  <li>
+    <a data-slot="item" data-variant="outline" href="#verified">
+      <span data-slot="item-media"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>
+      <span data-slot="item-content"><span data-slot="item-title">Your studio is verified</span></span>
+      <span data-slot="item-actions"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span>
+    </a>
+  </li>
+  <li data-slot="item" data-variant="muted" data-size="xs">
+    <span data-slot="item-media"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3M16 2v3M3 9h18" /><rect x="3" y="3" width="18" height="18" rx="2" /></svg></span>
+    <div data-slot="item-content"><span data-slot="item-title">Next issue</span></div>
+    <span>Sunday 11 October</span>
+  </li>
+</ul>
+<script type="module">
+  document.getElementById("digest-toggle").addEventListener("click", ({ currentTarget: button }) => {
+    const paused = button.textContent === "Pause"
+    button.textContent = paused ? "Resume" : "Pause"
+    document.getElementById("digest").textContent = paused
+      ? "Paused until you resume it."
+      : "Five long reads, every Sunday morning."
+  })
+</script>

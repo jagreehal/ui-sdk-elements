@@ -1,0 +1,42 @@
+<!-- Popover | Overlays | A small panel beside its button, for a quick edit or a few details. -->
+<div id="bar" aria-hidden="true" style="width: 120px; height: 3rem; margin-bottom: 1rem; background: var(--ds-accent)"></div>
+<ui-popover>
+  <ui-popover-trigger><button>Resize the bar</button></ui-popover-trigger>
+  <ui-popover-content hidden>
+    <ui-popover-title>Bar width</ui-popover-title>
+    <ui-popover-description>Between 40 and 240 pixels.</ui-popover-description>
+    <form novalidate>
+      <ui-field>
+        <ui-field-label>Width</ui-field-label>
+        <ui-input><input inputmode="numeric" value="120" autocomplete="off" /></ui-input>
+        <ui-field-error>Enter a number from 40 to 240.</ui-field-error>
+      </ui-field>
+      <div data-slot="popover-footer">
+        <ui-popover-close><ui-button><button type="button" data-size="sm">Cancel</button></ui-button></ui-popover-close>
+        <ui-button><button type="submit" data-variant="solid" data-size="sm">Save</button></ui-button>
+      </div>
+    </form>
+  </ui-popover-content>
+</ui-popover>
+<p><output id="note">The bar is 120 pixels wide.</output></p>
+<script type="module">
+  const popover = document.querySelector("ui-popover")
+  const field = popover.querySelector("ui-field")
+  const input = popover.querySelector("input")
+  let width = 120
+  const wrong = () => input.value.trim() === "" || !(Number(input.value) >= 40 && Number(input.value) <= 240)
+  popover.addEventListener("openchange", (event) => {
+    if (!event.detail.value) return
+    input.value = width
+    field.invalid = false
+  })
+  input.addEventListener("input", () => (field.invalid = wrong()))
+  popover.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault()
+    if (wrong()) return (field.invalid = true)
+    width = Number(input.value)
+    document.querySelector("#bar").style.width = `${width}px`
+    document.querySelector("#note").textContent = `The bar is ${width} pixels wide.`
+    popover.open = false
+  })
+</script>

@@ -1,0 +1,66 @@
+<!-- Drawer | Overlays | A panel that slides in from an edge and can be swiped away. -->
+<ui-drawer id="booking">
+  <ui-drawer-trigger><ui-button><button>Pick a sailing</button></ui-button></ui-drawer-trigger>
+  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
+  <ui-drawer-content hidden>
+    <div data-slot="drawer-grip" aria-hidden="true"></div>
+    <div>
+      <ui-drawer-title>Pick a sailing</ui-drawer-title>
+      <ui-drawer-description>Every trip takes two hours and leaves from pier 3.</ui-drawer-description>
+    </div>
+    <div data-slot="drawer-body" role="radiogroup" aria-label="Sailing">
+      <label data-slot="drawer-choice"><span>7:00<small>Low tide, flat water, 4 seats left</small></span><input type="radio" name="sailing" value="7:00" /></label>
+      <label data-slot="drawer-choice"><span>9:30<small>Best light on the cliffs, full</small></span><input type="radio" name="sailing" value="9:30" data-full /></label>
+      <label data-slot="drawer-choice"><span>13:00<small>Lunch on board, 2 seats left</small></span><input type="radio" name="sailing" value="13:00" /></label>
+      <label data-slot="drawer-choice"><span>18:15<small>Back after sunset, 6 seats left</small></span><input type="radio" name="sailing" value="18:15" /></label>
+      <p data-slot="drawer-message" role="status"></p>
+    </div>
+    <div data-slot="drawer-footer">
+      <ui-button><button id="book" data-variant="solid">Book</button></ui-button>
+      <ui-drawer-close><ui-button><button>Cancel</button></ui-button></ui-drawer-close>
+    </div>
+  </ui-drawer-content>
+</ui-drawer>
+<ui-drawer side="end">
+  <ui-drawer-trigger><ui-button><button>What's on board</button></ui-button></ui-drawer-trigger>
+  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
+  <ui-drawer-content hidden>
+    <div>
+      <ui-drawer-title>What's on board</ui-drawer-title>
+      <ui-drawer-description>Swipe it away, or press Escape.</ui-drawer-description>
+    </div>
+    <div data-slot="drawer-body">Life jackets in every size, blankets, binoculars and a kettle.</div>
+    <div data-slot="drawer-footer">
+      <ui-drawer-close><ui-button><button>Done</button></ui-button></ui-drawer-close>
+    </div>
+  </ui-drawer-content>
+</ui-drawer>
+<p><output id="booked">No sailing booked.</output></p>
+<script type="module">
+  const drawer = document.querySelector("#booking")
+  const message = drawer.querySelector("[data-slot=drawer-message]")
+  const choices = [...drawer.querySelectorAll("input")]
+  let booked = ""
+  let chosen = ""
+  const choose = (time) => {
+    chosen = time
+    for (const choice of choices) choice.checked = choice.value === time
+  }
+  // Each opening starts from the booked time.
+  drawer.addEventListener("openchange", (event) => {
+    if (!event.detail.value) return
+    choose(booked)
+    message.textContent = ""
+  })
+  drawer.addEventListener("change", ({ target }) => {
+    const full = "full" in target.dataset
+    message.textContent = full ? `The ${target.value} boat is full. Pick another one.` : ""
+    choose(full ? chosen : target.value)
+  })
+  drawer.querySelector("#book").addEventListener("click", () => {
+    if (!chosen) return (message.textContent = "Pick a time first.")
+    booked = chosen
+    document.querySelector("#booked").textContent = `Booked the ${booked} sailing.`
+    drawer.open = false
+  })
+</script>

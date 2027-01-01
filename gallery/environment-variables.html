@@ -1,0 +1,22 @@
+<!-- Environment Variables | AI | Variables with their values kept off the page until a button shows them. -->
+<ui-environment-variables style="max-width: 32rem">
+  <header>
+    <h2>Environment variables</h2>
+    <ui-environment-variables-toggle><ui-button><button type="button" data-size="sm"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></svg> Show values</button></ui-button></ui-environment-variables-toggle>
+  </header>
+  <ul>
+    <li><code>TIDES_API_KEY</code><span data-slot="badge">Required</span><ui-environment-variables-value name="TIDES_API_KEY"></ui-environment-variables-value><ui-environment-variables-copy name="TIDES_API_KEY"><ui-button><button type="button" data-variant="ghost" data-size="icon-sm"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></ui-button></ui-environment-variables-copy></li>
+    <li><code>DATABASE_URL</code><span data-slot="badge">Required</span><ui-environment-variables-value name="DATABASE_URL"></ui-environment-variables-value><ui-environment-variables-copy name="DATABASE_URL"><ui-button><button type="button" data-variant="ghost" data-size="icon-sm"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></ui-button></ui-environment-variables-copy></li>
+    <li><code>MAIL_FROM</code><span data-slot="badge">Required</span><ui-environment-variables-value name="MAIL_FROM"></ui-environment-variables-value><ui-environment-variables-copy name="MAIL_FROM"><ui-button><button type="button" data-variant="ghost" data-size="icon-sm"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></ui-button></ui-environment-variables-copy></li>
+    <li><code>LOG_LEVEL</code><ui-environment-variables-value name="LOG_LEVEL"></ui-environment-variables-value><ui-environment-variables-copy name="LOG_LEVEL"><ui-button><button type="button" data-variant="ghost" data-size="icon-sm"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></ui-button></ui-environment-variables-copy></li>
+  </ul>
+  <ui-environment-variables-status></ui-environment-variables-status>
+</ui-environment-variables>
+<script type="module">
+  // None of these is real. MAIL_FROM is left out, so it isn't set.
+  document.querySelector("ui-environment-variables").values = {
+    TIDES_API_KEY: "fake-key-for-the-demo",
+    DATABASE_URL: "postgres://demo:not-a-password@db.example/harbour",
+    LOG_LEVEL: "debug"
+  }
+</script>

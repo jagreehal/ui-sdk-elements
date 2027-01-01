@@ -1,0 +1,58 @@
+/* Angle Slider, and the box Circular Slider shares. --angle is the turn, --size the width */
+
+:is(ui-angle-slider, ui-circular-slider) {
+  position: relative;
+  display: block;
+  width: var(--size, 7rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+:is(ui-angle-slider, ui-circular-slider)::before,
+:is(ui-angle-slider, ui-circular-slider)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+:is(ui-angle-slider, ui-circular-slider)::after {
+  rotate: var(--angle, 0deg);
+}
+
+:is(ui-angle-slider, ui-circular-slider)[data-dragging] {
+  cursor: grabbing;
+}
+
+:is(ui-angle-slider, ui-circular-slider)[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:is(ui-angle-slider, ui-circular-slider):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+ui-angle-slider {
+  box-sizing: border-box;
+  border: 3px solid var(--ds-line);
+  background: var(--ds-surface);
+}
+
+/* A tick each 45 degrees. */
+ui-angle-slider::before {
+  background: repeating-conic-gradient(from -1deg, var(--ds-ink-soft) 0 2deg, transparent 2deg 45deg);
+  mask: radial-gradient(closest-side, transparent 86%, #000 86% 96%, transparent 96%);
+}
+
+/* The hand, its grip and the pin. */
+ui-angle-slider::after {
+  background:
+    radial-gradient(circle at 50% 14%, var(--ds-accent) 6%, transparent 7%),
+    radial-gradient(circle, var(--ds-ink-soft) 4%, transparent 5%),
+    linear-gradient(var(--ds-accent), var(--ds-accent)) 50% 28% / 2px 36% no-repeat;
+}

@@ -1,0 +1,19 @@
+/* Card: the parts the catalog's Card doesn't have */
+
+[data-slot="card-header"] {
+  display: grid;
+  gap: 0.25rem;
+}
+
+[data-slot="card-description"] {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ds-ink-soft);
+}
+
+[data-slot="card-footer"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

@@ -1,0 +1,95 @@
+/* Toast: the edges a region sits on, and a toast's icon and buttons */
+
+[data-slot="toast-region"] {
+  inset: auto;
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  inset-inline-end: 1rem;
+  max-width: calc(100vw - 2rem);
+  overflow-wrap: anywhere;
+}
+
+[data-slot="toast-region"][data-side="top"] {
+  inset-block: 1rem auto;
+}
+
+[data-slot="toast-region"][data-align="start"] {
+  inset-inline: 1rem auto;
+}
+
+[data-slot="toast-region"][data-align="center"] {
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+[data-slot="toast"]:has(> [data-slot="toast-content"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  width: 22rem;
+}
+
+[data-slot="toast-content"] {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-slot="toast"] > [data-show] {
+  display: none;
+}
+
+[data-slot="toast"][data-type="success"] > [data-show="success"],
+[data-slot="toast"][data-type="info"] > [data-show="info"],
+[data-slot="toast"][data-type="warning"] > [data-show="warning"],
+[data-slot="toast"][data-type="error"] > [data-show="error"],
+[data-slot="toast"][data-type="loading"] > [data-show="loading"] {
+  display: block;
+}
+
+[data-slot="toast"][data-swiping] {
+  translate: var(--toast-swipe-x, 0) var(--toast-swipe-y, 0);
+  transition: none;
+}
+
+:is([data-slot="toast-action"], [data-slot="toast-close"]):is(button, a) {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: calc(var(--ds-radius) - 0.125rem);
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+[data-slot="toast-close"]:is(button, a) {
+  min-width: 1.75rem;
+  background: none;
+  color: var(--ds-ink-soft);
+}
+
+@media (hover: hover) {
+  [data-slot="toast-close"]:is(button, a):hover {
+    background: var(--ds-paper-2);
+    color: var(--ds-ink);
+  }
+}
+
+:is([data-slot="toast"], [data-slot="toast-action"], [data-slot="toast-close"]):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="toast"] {
+    transition: opacity 200ms;
+    translate: none;
+  }
+}

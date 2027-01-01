@@ -13,4 +13,5 @@
 /package.json            @jaggitadmin
 /pnpm-lock.yaml          @jaggitadmin
 /pnpm-workspace.yaml     @jaggitadmin
-/tools/oxlint/           @jaggitadmin
+/oxlint.config.ts         @jaggitadmin
+/oxlint-suppressions.json @jaggitadmin

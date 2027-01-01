@@ -1,0 +1,39 @@
+<!-- Sandbox Run | AI | Code an agent ran, with its state, the code and what it printed. -->
+<section data-slot="sandbox-run" aria-label="Sandbox run" style="max-width: 32rem">
+<ui-collapsible default-open>
+  <ui-collapsible-trigger>
+    <button type="button">
+      <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4" /><path d="m6 8-4 4 4 4" /><path d="m14.5 4-5 16" /></svg>tides.py
+      <span data-slot="badge" data-variant="ok"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg>Completed</span>
+    </button>
+  </ui-collapsible-trigger>
+  <ui-collapsible-panel>
+    <ui-tabs default-value="code">
+      <ui-tabs-list aria-label="tides.py">
+        <ui-tabs-tab value="code"><button type="button">Code</button></ui-tabs-tab>
+        <ui-tabs-tab value="console"><button type="button">Console</button></ui-tabs-tab>
+      </ui-tabs-list>
+      <ui-tabs-panel value="code">
+<pre tabindex="0" role="region" aria-label="Code of tides.py">heights = [1.4, 2.6, 3.9, 3.1, 1.8]
+hours = [6, 8, 10, 12, 14]
+
+best = max(zip(heights, hours))
+print(f"Read {len(heights)} heights")
+for height, hour in zip(heights, hours):
+    print(f"{hour:02}:00  {'#' * round(height * 4)} {height} m")
+print(f"High tide at {best[1]}:00")</pre>
+      </ui-tabs-panel>
+      <ui-tabs-panel value="console" hidden>
+<pre tabindex="0" role="region" aria-label="Output of tides.py">$ python tides.py
+Read 5 heights
+06:00  ###### 1.4 m
+08:00  ########## 2.6 m
+10:00  ################ 3.9 m
+12:00  ############ 3.1 m
+14:00  ####### 1.8 m
+High tide at 10:00</pre>
+      </ui-tabs-panel>
+    </ui-tabs>
+  </ui-collapsible-panel>
+</ui-collapsible>
+</section>

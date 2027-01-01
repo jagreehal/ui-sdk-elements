@@ -1,0 +1,55 @@
+<!-- Animated Tooltip | Effects | Overlapping avatars whose name and role swing toward the pointer. -->
+<div style="display: grid; justify-items: center; gap: 1rem; padding-top: 3rem">
+  <ui-animated-tooltip>
+    <ul>
+      <li>
+        <ui-tooltip delay="0" close-on-press="false">
+          <ui-tooltip-trigger><button aria-label="Noor Haddad" aria-pressed="false">NH</button></ui-tooltip-trigger>
+          <ui-tooltip-content side="top" side-offset="8">
+            <span data-slot="animated-tooltip-name"><strong>Noor Haddad</strong> <span>Accessibility</span></span>
+          </ui-tooltip-content>
+        </ui-tooltip>
+      </li>
+      <li>
+        <ui-tooltip delay="0" close-on-press="false">
+          <ui-tooltip-trigger><button aria-label="Leo Marsh" aria-pressed="false">LM</button></ui-tooltip-trigger>
+          <ui-tooltip-content side="top" side-offset="8">
+            <span data-slot="animated-tooltip-name"><strong>Leo Marsh</strong> <span>Design systems</span></span>
+          </ui-tooltip-content>
+        </ui-tooltip>
+      </li>
+      <li>
+        <ui-tooltip delay="0" close-on-press="false">
+          <ui-tooltip-trigger><button aria-label="Wanjiru Kamau" aria-pressed="false">WK</button></ui-tooltip-trigger>
+          <ui-tooltip-content side="top" side-offset="8">
+            <span data-slot="animated-tooltip-name"><strong>Wanjiru Kamau</strong> <span>Platform</span></span>
+          </ui-tooltip-content>
+        </ui-tooltip>
+      </li>
+      <li>
+        <ui-tooltip delay="0" close-on-press="false">
+          <ui-tooltip-trigger><button aria-label="Sofia Lindqvist" aria-pressed="false">SL</button></ui-tooltip-trigger>
+          <ui-tooltip-content side="top" side-offset="8">
+            <span data-slot="animated-tooltip-name"><strong>Sofia Lindqvist</strong> <span>Release manager</span></span>
+          </ui-tooltip-content>
+        </ui-tooltip>
+      </li>
+    </ul>
+  </ui-animated-tooltip>
+  <output id="reviewers">Press someone to ask for a review.</output>
+</div>
+<script type="module">
+  const buttons = [...document.querySelectorAll("ui-animated-tooltip button")]
+  const note = document.getElementById("reviewers")
+  for (const button of buttons)
+    button.addEventListener("click", () => {
+      const name = button.ariaLabel
+      const asked = button.ariaPressed === "true"
+      if (!asked && buttons.filter((other) => other.ariaPressed === "true").length === 2) {
+        note.textContent = `2 reviewers at most, so ${name} wasn't asked.`
+        return
+      }
+      button.ariaPressed = String(!asked)
+      note.textContent = asked ? `${name} is no longer a reviewer.` : `Asked ${name} for a review.`
+    })
+</script>

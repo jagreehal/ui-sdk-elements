@@ -1,0 +1,43 @@
+[data-slot="switch-label"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+
+[data-slot="switch"] {
+  box-sizing: border-box;
+}
+
+/* Off, the track still stands out from the surface. */
+[data-slot="switch"][data-unchecked] {
+  border-color: var(--ds-ink-soft);
+}
+
+[data-slot="switch"][data-unchecked] [data-slot="switch-thumb"] {
+  background: var(--ds-ink-soft);
+}
+
+[data-slot="switch"][data-size="sm"] {
+  width: 2rem;
+  height: 1.25rem;
+}
+
+[data-slot="switch"][data-size="sm"] [data-slot="switch-thumb"] {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+[data-slot="switch"][data-size="sm"] [data-slot="switch-thumb"][data-checked] {
+  transform: translateX(0.75rem);
+}
+
+[data-slot="switch"][data-size="sm"] [data-slot="switch-thumb"][data-checked]:dir(rtl) {
+  transform: translateX(-0.75rem);
+}
+
+[data-slot="switch"][data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

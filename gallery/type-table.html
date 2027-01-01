@@ -1,0 +1,88 @@
+<!-- Type Table | Docs | An API reference where each option's name and type open to its description and default. -->
+<div data-slot="type-table" style="max-width: 42rem">
+  <div data-slot="type-table-head" aria-hidden="true"><span data-slot="type-table-name">Prop</span><span>Type</span></div>
+  <ui-accordion multiple default-value="zoom" aria-label="Map options">
+      <ui-accordion-item value="center">
+        <ui-accordion-header>
+          <h3>
+            <ui-accordion-trigger><button type="button"><span data-slot="type-table-name">center</span><span data-slot="type-table-type">Coordinates</span><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-accordion-trigger>
+          </h3>
+        </ui-accordion-header>
+        <ui-accordion-panel hidden>
+          <p>The point in the middle of the map.</p>
+          <dl>
+              <div><dt>Type</dt><dd><code>Coordinates</code></dd></div>
+          </dl>
+        </ui-accordion-panel>
+      </ui-accordion-item>
+      <ui-accordion-item value="zoom">
+        <ui-accordion-header>
+          <h3>
+            <ui-accordion-trigger><button type="button"><span data-slot="type-table-name">zoom?</span><span data-slot="type-table-type">number</span><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-accordion-trigger>
+          </h3>
+        </ui-accordion-header>
+        <ui-accordion-panel>
+          <p>How close the map starts, from 1 to 20.</p>
+          <dl>
+              <div><dt>Type</dt><dd><code>number</code></dd></div>
+              <div><dt>Default</dt><dd><code>12</code></dd></div>
+          </dl>
+        </ui-accordion-panel>
+      </ui-accordion-item>
+      <ui-accordion-item value="onMove">
+        <ui-accordion-header>
+          <h3>
+            <ui-accordion-trigger><button type="button"><span data-slot="type-table-name">onMove?</span><span data-slot="type-table-type">(center: Coordinates, zoom: number) =&gt; void</span><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-accordion-trigger>
+          </h3>
+        </ui-accordion-header>
+        <ui-accordion-panel hidden>
+          <p>Runs when someone lets go of the map after dragging it.</p>
+          <dl>
+              <div><dt>Type</dt><dd><code>(center: Coordinates, zoom: number) =&gt; void</code></dd></div>
+              <div><dt>center</dt><dd><code>Coordinates</code></dd></div>
+              <div><dt>zoom</dt><dd><code>number</code></dd></div>
+          </dl>
+        </ui-accordion-panel>
+      </ui-accordion-item>
+      <ui-accordion-item value="layer">
+        <ui-accordion-header>
+          <h3>
+            <ui-accordion-trigger><button type="button"><span data-slot="type-table-name">layer?</span><span data-slot="type-table-type">"streets" | "terrain" | "satellite"</span><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-accordion-trigger>
+          </h3>
+        </ui-accordion-header>
+        <ui-accordion-panel hidden>
+          <p>What the map draws.</p>
+          <dl>
+              <div><dt>Type</dt><dd><code>"streets" | "terrain" | "satellite"</code></dd></div>
+              <div><dt>Default</dt><dd><code>"streets"</code></dd></div>
+          </dl>
+        </ui-accordion-panel>
+      </ui-accordion-item>
+      <ui-accordion-item value="scale">
+        <ui-accordion-header>
+          <h3>
+            <ui-accordion-trigger><button type="button"><span data-slot="type-table-name" data-deprecated>scale?<span data-sr-only> (deprecated)</span></span><span data-slot="type-table-type">number</span><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-accordion-trigger>
+          </h3>
+        </ui-accordion-header>
+        <ui-accordion-panel hidden>
+          <p>Use zoom, which means the same on every screen.</p>
+          <dl>
+              <div><dt>Type</dt><dd><code>number</code></dd></div>
+          </dl>
+        </ui-accordion-panel>
+      </ui-accordion-item>
+      <ui-accordion-item value="tilt" disabled>
+        <ui-accordion-header>
+          <h3>
+            <ui-accordion-trigger><button type="button"><span data-slot="type-table-name">tilt?</span><span data-slot="type-table-type">number</span><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-accordion-trigger>
+          </h3>
+        </ui-accordion-header>
+        <ui-accordion-panel hidden>
+          <p>Only on maps drawn in 3D.</p>
+          <dl>
+              <div><dt>Type</dt><dd><code>number</code></dd></div>
+          </dl>
+        </ui-accordion-panel>
+      </ui-accordion-item>
+  </ui-accordion>
+</div>

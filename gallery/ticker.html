@@ -1,0 +1,43 @@
+<!-- Ticker | Data | A symbol, its price and its change on one line, formatted for any currency and language. -->
+<article data-slot="card" style="max-width: 24rem">
+  <header data-slot="card-header" style="display: flex; align-items: center; justify-content: space-between">
+    <h2 data-slot="card-title">Watchlist</h2>
+    <ui-button><button id="feed" data-variant="ghost" data-size="sm" style="min-width: 4.75rem">Pause</button></ui-button>
+  </header>
+  <div style="display: grid; gap: 0.75rem">
+    <ui-ticker symbol="KELP" price="69.66" change="1.84" locale="en-US" accent="linear-gradient(135deg, #0f766e, #15803d)">KELP $69.66 +1.84%</ui-ticker>
+    <ui-ticker symbol="LUMO" price="1304.36" change="-0.62" locale="en-US" accent="linear-gradient(135deg, #b45309, #be123c)">LUMO $1,304.36 -0.62%</ui-ticker>
+    <ui-ticker symbol="QUAY" price="0.0824" change="0" locale="en-US" accent="linear-gradient(135deg, #1d4ed8, #6d28d9)">QUAY $0.0824 0.00%</ui-ticker>
+  </div>
+</article>
+<p>
+  In Berlin <ui-ticker symbol="FJRD" price="1204.9" change="0.75" currency="EUR" locale="de-DE">FJRD 1.204,90 € +0,75 %</ui-ticker> closed higher, while
+  <ui-ticker symbol="MESA" price="102845.75" change="-1.5" currency="INR" locale="en-IN">MESA ₹1,02,845.75 -1.50%</ui-ticker> fell in Mumbai.
+  <ui-ticker symbol="NAMI" price="150.46" change="0.2" currency="JPY" locale="en-US">NAMI ¥150 +0.20%</ui-ticker> held in Tokyo.
+</p>
+<script type="module">
+  // A made-up feed: each quote's price at the open, and its change since then in percent.
+  const open = { KELP: 68.4, LUMO: 1312.5, QUAY: 0.0824 }
+  const drift = [
+    { KELP: 1.84, LUMO: -0.62, QUAY: 0 },
+    { KELP: 2.11, LUMO: -0.9, QUAY: 0.36 },
+    { KELP: 1.7, LUMO: -1.24, QUAY: 0.85 },
+    { KELP: -0.35, LUMO: 0.28, QUAY: -0.24 }
+  ]
+  const feed = document.querySelector("#feed")
+  let tick = 0
+  const receive = () => {
+    tick = (tick + 1) % drift.length
+    for (const [symbol, change] of Object.entries(drift[tick])) {
+      const ticker = document.querySelector(`ui-ticker[symbol=${symbol}]`)
+      ticker.setAttribute("price", open[symbol] * (1 + change / 100))
+      ticker.setAttribute("change", change)
+    }
+  }
+  let timer = setInterval(receive, 2000)
+  feed.addEventListener("click", () => {
+    clearInterval(timer)
+    timer = timer ? 0 : setInterval(receive, 2000)
+    feed.textContent = timer ? "Pause" : "Resume"
+  })
+</script>

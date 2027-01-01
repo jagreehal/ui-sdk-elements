@@ -1,0 +1,28 @@
+<!-- Breadcrumb | Navigation | The trail from the home page to the page people are on, with a menu for the levels that don't fit. -->
+<nav data-slot="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="#home">Home</a></li>
+    <li>
+      <ui-menu>
+        <ui-menu-trigger><button aria-label="Show the levels between"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></svg></button></ui-menu-trigger>
+        <ui-menu-content hidden>
+          <ui-menu-item value="#guides">Field guides</ui-menu-item>
+          <ui-menu-item value="#coast">Coast</ui-menu-item>
+        </ui-menu-content>
+      </ui-menu>
+    </li>
+    <li><a href="#birds">Birds</a></li>
+    <li><span aria-current="page">Waders</span></li>
+  </ol>
+</nav>
+<nav data-slot="breadcrumb" data-separator="slash" aria-label="Settings" style="margin-top: 1.5rem">
+  <ol>
+    <li><a href="#settings">Settings</a></li>
+    <li><span aria-current="page">Notifications</span></li>
+  </ol>
+</nav>
+<script type="module">
+  document.querySelector("[data-slot=breadcrumb] ui-menu").addEventListener("action", (event) => {
+    location.hash = event.detail.value
+  })
+</script>

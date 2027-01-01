@@ -1,0 +1,20 @@
+<!-- Mini Calendar | Dates | A strip of days with arrows that page through them, for a date close to today. -->
+<ui-mini-calendar aria-label="Delivery day" default-value="2026-03-12" today="2026-03-11">
+  <ui-mini-calendar-previous>
+    <button aria-label="Earlier days"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+  </ui-mini-calendar-previous>
+  <ui-mini-calendar-days>Thursday, March 12</ui-mini-calendar-days>
+  <ui-mini-calendar-next>
+    <button aria-label="Later days"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+  </ui-mini-calendar-next>
+</ui-mini-calendar>
+<p><output id="delivery-note">We deliver every day but Sunday.</output></p>
+
+<script type="module">
+  const note = document.querySelector("#delivery-note")
+  document.querySelector("ui-mini-calendar").addEventListener("valuechange", (event) => {
+    const sunday = new Date(event.detail.value).getUTCDay() === 0
+    if (sunday) event.preventDefault() // Keeps the day that was chosen.
+    note.textContent = sunday ? "No van on Sundays, so the day was kept." : `Arrives on ${event.detail.value}.`
+  })
+</script>

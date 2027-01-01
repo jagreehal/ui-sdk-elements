@@ -1,0 +1,23 @@
+/* Kbd: `<kbd data-slot="kbd">`, or several in a `<kbd data-slot="kbd-group">` */
+
+[data-slot="kbd"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3125rem;
+  border: 1px solid var(--ds-line);
+  border-radius: 0.25rem;
+  background: var(--ds-paper-2);
+  color: var(--ds-ink);
+  font: 500 0.75rem/1 var(--ds-font);
+}
+
+[data-slot="kbd-group"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font: inherit;
+}

@@ -1,0 +1,96 @@
+/* Sandbox: `<ui-sandbox>` around tabs that hold a `<textarea name>` per file, a preview and a console */
+
+[data-slot="sandbox"] {
+  height: 26rem;
+  overflow: hidden;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+}
+
+/* Every level of tabs fills the height that's left. */
+[data-slot="sandbox"] [data-slot="tabs"] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+[data-slot="sandbox"] [data-slot="tabs-list"] {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  border-bottom: 1px solid var(--ds-line);
+  border-radius: 0;
+}
+
+[data-slot="sandbox"] [data-slot="tabs-panel"] {
+  flex: 1;
+  min-height: 0;
+}
+
+[data-slot="sandbox"] [data-slot="tabs-panel"] [data-slot="tabs-list"] {
+  background: none;
+}
+
+[data-slot="sandbox"] [data-slot="tabs-panel"] button[data-slot="tabs-tab"] {
+  font-family: var(--ds-font-mono);
+  font-size: 0.75rem;
+}
+
+[data-slot="sandbox"] [data-slot="tabs-panel"] button[data-slot="tabs-tab"][data-selected] {
+  background: var(--ds-paper-2);
+}
+
+[data-slot="sandbox"] [data-slot="code-editor"] {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+[data-slot="sandbox"] [data-slot="code-editor"]:has(:focus-visible),
+[data-slot="sandbox-console"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: -2px;
+}
+
+[data-slot="sandbox-preview"],
+[data-slot="sandbox-preview"] > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* A page's own default ground, whatever the theme. */
+[data-slot="sandbox-preview"] > iframe {
+  background: #fff;
+}
+
+[data-slot="sandbox-console"] {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: 0.5rem 0.75rem;
+  color: var(--ds-ink);
+  font: 0.75rem/1.7 var(--ds-font-mono);
+}
+
+[data-slot="sandbox-console"] p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[data-slot="sandbox-console"] [data-level="warn"] {
+  color: var(--ds-warn);
+}
+
+[data-slot="sandbox-console"] [data-level="error"] {
+  color: var(--ds-danger);
+}
+
+[data-slot="sandbox-count"] {
+  margin-inline-start: 0.25rem;
+  color: var(--ds-ink-soft);
+  font-variant-numeric: tabular-nums;
+}

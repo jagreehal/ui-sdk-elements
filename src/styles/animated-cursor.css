@@ -1,0 +1,56 @@
+/* Animated Cursor: touch, reduced motion and forced colors keep the system's pointer */
+
+[data-slot="animated-cursor"] {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+[data-slot="animated-cursor-dot"],
+[data-slot="animated-cursor-label"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  border-radius: 999px;
+  background: var(--ds-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-slot="animated-cursor-dot"] {
+  width: 1rem;
+  height: 1rem;
+  translate: calc(var(--cursor-x, 0px) - 50%) calc(var(--cursor-y, 0px) - 50%);
+  transition: scale 200ms, opacity 200ms, background-color 200ms;
+}
+
+[data-slot="animated-cursor"][data-interactive] [data-slot="animated-cursor-dot"] {
+  scale: 2.5;
+  background: color-mix(in srgb, var(--ds-accent) 25%, transparent);
+}
+
+[data-slot="animated-cursor-label"] {
+  padding: 0.25rem 0.625rem;
+  color: var(--ds-on-accent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  translate: calc(var(--cursor-x, 0px) + 1rem) calc(var(--cursor-y, 0px) + 1rem);
+  transition: translate 400ms ease-out, opacity 400ms;
+}
+
+[data-slot="animated-cursor-label"]:dir(rtl) {
+  translate: calc(var(--cursor-x, 0px) - 100% - 1rem) calc(var(--cursor-y, 0px) + 1rem);
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  [data-slot="animated-cursor"][data-active],
+  [data-slot="animated-cursor"][data-active] * {
+    cursor: none;
+  }
+
+  [data-slot="animated-cursor"][data-active] > :is([data-slot="animated-cursor-dot"], [data-slot="animated-cursor-label"]) {
+    opacity: 1;
+  }
+}

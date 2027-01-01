@@ -1,0 +1,45 @@
+[data-slot="message-branch-controls"] {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ds-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+:is([data-slot="message-branch-controls"], [data-slot="message-branch-version"])[hidden] {
+  display: none;
+}
+
+[data-slot="message-branch-count"] {
+  padding-inline: 0.25rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:is(button[data-slot="message-branch-previous"], button[data-slot="message-branch-next"]) {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius);
+  background: none;
+  color: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  :is(button[data-slot="message-branch-previous"], button[data-slot="message-branch-next"]):hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+:is(button[data-slot="message-branch-previous"], button[data-slot="message-branch-next"]):focus-visible {
+  outline: 2px solid var(--ds-accent);
+}
+
+:is(button[data-slot="message-branch-previous"], button[data-slot="message-branch-next"]):dir(rtl) svg {
+  scale: -1 1;
+}

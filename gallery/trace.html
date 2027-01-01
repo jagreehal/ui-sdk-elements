@@ -1,0 +1,29 @@
+<!-- Trace | AI | The steps an agent took, one line each, that open onto their details. -->
+<div data-slot="trace" style="max-width: 26rem">
+  <ui-collapsible>
+    <ui-collapsible-trigger>
+      <button type="button"><span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg><span data-slot="trace-title">Thought</span><span data-slot="trace-detail">4s</span></span></button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel hidden>
+      <p>The build broke today, so the last commit is the place to start. Then I'll run the build to see the error.</p>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+  <ui-collapsible>
+    <ui-collapsible-trigger>
+      <button type="button"><span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg><span data-slot="trace-title">Ran git log -1 --stat</span></span></button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel hidden>
+      <figure data-slot="code-block"><pre tabindex="0" role="region" aria-label="Output of git log -1 --stat"> Dockerfile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</pre></figure>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+  <ui-collapsible default-open>
+    <ui-collapsible-trigger>
+      <button type="button"><span data-slot="trace-line" data-status="error"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg><span data-slot="trace-title">Failed to run docker build .</span><span data-slot="trace-detail">exit 1</span></span></button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel>
+      <figure data-slot="code-block"><pre tabindex="0" role="region" aria-label="Output of docker build .">ERROR: node:26-slim has no python3, needed by node-gyp</pre></figure>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+  <span data-slot="trace-line" data-status="running"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg><span data-slot="trace-title">Searching the web</span></span>
+</div>

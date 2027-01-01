@@ -1,0 +1,43 @@
+<!-- Circular Progress | Feedback | A ring that fills clockwise as work moves on, with the percentage inside, and turns while nobody knows how much is left. -->
+<div data-demo="circular-progress" style="display: grid; justify-items: center; gap: 1.5rem">
+  <div style="display: flex; align-items: center; gap: 1rem">
+    <ui-button><button type="button" data-size="icon" aria-label="One glass less"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button></ui-button>
+    <div data-slot="circular-progress" style="--size: 6rem; --thickness: 0.5rem">
+      <ui-progress value="6" max="8">
+        <ui-progress-track></ui-progress-track>
+        <ui-progress-value></ui-progress-value>
+        <ui-progress-label>Water today</ui-progress-label>
+      </ui-progress>
+    </div>
+    <ui-button><button type="button" data-size="icon" aria-label="One glass more"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg></button></ui-button>
+  </div>
+  <output>6 of 8 glasses.</output>
+  <div style="display: flex; align-items: center; gap: 1.25rem">
+    <div data-slot="circular-progress" style="--size: 1.5rem; --thickness: 0.1875rem">
+      <ui-progress value="25" aria-label="Battery"><ui-progress-track></ui-progress-track></ui-progress>
+    </div>
+    <div data-slot="circular-progress" style="--size: 2rem">
+      <ui-progress value="60" aria-label="Storage"><ui-progress-track></ui-progress-track></ui-progress>
+    </div>
+    <div data-slot="circular-progress">
+      <ui-progress aria-label="Syncing"><ui-progress-track></ui-progress-track></ui-progress>
+    </div>
+  </div>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=circular-progress]")
+  const ring = demo.querySelector("ui-progress")
+  const [less, more] = demo.querySelectorAll("button")
+  const goal = 8
+  let glasses = 6
+  const drink = (change) => {
+    glasses = Math.min(Math.max(glasses + change, 0), goal)
+    ring.setAttribute("value", glasses)
+    less.setAttribute("aria-disabled", glasses === 0)
+    more.setAttribute("aria-disabled", glasses === goal)
+    demo.querySelector("output").textContent =
+      glasses === goal ? `All ${goal} glasses. That's the goal.` : `${glasses} of ${goal} glasses.`
+  }
+  less.addEventListener("click", () => drink(-1))
+  more.addEventListener("click", () => drink(1))
+</script>

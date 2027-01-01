@@ -1,0 +1,80 @@
+/* Guides: the first child of a positioned box. Up to four `<i>` mark the corners: top start, top end, bottom start,
+   bottom end. `data-mark="dot | square"`, `data-dashed`, `data-gutter`, `data-rules="top"` */
+
+[data-slot="guides"] {
+  --guides-extend: 1rem;
+  --guides-gutter: 1.5rem;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The side lines, then the rules across. */
+[data-slot="guides"]::before,
+[data-slot="guides"]::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--guides-extend) * -1) -1px;
+  border: 0 solid var(--ds-line);
+  border-inline-width: 1px;
+}
+
+[data-slot="guides"]::after {
+  inset: -1px calc(var(--guides-extend) * -1);
+  border-width: 1px 0;
+}
+
+[data-slot="guides"][data-rules="top"]::after {
+  border-block-end-width: 0;
+}
+
+[data-slot="guides"][data-dashed]::before,
+[data-slot="guides"][data-dashed]::after {
+  border-style: dashed;
+}
+
+[data-slot="guides"][data-gutter] {
+  --hatch: repeating-linear-gradient(-45deg, var(--ds-line) 0 1px, transparent 1px 6px);
+  --edge: linear-gradient(var(--ds-line), var(--ds-line));
+  background:
+    var(--edge) var(--guides-gutter) 0 / 1px 100%,
+    var(--edge) right var(--guides-gutter) top 0 / 1px 100%,
+    var(--hatch) left / var(--guides-gutter) 100%,
+    var(--hatch) right / var(--guides-gutter) 100%;
+  background-repeat: no-repeat;
+}
+
+/* Centred on the crossing, half a pixel outside the box. */
+[data-slot="guides"] > i {
+  --size: 9px;
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  width: var(--size);
+  height: var(--size);
+  inset-block-start: calc(var(--size) / -2 - 0.5px);
+  inset-inline-start: calc(var(--size) / -2 - 0.5px);
+  background:
+    linear-gradient(var(--ds-ink-soft), var(--ds-ink-soft)) center / 1px 100% no-repeat,
+    linear-gradient(var(--ds-ink-soft), var(--ds-ink-soft)) center / 100% 1px no-repeat;
+}
+
+[data-slot="guides"] > i:nth-child(even) {
+  inset-inline: auto calc(var(--size) / -2 - 0.5px);
+}
+
+[data-slot="guides"] > i:nth-child(n + 3) {
+  inset-block: auto calc(var(--size) / -2 - 0.5px);
+}
+
+[data-slot="guides"][data-mark="dot"] > i {
+  --size: 5px;
+  border-radius: 999px;
+  background: var(--ds-ink-soft);
+}
+
+[data-slot="guides"][data-mark="square"] > i {
+  --size: 7px;
+  border: 1px solid var(--ds-ink-soft);
+  background: var(--ds-surface);
+}

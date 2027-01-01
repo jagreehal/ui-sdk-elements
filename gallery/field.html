@@ -1,0 +1,46 @@
+<!-- Field | Inputs | Lays out a control with its label, hint and error, and ties them together for screen readers. -->
+<ui-field-set data-demo="field" style="max-width: 24rem">
+  <fieldset>
+    <legend>New project</legend>
+    <ui-field-group>
+      <ui-field>
+        <ui-field-label>Name</ui-field-label>
+        <ui-input><input placeholder="lighthouse" autocomplete="off" /></ui-input>
+        <ui-field-description>Part of its address. atlas and comet are taken.</ui-field-description>
+        <ui-field-error></ui-field-error>
+      </ui-field>
+      <ui-field data-orientation="horizontal">
+        <div data-slot="field-content">
+          <ui-field-label>Region</ui-field-label>
+          <ui-field-description>Where its data is kept.</ui-field-description>
+        </div>
+        <ui-select default-value="Dublin">
+          <ui-select-trigger><button style="width: 9rem"><ui-select-value></ui-select-value></button></ui-select-trigger>
+          <ui-select-content>
+            <ui-select-item value="Dublin">Dublin<ui-select-item-indicator></ui-select-item-indicator></ui-select-item>
+            <ui-select-item value="Osaka">Osaka<ui-select-item-indicator></ui-select-item-indicator></ui-select-item>
+            <ui-select-item value="Oregon">Oregon<ui-select-item-indicator></ui-select-item-indicator></ui-select-item>
+          </ui-select-content>
+        </ui-select>
+      </ui-field>
+      <ui-field data-orientation="horizontal">
+        <ui-field-label>Daily backups</ui-field-label>
+        <ui-switch default-checked><ui-switch-thumb></ui-switch-thumb></ui-switch>
+      </ui-field>
+    </ui-field-group>
+  </fieldset>
+</ui-field-set>
+<script type="module">
+  const field = document.querySelector("[data-demo=field] ui-field")
+  const input = field.querySelector("input")
+
+  input.addEventListener("input", () => {
+    const name = input.value
+    const taken = ["atlas", "comet"].includes(name)
+    const untidy = /[^a-z0-9-]/.test(name)
+    field.querySelector("ui-field-error").textContent = untidy
+      ? "Use small letters, digits and dashes only."
+      : `${name} is taken. Try ${name}-2.`
+    field.invalid = taken || untidy
+  })
+</script>

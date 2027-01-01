@@ -1,0 +1,17 @@
+<!-- Native Select | Selection | The browser's own select, styled to match the other fields. -->
+<label data-slot="native-select-label" for="task-status">Task status</label>
+<div data-slot="native-select" style="max-width: 14rem">
+  <select id="task-status" name="status">
+    <option value="">Pick a status</option>
+    <optgroup label="Open">
+      <option>To do</option>
+      <option>In progress</option>
+      <option>Blocked</option>
+    </optgroup>
+    <optgroup label="Closed">
+      <option>Done</option>
+      <option>Dropped</option>
+    </optgroup>
+  </select>
+  <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+</div>

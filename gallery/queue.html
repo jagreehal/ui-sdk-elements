@@ -1,0 +1,25 @@
+<!-- Queue | AI | An agent's to-do list in two sections, where items move to Completed as it works. -->
+<div data-slot="trace" style="max-width: 26rem">
+  <ui-collapsible default-open>
+    <ui-collapsible-trigger>
+      <button type="button"><span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><rect x="3" y="4" width="6" height="6" rx="1" /></svg><span data-slot="trace-title">2 to do</span></span></button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel>
+      <ul>
+        <li><span data-slot="trace-line" data-status="running"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M10.1 2.182a10 10 0 0 1 3.8 0" /><path d="M13.9 21.818a10 10 0 0 1-3.8 0" /><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /><path d="M2.182 13.9a10 10 0 0 1 0-3.8" /><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /><path d="M21.818 10.1a10 10 0 0 1 0 3.8" /><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" /></svg><span data-sr-only>In progress: </span><span data-slot="trace-title">Group the totals by currency</span></span></li>
+        <li><span data-slot="trace-line" data-status="pending"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /></svg><span data-slot="trace-title">Write the currency to the CSV export</span></span></li>
+      </ul>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+  <ui-collapsible default-open>
+    <ui-collapsible-trigger>
+      <button type="button"><span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /></svg><span data-slot="trace-title">2 completed</span></span></button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel>
+      <ul>
+        <li><span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg><span data-slot="trace-title">Add a currency to each invoice</span></span></li>
+        <li><span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg><span data-slot="trace-title">Put a currency picker on the form</span></span></li>
+      </ul>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+</div>

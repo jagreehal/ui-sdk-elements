@@ -1,0 +1,122 @@
+/* Credit Card: a toggle; pressed shows the back */
+
+[data-slot="credit-card"] {
+  container-type: inline-size;
+  max-width: 24rem;
+}
+
+[data-slot="credit-card"] button[data-slot="toggle"] {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.586;
+  padding: 0;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  perspective: 60rem;
+  text-align: start;
+}
+
+:is([data-slot="credit-card-front"], [data-slot="credit-card-back"]) {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--ds-ink);
+  box-shadow: var(--ds-shadow);
+  color: var(--ds-surface);
+  backface-visibility: hidden;
+  /* Hidden halfway round, so screen readers get one side. */
+  transition: transform 700ms, visibility 0s 350ms;
+}
+
+[data-slot="credit-card-back"],
+[data-slot="credit-card"] [data-pressed] > [data-slot="credit-card-front"] {
+  transform: rotateY(180deg);
+  visibility: hidden;
+}
+
+[data-slot="credit-card"] [data-pressed] > [data-slot="credit-card-back"] {
+  transform: none;
+  visibility: visible;
+}
+
+[data-slot="credit-card-front"] > *,
+[data-slot="credit-card-back"] > * {
+  position: absolute;
+  inset-inline-start: 6%;
+  line-height: 1;
+}
+
+[data-slot="credit-card-bank"] {
+  top: 9%;
+  font-size: 5cqw;
+  font-weight: 600;
+}
+
+[data-slot="credit-card-chip"] {
+  top: 40%;
+  width: 12%;
+}
+
+[data-slot="credit-card-number"] {
+  bottom: 21%;
+  font: 500 6cqw/1 var(--ds-font-mono);
+}
+
+[data-slot="credit-card-details"] {
+  display: flex;
+  gap: 6%;
+  inset-inline-end: 26%;
+  bottom: 8%;
+  font-size: 3.6cqw;
+}
+
+[data-slot="credit-card-details"] > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="credit-card-network"] {
+  inset-inline: auto 6%;
+  bottom: 8%;
+  width: 14%;
+  fill: currentColor;
+}
+
+/* The stripe. */
+[data-slot="credit-card-back"]::before {
+  content: "";
+  position: absolute;
+  inset: 12% 0 68%;
+  background: var(--ds-surface);
+  opacity: 0.3;
+}
+
+[data-slot="credit-card-code"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  inset: 42% 6%;
+  box-sizing: border-box;
+  height: 16%;
+  padding-inline: 4%;
+  border-radius: 0.125rem;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: 500 4.5cqw/1 var(--ds-font-mono);
+}
+
+[data-slot="credit-card-note"] {
+  bottom: 10%;
+  font-size: 3.2cqw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-slot="credit-card-front"], [data-slot="credit-card-back"]) {
+    transition: none;
+  }
+}

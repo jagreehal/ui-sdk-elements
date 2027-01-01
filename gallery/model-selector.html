@@ -1,0 +1,79 @@
+<!-- Model Selector | AI | A small menu in a composer that picks the model for the next message, or how hard it thinks. -->
+<div style="display: grid; gap: 0.75rem; max-width: 28rem">
+  <ui-prompt-input>
+    <form>
+      <ui-prompt-input-field><textarea name="message" aria-label="Message" placeholder="Ask anything"></textarea></ui-prompt-input-field>
+      <div data-slot="prompt-input-toolbar">
+        <div data-slot="model-selector">
+          <ui-menu id="model">
+            <ui-menu-trigger><button type="button" aria-label="Model: Fjord 4"><span>Fjord 4</span><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-menu-trigger>
+            <ui-menu-content hidden aria-label="Model">
+              <ui-menu-radio-group value="fjord-4">
+                <ui-menu-group>
+                  <ui-menu-group-label>Northlight</ui-menu-group-label>
+          <ui-menu-radio-item value="fjord-4" close-on-select><ui-menu-item-indicator></ui-menu-item-indicator>Fjord 4</ui-menu-radio-item>
+          <ui-menu-radio-item value="fjord-4-mini" close-on-select><ui-menu-item-indicator></ui-menu-item-indicator>Fjord 4 mini</ui-menu-radio-item>
+                </ui-menu-group>
+                <ui-menu-group>
+                  <ui-menu-group-label>Juniper Labs</ui-menu-group-label>
+          <ui-menu-radio-item value="juniper-pro" close-on-select><ui-menu-item-indicator></ui-menu-item-indicator>Juniper Pro</ui-menu-radio-item>
+          <ui-menu-radio-item value="juniper-lite" close-on-select><ui-menu-item-indicator></ui-menu-item-indicator>Juniper Lite</ui-menu-radio-item>
+                </ui-menu-group>
+              </ui-menu-radio-group>
+            </ui-menu-content>
+          </ui-menu>
+        </div>
+        <div data-slot="model-selector">
+          <ui-menu id="effort">
+            <ui-menu-trigger><button type="button" aria-label="Effort: Medium"><span>Medium</span><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></ui-menu-trigger>
+            <ui-menu-content hidden aria-label="Effort">
+              <ui-menu-radio-group value="medium">
+          <ui-menu-radio-item value="low" close-on-select><ui-menu-item-indicator></ui-menu-item-indicator>Low</ui-menu-radio-item>
+          <ui-menu-radio-item value="medium" close-on-select><ui-menu-item-indicator></ui-menu-item-indicator>Medium</ui-menu-radio-item>
+          <ui-menu-radio-item value="high" close-on-select><ui-menu-item-indicator></ui-menu-item-indicator>High</ui-menu-radio-item>
+              </ui-menu-radio-group>
+            </ui-menu-content>
+          </ui-menu>
+        </div>
+        <ui-prompt-input-submit><button aria-label="Send"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></svg></button></ui-prompt-input-submit>
+      </div>
+    </form>
+  </ui-prompt-input>
+  <output id="note">The choices go with the next message.</output>
+</div>
+<script type="module">
+  const model = document.querySelector("#model")
+  const effort = document.querySelector("#effort")
+  const form = document.querySelector("form")
+  const say = (words) => (document.querySelector("#note").textContent = words)
+  const chosen = (menu) => menu.querySelector("ui-menu-radio-group").getAttribute("value")
+  const name = (menu, value = chosen(menu)) =>
+    menu.querySelector(`ui-menu-radio-item[value="${value}"]`).textContent.trim()
+  const choose = (menu, label, value) => {
+    menu.querySelector("ui-menu-radio-group").setAttribute("value", value)
+    const button = menu.querySelector("button")
+    button.ariaLabel = `${label}: ${name(menu)}`
+    button.querySelector("span").textContent = name(menu)
+  }
+  const isSmall = (value) => ["fjord-4-mini", "juniper-lite"].includes(value)
+  model.querySelector("ui-menu-radio-group").addEventListener("valuechange", ({ detail }) => {
+    choose(model, "Model", detail.value)
+    // High effort doesn't fit a small model, so it drops to medium with it.
+    if (isSmall(detail.value) && chosen(effort) === "high") {
+      choose(effort, "Effort", "medium")
+      say(`${name(model)} stops at medium effort, so it was lowered.`)
+    } else say(`Next message goes to ${name(model)}.`)
+  })
+  effort.querySelector("ui-menu-radio-group").addEventListener("valuechange", ({ detail }) => {
+    // Refused: the group keeps its `value` until the page changes it.
+    if (detail.value === "high" && isSmall(chosen(model)))
+      return say(`${name(model)} stops at medium effort. Pick a larger one for high.`)
+    choose(effort, "Effort", detail.value)
+    say(`Next message uses ${detail.value} effort.`)
+  })
+  form.addEventListener("submit", (event) => {
+    event.preventDefault()
+    form.reset()
+    say(`Sent to ${name(model)}, ${chosen(effort)} effort.`)
+  })
+</script>

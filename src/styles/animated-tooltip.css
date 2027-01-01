@@ -1,0 +1,83 @@
+/* Animated Tooltip: `--animated-tooltip-sway` and `--animated-tooltip-tilt` set how far the names swing */
+
+[data-slot="animated-tooltip"] {
+  --animated-tooltip-sway: 14px;
+  --animated-tooltip-tilt: 12deg;
+  display: block;
+}
+
+[data-slot="animated-tooltip"] > ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-slot="animated-tooltip"] li {
+  position: relative;
+  transition: scale 200ms;
+}
+
+[data-slot="animated-tooltip"] li + li {
+  margin-inline-start: -0.75rem;
+}
+
+[data-slot="animated-tooltip"] li:is(:hover, :focus-within) {
+  z-index: 1;
+}
+
+[data-slot="animated-tooltip"] li :is(button, a) {
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--ds-surface);
+  border-radius: 999px;
+  background: var(--ds-accent-ink);
+  color: var(--ds-on-accent);
+  font-weight: 500;
+}
+
+/* The theme lightens a tooltip's trigger under the pointer; the initials need their own ground. */
+[data-slot="animated-tooltip"] li :is(button, a):hover {
+  background: var(--ds-accent);
+}
+
+[data-slot="animated-tooltip"] li [aria-pressed="true"] {
+  background: var(--ds-accent);
+  box-shadow: 0 0 0 2px var(--ds-accent);
+}
+
+[data-slot="animated-tooltip"] [data-slot="tooltip-content"] {
+  overflow: visible;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+[data-slot="animated-tooltip-name"] {
+  display: grid;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--ds-radius);
+  background: var(--ds-ink);
+  color: var(--ds-paper);
+  text-align: center;
+  box-shadow: var(--ds-shadow);
+}
+
+[data-slot="animated-tooltip-name"] > strong {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-slot="animated-tooltip"] li:hover {
+    scale: 1.1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="animated-tooltip-name"] {
+    translate: calc(var(--animated-tooltip-x, 0) * var(--animated-tooltip-sway));
+    rotate: calc(var(--animated-tooltip-x, 0) * var(--animated-tooltip-tilt));
+    transition: translate 300ms cubic-bezier(0.34, 1.56, 0.64, 1), rotate 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}

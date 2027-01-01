@@ -1,0 +1,43 @@
+/* 3D Card: `--card-3d-tilt` is how far it turns at the stage's edge, `--card-3d-depth` how far a layer rises */
+
+[data-slot="card-3d"] {
+  display: grid;
+  place-items: center;
+  perspective: 1000px;
+}
+
+/* `overflow: hidden` on the body would flatten its layers. */
+[data-slot="card-3d-body"] {
+  display: grid;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  padding: 1.5rem;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  box-shadow: var(--ds-shadow);
+}
+
+[data-slot="card-3d-item"] {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="card-3d-body"] {
+    transform-style: preserve-3d;
+    transform: rotateY(calc(var(--card-3d-x, 0) * var(--card-3d-tilt, 10deg)))
+      rotateX(calc(var(--card-3d-y, 0) * var(--card-3d-tilt, 10deg) * -1));
+    transition: transform 200ms ease-out;
+  }
+
+  [data-slot="card-3d-item"] {
+    transition: transform 200ms ease-out;
+  }
+
+  [data-slot="card-3d"]:is(:hover, :has(:focus-visible)) [data-slot="card-3d-item"] {
+    transform: translateZ(var(--card-3d-depth, 40px));
+  }
+}

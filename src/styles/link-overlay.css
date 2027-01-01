@@ -1,0 +1,36 @@
+/* Link overlay: `<div data-slot="link-box">` around a card, whose one real link is `<a data-slot="link-overlay">` */
+
+[data-slot="link-box"] {
+  position: relative;
+  border-radius: 1rem;
+}
+
+[data-slot="link-box"] a[data-slot="link-overlay"] {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+[data-slot="link-overlay"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+[data-slot="link-box"] :is(a[href], button):not([data-slot="link-overlay"]) {
+  position: relative;
+  z-index: 2;
+}
+
+@media (hover: hover) {
+  [data-slot="link-box"]:hover [data-slot="link-overlay"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+[data-slot="link-box"]:has([data-slot="link-overlay"]:focus-visible) {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,48 @@
+<!-- Action Bar | Overlays | A bar at the bottom of the screen with the actions for whatever is selected. -->
+<ui-checkbox-group aria-label="Entries">
+  <label data-slot="checkbox-label"><ui-checkbox parent><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox> Select every entry</label>
+  <label data-slot="checkbox-label"><ui-checkbox value="Harbour to the point"><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox> Harbour to the point</label>
+  <label data-slot="checkbox-label"><ui-checkbox value="Night crossing" data-signed><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox> Night crossing <span data-slot="badge">Signed</span></label>
+  <label data-slot="checkbox-label"><ui-checkbox value="Fog at anchor"><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox> Fog at anchor</label>
+  <label data-slot="checkbox-label"><ui-checkbox value="New sail fitted"><ui-checkbox-indicator></ui-checkbox-indicator></ui-checkbox> New sail fitted</label>
+</ui-checkbox-group>
+<p><output id="note">Select entries to act on them.</output></p>
+<ui-action-bar hidden>
+  <ui-toolbar aria-label="Actions for the selected entries">
+    <span data-slot="action-bar-label" role="status">0 selected</span>
+    <ui-toolbar-separator></ui-toolbar-separator>
+    <ui-toolbar-button><ui-button><button data-size="sm" data-act="Archived"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg> Archive</button></ui-button></ui-toolbar-button>
+    <ui-toolbar-button><ui-button><button data-size="sm" data-variant="danger" data-act="Deleted"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg> Delete</button></ui-button></ui-toolbar-button>
+    <ui-toolbar-button><ui-action-bar-close><ui-button><button data-variant="ghost" data-size="icon-sm" aria-label="Clear selection"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-button></ui-action-bar-close></ui-toolbar-button>
+  </ui-toolbar>
+</ui-action-bar>
+<script type="module">
+  const group = document.querySelector("ui-checkbox-group")
+  const bar = document.querySelector("ui-action-bar")
+  const note = document.querySelector("#note")
+  const show = (selected) => {
+    if (selected.length) bar.querySelector("[role=status]").textContent = `${selected.length} selected`
+    bar.open = selected.length > 0
+  }
+  const clear = () => {
+    group.value = []
+    show([])
+    group.querySelector("ui-checkbox[parent]").focus()
+  }
+  group.addEventListener("valuechange", (event) => show(event.detail.value))
+  // Closing the bar, by its button or Escape, drops the selection.
+  bar.addEventListener("openchange", clear)
+  bar.addEventListener("click", (event) => {
+    const act = event.target.closest("[data-act]")?.dataset.act
+    if (!act) return
+    const chosen = [...group.querySelectorAll("ui-checkbox[value]")].filter((box) => group.value.includes(box.value))
+    const signed = chosen.find((box) => "signed" in box.dataset)
+    if (act === "Deleted" && signed) {
+      note.textContent = `“${signed.value}” is signed, so it can't be deleted.`
+      return
+    }
+    clear()
+    for (const box of chosen) box.closest("label").remove()
+    note.textContent = `${act} ${chosen.length === 1 ? "1 entry" : `${chosen.length} entries`}.`
+  })
+</script>

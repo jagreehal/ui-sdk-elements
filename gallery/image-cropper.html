@@ -1,0 +1,51 @@
+<!-- Image Cropper | Media | A box over a picture that people drag, resize, zoom and turn to pick the part to keep. -->
+<div style="display: grid; gap: 0.75rem; max-width: 28rem">
+  <!-- min-width is in the picture's pixels: a smaller piece would look blurred. -->
+  <ui-image-cropper aria-label="Profile picture" shape="circle" aspect-ratio="1" min-width="160" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='640' viewBox='0 0 960 640'%3E%3Crect width='960' height='640' fill='%23bae6fd'/%3E%3Ccircle cx='760' cy='130' r='60' fill='%23fde047'/%3E%3Cpath d='M0 420 200 260l180 140 160-190 220 230 200-90v290H0z' fill='%235b8a72'/%3E%3Crect y='470' width='960' height='170' fill='%233f6b50'/%3E%3Cpath d='M330 470V330l110-80 110 80v140z' fill='%23fef3c7'/%3E%3Cpath d='M305 345 440 240l135 105-18 20-117-88-117 88z' fill='%23b45309'/%3E%3Crect x='415' y='380' width='50' height='90' fill='%237c2d12'/%3E%3Crect x='355' y='365' width='40' height='40' fill='%237dd3fc'/%3E%3Crect x='485' y='365' width='40' height='40' fill='%237dd3fc'/%3E%3Cpath d='M400 470h80l70 170H330z' fill='%23e7d3a8'/%3E%3C/svg%3E">
+    <ui-image-cropper-viewport>
+      <ui-image-cropper-image><img alt="A cottage below green hills" /></ui-image-cropper-image>
+      <ui-image-cropper-selection><ui-image-cropper-grid></ui-image-cropper-grid></ui-image-cropper-selection>
+      <ui-image-cropper-handle position="n"></ui-image-cropper-handle>
+      <ui-image-cropper-handle position="e"></ui-image-cropper-handle>
+      <ui-image-cropper-handle position="s"></ui-image-cropper-handle>
+      <ui-image-cropper-handle position="w"></ui-image-cropper-handle>
+      <ui-image-cropper-handle position="nw"></ui-image-cropper-handle>
+      <ui-image-cropper-handle position="ne"></ui-image-cropper-handle>
+      <ui-image-cropper-handle position="se"></ui-image-cropper-handle>
+      <ui-image-cropper-handle position="sw"></ui-image-cropper-handle>
+    </ui-image-cropper-viewport>
+    <div data-slot="image-cropper-tools">
+      <ui-image-cropper-zoom><input type="range" aria-label="Zoom" /></ui-image-cropper-zoom>
+      <ui-image-cropper-rotate><button type="button" aria-label="Turn clockwise"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg></button></ui-image-cropper-rotate>
+      <ui-image-cropper-flip><button type="button" aria-label="Mirror"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14v2" /><path d="M12 20v2" /><path d="M12 2v2" /><path d="M12 8v2" /><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" /><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3" /></svg></button></ui-image-cropper-flip>
+    </div>
+  </ui-image-cropper>
+  <div style="display: flex; align-items: center; gap: 0.75rem">
+    <canvas id="cropped" width="256" height="256" role="img" aria-label="Your picture" hidden style="width: 3.5rem; height: 3.5rem"></canvas>
+    <output id="crop-note" style="flex: 1; font-size: 0.875rem">Drag the circle or its handles, then save.</output>
+    <ui-button><button type="button" id="crop-save" data-variant="solid">Save</button></ui-button>
+  </div>
+</div>
+<script type="module">
+  const cropper = document.querySelector("ui-image-cropper")
+  const canvas = document.getElementById("cropped")
+  document.getElementById("crop-save").addEventListener("click", () => {
+    const { crop } = cropper
+    if (!crop) return
+    const image = cropper.querySelector("img")
+    const sideways = crop.rotation % 180 !== 0
+    const context = canvas.getContext("2d")
+    context.reset()
+    context.arc(128, 128, 128, 0, 7)
+    context.clip()
+    // The crop counts from the corner of the picture as it shows: turned, then flipped.
+    context.scale(256 / crop.width, 256 / crop.height)
+    context.translate(-crop.x, -crop.y)
+    context.translate(...[image.naturalWidth / 2, image.naturalHeight / 2][sideways ? "toReversed" : "slice"]())
+    context.scale(crop.flipX ? -1 : 1, crop.flipY ? -1 : 1)
+    context.rotate((crop.rotation * Math.PI) / 180)
+    context.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2)
+    canvas.hidden = false
+    document.getElementById("crop-note").textContent = `Saved ${Math.round(crop.width)} pixels as your picture.`
+  })
+</script>

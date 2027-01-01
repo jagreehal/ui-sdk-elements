@@ -11,6 +11,7 @@ test-results
 docs/ui/
 docs/examples/
 docs/generated.html
+docs/gallery/
 docs/report/
 docs/acme/cdn/
 playwright-report

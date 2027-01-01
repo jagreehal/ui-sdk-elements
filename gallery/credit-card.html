@@ -1,0 +1,48 @@
+<!-- Credit Card | Media | A payment card drawn in CSS that turns over when pressed. -->
+<div style="display: grid; gap: 1.25rem; max-width: 24rem">
+  <!-- Pressed shows the back. Only the side that shows is read out. -->
+  <div data-slot="credit-card">
+    <ui-toggle>
+      <button type="button" dir="ltr">
+        <span data-slot="credit-card-front">
+          <span data-slot="credit-card-bank">Fernbank</span>
+          <svg data-slot="credit-card-chip" viewBox="0 0 52 40" aria-hidden="true"><rect x="1" y="1" width="50" height="38" rx="6" fill="#d4b26a" stroke="#7a5f24" /><path d="M1 14h17M1 26h17M34 14h17M34 26h17M18 1v38M34 1v38M18 14h16M18 26h16" stroke="#7a5f24" fill="none" /></svg>
+          <span data-slot="credit-card-number">0000 1234 5678 9010</span>
+          <span data-slot="credit-card-details"><span id="printed-name">NADIA OSEI</span> <span>09/31</span></span>
+          <svg data-slot="credit-card-network" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 30 16 2h10L12 30z" /><path d="M22 30 36 2h10L32 30z" opacity=".55" /></svg>
+        </span>
+        <span data-slot="credit-card-back">
+          <span data-slot="credit-card-code"><span data-sr-only>Security code </span>000</span>
+          <span data-slot="credit-card-note">A sample card. No bank will take it.</span>
+        </span>
+      </button>
+    </ui-toggle>
+  </div>
+  <ui-field>
+    <ui-field-label>Name on card</ui-field-label>
+    <ui-input><input id="card-name" value="Nadia Osei" autocomplete="off" aria-describedby="card-note" /></ui-input>
+  </ui-field>
+  <output id="card-note" style="font-size: 0.875rem">Press the card to turn it over.</output>
+</div>
+<script type="module">
+  const room = 21
+  const card = document.querySelector("[data-slot=credit-card] ui-toggle")
+  const input = document.getElementById("card-name")
+  // Long names lose their middle, as a bank prints them: MARIA D C ORTEGA.
+  const printed = (name) => {
+    const words = name.trim().toUpperCase().split(/\s+/)
+    const full = words.join(" ")
+    if (full.length <= room) return full || "YOUR NAME"
+    return words.map((word, i) => (i === 0 || i === words.length - 1 ? word : word[0])).join(" ").slice(0, room)
+  }
+  input.addEventListener("input", () => {
+    const name = printed(input.value)
+    document.getElementById("printed-name").textContent = name
+    document.getElementById("card-note").textContent =
+      input.value.trim().length > room
+        ? `A card has room for ${room} letters, so it will say ${name}.`
+        : "Press the card to turn it over."
+    // The name is on the front, so typing shows it.
+    card.pressed = false
+  })
+</script>

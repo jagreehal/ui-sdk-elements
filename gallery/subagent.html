@@ -1,0 +1,28 @@
+<!-- Subagent | AI | Work handed to another agent, with its own calls and what it reported back. -->
+<div data-slot="trace" style="max-width: 26rem">
+  <ui-collapsible default-open>
+    <ui-collapsible-trigger>
+      <button type="button"><span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg><span data-slot="trace-title">Ran the research subagent</span><span data-slot="trace-detail">36s</span></span></button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel>
+      <ui-collapsible>
+        <ui-collapsible-trigger>
+          <button type="button"><span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg><span data-slot="trace-title">Ran rg -l sendReminder src</span></span></button>
+        </ui-collapsible-trigger>
+        <ui-collapsible-panel hidden>
+          <figure data-slot="code-block"><pre tabindex="0" role="region" aria-label="Output of rg -l sendReminder src">src/jobs/reminders.ts
+src/routes/bookings.ts</pre></figure>
+        </ui-collapsible-panel>
+      </ui-collapsible>
+      <ui-collapsible>
+        <ui-collapsible-trigger>
+          <button type="button"><span data-slot="trace-line" data-status="done"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg><span data-slot="trace-title">Ran rg -c 'retry' src/jobs</span></span></button>
+        </ui-collapsible-trigger>
+        <ui-collapsible-panel hidden>
+          <figure data-slot="code-block"><pre tabindex="0" role="region" aria-label="Output of rg -c 'retry' src/jobs">src/jobs/reminders.ts:2</pre></figure>
+        </ui-collapsible-panel>
+      </ui-collapsible>
+      <p>One failed email restarts the whole batch, and nothing records which were sent.</p>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+</div>

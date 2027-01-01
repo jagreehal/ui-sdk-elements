@@ -1,0 +1,50 @@
+<!-- Terminal | AI | A shell command whose output streams in and stays scrolled to its newest line. -->
+<div data-slot="trace" style="max-width: 28rem">
+  <ui-collapsible default-open>
+    <ui-collapsible-trigger>
+      <button type="button"><span data-slot="trace-line" data-status="error"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg><span id="command" data-slot="trace-title">pnpm test exited with code 1</span></span></button>
+    </ui-collapsible-trigger>
+    <ui-collapsible-panel>
+      <ui-terminal aria-label="Output of pnpm test">
+      <pre>&gt; harbor@2.4.0 test
+&gt; vitest run
+
+ ✓ src/tides.test.ts (12 tests) 38ms
+ ✓ src/berths.test.ts (7 tests) 21ms
+ ✓ src/invoice.test.ts (9 tests) 44ms
+ ✓ src/crew.test.ts (5 tests) 17ms
+ ✓ src/weather.test.ts (8 tests) 63ms
+ ✗ src/ledger.test.ts (4 tests, 1 failed) 52ms
+
+   rounds a half cent up
+   expected 10.13, received 10.12
+
+ Files  1 failed, 5 passed (6)
+ Tests  1 failed, 44 passed (45)</pre>
+      </ui-terminal>
+    </ui-collapsible-panel>
+  </ui-collapsible>
+</div>
+<ui-button style="display: block; margin-top: 1rem"><button id="rerun" type="button" data-size="sm">Run again</button></ui-button>
+
+<script type="module">
+  // Your app adds text as it arrives. A timer replays the last run.
+  const output = document.querySelector("ui-terminal pre")
+  const title = document.querySelector("#command")
+  const lines = output.textContent.split("\n")
+  let timer
+  document.querySelector("#rerun").addEventListener("click", () => {
+    clearInterval(timer)
+    let shown = 0
+    output.textContent = ""
+    title.textContent = "Running pnpm test"
+    title.parentElement.dataset.status = "running"
+    timer = setInterval(() => {
+      output.textContent = lines.slice(0, ++shown).join("\n")
+      if (shown < lines.length) return
+      clearInterval(timer)
+      title.textContent = "pnpm test exited with code 1"
+      title.parentElement.dataset.status = "error"
+    }, 200)
+  })
+</script>

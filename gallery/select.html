@@ -1,0 +1,22 @@
+<!-- Select | Selection | A button that opens a list of options, in groups if you like, and shows the chosen one. -->
+<div style="max-width: 16rem">
+  <ui-select placeholder="Pick a slot">
+    <ui-select-label>Delivery slot</ui-select-label>
+    <ui-select-trigger>
+      <button type="button"><ui-select-value></ui-select-value><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+    </ui-select-trigger>
+    <ui-select-content hidden>
+      <ui-select-group>
+        <ui-select-group-label>Monday</ui-select-group-label>
+        <ui-select-item value="mon-am">Monday morning<ui-select-item-indicator></ui-select-item-indicator></ui-select-item>
+        <ui-select-item value="mon-pm" disabled>Monday evening (full)<ui-select-item-indicator></ui-select-item-indicator></ui-select-item>
+      </ui-select-group>
+      <ui-select-separator></ui-select-separator>
+      <ui-select-group>
+        <ui-select-group-label>Tuesday</ui-select-group-label>
+        <ui-select-item value="tue-am">Tuesday morning<ui-select-item-indicator></ui-select-item-indicator></ui-select-item>
+        <ui-select-item value="tue-pm">Tuesday evening<ui-select-item-indicator></ui-select-item-indicator></ui-select-item>
+      </ui-select-group>
+    </ui-select-content>
+  </ui-select>
+</div>

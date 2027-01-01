@@ -1,0 +1,60 @@
+<!-- Voice Selector | AI | A searchable dialog of text-to-speech voices, with a sample to play on each row. -->
+<ui-voice-selector>
+  <ui-dialog>
+    <ui-dialog-trigger>
+      <button type="button"><ui-voice-selector-value>Select a voice</ui-voice-selector-value><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg></button>
+    </ui-dialog-trigger>
+    <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+    <ui-dialog-content hidden>
+      <ui-dialog-title>Voices</ui-dialog-title>
+      <ui-command>
+        <ui-command-input><input aria-label="Search voices" placeholder="Search voices" /></ui-command-input>
+        <ui-command-empty hidden>No voice matches.</ui-command-empty>
+        <ui-command-list>
+          <ui-command-item value="wren" label="Wren" keywords="Bright,quick,and,cheerful,Irish">
+            <ui-voice-selector-sample value="wren"><button aria-label="Play Wren's sample" data-pitch="1.5" data-rate="1.15"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button></ui-voice-selector-sample>
+            <span data-slot="voice-selector-about">Wren <small>Bright, quick and cheerful</small></span>
+            <span data-slot="badge">Irish</span>
+            <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          </ui-command-item>
+          <ui-command-item value="bramble" label="Bramble" keywords="Low,and,unhurried,Scottish">
+            <ui-voice-selector-sample value="bramble"><button aria-label="Play Bramble's sample" data-pitch="0.5" data-rate="0.85"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button></ui-voice-selector-sample>
+            <span data-slot="voice-selector-about">Bramble <small>Low and unhurried</small></span>
+            <span data-slot="badge">Scottish</span>
+            <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          </ui-command-item>
+          <ui-command-item value="sorrel" label="Sorrel" keywords="Even,for,long,reading,Welsh">
+            <ui-voice-selector-sample value="sorrel"><button aria-label="Play Sorrel's sample" data-pitch="1" data-rate="1"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button></ui-voice-selector-sample>
+            <span data-slot="voice-selector-about">Sorrel <small>Even, for long reading</small></span>
+            <span data-slot="badge">Welsh</span>
+            <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          </ui-command-item>
+          <ui-command-item value="teasel" label="Teasel" keywords="Crisp,for,instructions,English">
+            <ui-voice-selector-sample value="teasel"><button aria-label="Play Teasel's sample" data-pitch="1.2" data-rate="1.05"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button></ui-voice-selector-sample>
+            <span data-slot="voice-selector-about">Teasel <small>Crisp, for instructions</small></span>
+            <span data-slot="badge">English</span>
+            <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          </ui-command-item>
+        </ui-command-list>
+      </ui-command>
+    </ui-dialog-content>
+  </ui-dialog>
+</ui-voice-selector>
+
+<script type="module">
+  // Your voices have a recording each. The demo speaks a line at each voice's pitch and pace.
+  const voices = document.querySelector("ui-voice-selector")
+  voices.addEventListener("samplechange", (event) => {
+    speechSynthesis.cancel()
+    const id = event.detail.value
+    if (id === null) return
+    const { pitch, rate } = voices.querySelector(`ui-voice-selector-sample[value="${id}"] button`).dataset
+    const line = new SpeechSynthesisUtterance("Hello. This is how I sound.")
+    line.pitch = pitch
+    line.rate = rate
+    line.onend = () => {
+      if (voices.sample === id) voices.sample = null
+    }
+    speechSynthesis.speak(line)
+  })
+</script>

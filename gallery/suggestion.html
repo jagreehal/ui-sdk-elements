@@ -1,0 +1,35 @@
+<!-- Suggestion | AI | Short prompts in a row above the message field, each sent as it reads with one press. -->
+<div style="display: grid; gap: 0.75rem; max-width: 28rem">
+  <p id="sent" role="status">Pick a suggestion, or write your own.</p>
+  <div data-slot="suggestions" role="group" aria-label="Suggestions">
+    <ui-button><button type="button" data-size="sm">Plan a weekend in the hills</button></ui-button>
+    <ui-button><button type="button" data-size="sm">Pack for rain</button></ui-button>
+    <ui-button><button type="button" data-size="sm">Find a slow train</button></ui-button>
+    <ui-button><button type="button" data-size="sm">Cook on one burner</button></ui-button>
+    <ui-button><button type="button" data-size="sm">Keep two kids busy</button></ui-button>
+  </div>
+  <ui-prompt-input>
+    <form>
+      <ui-prompt-input-field><textarea name="message" aria-label="Message" placeholder="Ask about your trip"></textarea></ui-prompt-input-field>
+      <div data-slot="prompt-input-toolbar"><ui-prompt-input-submit><button aria-label="Send"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></svg></button></ui-prompt-input-submit></div>
+    </form>
+  </ui-prompt-input>
+</div>
+
+<script type="module">
+  const form = document.querySelector("ui-prompt-input form")
+  const send = (text) => {
+    document.querySelector("#sent").textContent = `Sent “${text}”`
+    form.elements.message.focus()
+  }
+  // A suggestion sends its label word for word, and leaves what's being typed alone.
+  document.querySelector("[data-slot=suggestions]").addEventListener("click", (event) => {
+    const button = event.target.closest("button")
+    if (button) send(button.textContent)
+  })
+  form.addEventListener("submit", (event) => {
+    event.preventDefault()
+    send(form.elements.message.value.trim())
+    form.reset()
+  })
+</script>

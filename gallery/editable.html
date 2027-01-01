@@ -1,0 +1,25 @@
+<!-- Editable | Inputs | Text that turns into a field when pressed, then saves the change or puts the old text back. -->
+<div data-demo="editable" style="display: grid; gap: 0.75rem; max-width: 22rem">
+  <ui-editable label="Name" default-value="Harbour kitchen">
+    <ui-editable-preview><button>Harbour kitchen</button></ui-editable-preview>
+    <ui-editable-trigger><ui-button><button data-variant="ghost" data-size="icon" aria-label="Edit Name"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg></button></ui-button></ui-editable-trigger>
+    <ui-editable-input><input name="name" autocomplete="off" hidden /></ui-editable-input>
+    <ui-editable-cancel><ui-button><button data-variant="ghost" data-size="icon" aria-label="Cancel Name"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></ui-button></ui-editable-cancel>
+    <ui-editable-submit><ui-button><button data-variant="ghost" data-size="icon" aria-label="Save Name"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></button></ui-button></ui-editable-submit>
+  </ui-editable>
+  <output style="font-size: 0.875rem">Press Enter to save, or Escape to put the old text back.</output>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=editable]")
+  const editable = demo.querySelector("ui-editable")
+
+  editable.addEventListener("valuechange", (event) => {
+    const name = event.detail.value.trim()
+    // Refuses untidy text, and saves the tidy text in its place.
+    if (!name || name !== event.detail.value) {
+      event.preventDefault()
+      if (name) editable.value = name
+    }
+    demo.querySelector("output").textContent = name ? `Name is now ${name}.` : "A name can't be blank, so it was kept."
+  })
+</script>

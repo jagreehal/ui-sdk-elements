@@ -1,0 +1,67 @@
+<!-- Sheet | Overlays | A dialog that slides in from an edge of the screen, for a form or details beside the page. -->
+<ui-dialog id="mooring">
+  <ui-dialog-trigger><button>Edit mooring</button></ui-dialog-trigger>
+  <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+  <ui-dialog-content data-sheet="end" hidden>
+    <ui-dialog-title>Edit mooring</ui-dialog-title>
+    <ui-dialog-description>The harbour office sees the new berth as soon as you save.</ui-dialog-description>
+    <form novalidate>
+      <ui-field>
+        <ui-field-label>Berth</ui-field-label>
+        <ui-input><input value="B12" autocomplete="off" /></ui-input>
+        <ui-field-error>A berth is a capital letter and one or two digits, such as B12.</ui-field-error>
+      </ui-field>
+      <div data-slot="dialog-footer">
+        <ui-dialog-close><ui-button><button type="button">Cancel</button></ui-button></ui-dialog-close>
+        <ui-button><button type="submit" data-variant="solid">Save</button></ui-button>
+      </div>
+    </form>
+  </ui-dialog-content>
+</ui-dialog>
+<ui-dialog>
+  <ui-dialog-trigger><button>Start</button></ui-dialog-trigger>
+  <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+  <ui-dialog-content data-sheet="start" hidden>
+    <ui-dialog-title>Harbour notes</ui-dialog-title>
+    <ui-dialog-description>The fuel dock closes at 18:00. Showers take a code from the office.</ui-dialog-description>
+    <ui-dialog-close><button>Done</button></ui-dialog-close>
+  </ui-dialog-content>
+</ui-dialog>
+<ui-dialog>
+  <ui-dialog-trigger><button>Top</button></ui-dialog-trigger>
+  <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+  <ui-dialog-content data-sheet="top" hidden>
+    <ui-dialog-title>Harbour notes</ui-dialog-title>
+    <ui-dialog-description>The fuel dock closes at 18:00. Showers take a code from the office.</ui-dialog-description>
+    <ui-dialog-close><button>Done</button></ui-dialog-close>
+  </ui-dialog-content>
+</ui-dialog>
+<ui-dialog>
+  <ui-dialog-trigger><button>Bottom</button></ui-dialog-trigger>
+  <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+  <ui-dialog-content data-sheet="bottom" hidden>
+    <ui-dialog-title>Harbour notes</ui-dialog-title>
+    <ui-dialog-description>The fuel dock closes at 18:00. Showers take a code from the office.</ui-dialog-description>
+    <ui-dialog-close><button>Done</button></ui-dialog-close>
+  </ui-dialog-content>
+</ui-dialog>
+<p>Moored at <output id="berth">B12</output></p>
+<script type="module">
+  const sheet = document.querySelector("#mooring")
+  const field = sheet.querySelector("ui-field")
+  const input = sheet.querySelector("input")
+  const berth = document.querySelector("#berth")
+  const wrong = () => !/^[A-Z]\d{1,2}$/.test(input.value.trim())
+  sheet.addEventListener("openchange", (event) => {
+    if (!event.detail.value) return
+    input.value = berth.textContent
+    field.invalid = false
+  })
+  input.addEventListener("input", () => (field.invalid = wrong()))
+  sheet.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault()
+    if (wrong()) return (field.invalid = true)
+    berth.textContent = input.value.trim()
+    sheet.open = false
+  })
+</script>

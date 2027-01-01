@@ -1,0 +1,55 @@
+<!-- Signature Pad | Inputs | A box people sign with a mouse, pen or finger, with undo and SVG and PNG export. -->
+<form data-demo="signature-pad" style="display: grid; gap: 0.75rem; max-width: 28rem; font-size: 0.875rem">
+  <ui-signature-pad label="Signature">
+    <ui-signature-pad-canvas></ui-signature-pad-canvas>
+    <ui-signature-pad-undo><ui-button><button data-size="icon-sm" aria-label="Undo the last stroke"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></svg></button></ui-button></ui-signature-pad-undo>
+    <ui-signature-pad-clear><ui-button><button data-size="icon-sm" aria-label="Clear the signature"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg></button></ui-button></ui-signature-pad-clear>
+  </ui-signature-pad>
+  <ui-input><input name="name" aria-label="Or type your full name" placeholder="Or type your full name" autocomplete="name" /></ui-input>
+  <div style="display: flex; gap: 0.5rem">
+    <ui-button><button type="button" value="svg" disabled>SVG</button></ui-button>
+    <ui-button><button type="button" value="png" disabled>PNG</button></ui-button>
+    <ui-button><button type="submit" data-variant="solid">Accept</button></ui-button>
+  </div>
+  <output>Draw your signature, or type your name.</output>
+</form>
+<script type="module">
+  const form = document.querySelector("[data-demo=signature-pad]")
+  const pad = form.querySelector("ui-signature-pad")
+  const status = form.querySelector("output")
+  const downloads = form.querySelectorAll("button[value]")
+  let accepted = false
+
+  pad.addEventListener("valuechange", (event) => {
+    const strokes = event.detail.value.length
+    if (accepted) {
+      event.preventDefault()
+      status.textContent = "You've accepted, so the signature is final."
+      return
+    }
+    status.textContent = strokes === 0 ? "The pad is empty." : `${strokes} ${strokes === 1 ? "stroke" : "strokes"}.`
+    for (const button of downloads) button.disabled = strokes === 0
+  })
+  for (const button of downloads)
+    button.addEventListener("click", async () => {
+      const svg = () => new Blob([pad.api.toSvg()], { type: "image/svg+xml" })
+      const file = button.value === "svg" ? svg() : await pad.api.toPng()
+      const link = document.createElement("a")
+      link.href = URL.createObjectURL(file)
+      link.download = `signature.${button.value}`
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    })
+  form.addEventListener("submit", (event) => {
+    event.preventDefault()
+    const name = form.elements.name.value.trim()
+    const signed = pad.value.length > 0
+    accepted = signed || name !== ""
+    form.elements.name.readOnly = accepted
+    status.textContent = signed
+      ? "Accepted with your signature."
+      : name
+        ? `Accepted by ${name}.`
+        : "Sign or type your name first."
+  })
+</script>

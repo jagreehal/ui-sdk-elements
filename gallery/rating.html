@@ -1,0 +1,10 @@
+<!-- Rating | Selection | Five stars that take a score, whole or half, or show an average. -->
+<article data-slot="card" style="max-width: 20rem">
+  <h2 data-slot="card-title">Harbour kayak tour</h2>
+  <div style="display: flex; align-items: center; gap: 0.5rem">
+    <ui-rating value="4.3" read-only aria-label="Rated 4.3 out of 5" data-size="sm"></ui-rating>
+    <span data-slot="card-description">4.3 from 86 paddlers</span>
+  </div>
+  <p id="tour-score" data-slot="card-body">How was yours? Halves count.</p>
+  <ui-rating name="score" step="0.5" aria-labelledby="tour-score"></ui-rating>
+</article>

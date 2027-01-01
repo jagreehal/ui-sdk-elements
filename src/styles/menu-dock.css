@@ -1,0 +1,117 @@
+/* Menu dock: `--at` and `--count` on the root place the underline; `orientation="vertical"` makes it a rail */
+
+[data-slot="menu-dock"] {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  border: 0.375rem solid var(--ds-surface);
+  border-radius: var(--ds-radius-lg);
+  outline: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+}
+
+[data-slot="menu-dock"][data-orientation="vertical"] {
+  grid-auto-flow: row;
+  grid-auto-rows: 1fr;
+}
+
+[data-slot="menu-dock-item"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--ds-radius);
+  background: none;
+  color: var(--ds-ink-soft);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+[data-slot="menu-dock"][data-orientation="vertical"] [data-slot="menu-dock-item"] {
+  flex-direction: row;
+}
+
+[data-slot="menu-dock-item"]:hover {
+  color: var(--ds-ink);
+}
+
+[data-slot="menu-dock-item"][aria-current] {
+  color: var(--ds-accent);
+}
+
+[data-slot="menu-dock-item"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: -2px;
+}
+
+[data-slot="menu-dock-item"] > svg[data-icon] {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+[data-slot="menu-dock-item"][aria-current] > svg[data-icon] {
+  animation: menu-dock-hop 300ms ease-out;
+}
+
+[data-slot="menu-dock"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: calc(100% / var(--count, 1));
+  height: 0.125rem;
+  background: linear-gradient(var(--ds-accent), var(--ds-accent)) center / 2rem 100% no-repeat;
+  pointer-events: none;
+  /* As big as one item, so moving by its own size moves one item along. */
+  transform: translateX(calc(var(--at, 0) * 100%));
+  transition: transform 300ms ease-out;
+}
+
+[data-slot="menu-dock"]:dir(rtl)::after {
+  transform: translateX(calc(var(--at, 0) * -100%));
+}
+
+[data-slot="menu-dock"][data-orientation="vertical"]::after {
+  top: 0;
+  width: 0.125rem;
+  height: calc(100% / var(--count, 1));
+  background-size: 100% 1.25rem;
+  transform: translateY(calc(var(--at, 0) * 100%));
+}
+
+[data-slot="menu-dock"][data-unmarked]::after {
+  display: none;
+}
+
+@keyframes menu-dock-hop {
+  50% {
+    translate: 0 -0.25rem;
+  }
+}
+
+@media (max-width: 639px) {
+  [data-slot="menu-dock-item"] {
+    padding-inline: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="menu-dock"]::after {
+    transition: none;
+  }
+
+  [data-slot="menu-dock-item"][aria-current] > svg[data-icon] {
+    animation: none;
+  }
+}

@@ -1,0 +1,80 @@
+/* Message: one turn of a chat, `data-align="end"` for your own side */
+
+[data-slot="message-group"] {
+  display: grid;
+  gap: 0.5rem;
+}
+
+[data-slot="message"] {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+[data-slot="message"][data-align="end"] {
+  flex-direction: row-reverse;
+}
+
+/* The sender's initials or picture, level with the last bubble. Left empty, it keeps a group's bubbles lined up. */
+[data-slot="message-avatar"] {
+  display: grid;
+  place-items: center;
+  align-self: flex-end;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+[data-slot="message-avatar"]:not(:empty) {
+  background: var(--ds-accent-ink);
+  color: var(--ds-accent-soft);
+}
+
+[data-slot="message"]:has([data-slot="message-footer"]) > [data-slot="message-avatar"] {
+  margin-bottom: 2.25rem;
+}
+
+[data-slot="message-content"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  line-height: 1.6;
+}
+
+[data-slot="message"][data-align="end"] > [data-slot="message-content"] {
+  align-items: flex-end;
+}
+
+[data-slot="message-content"] > p {
+  margin: 0;
+}
+
+:is([data-slot="message-header"], [data-slot="message-footer"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline: 0.75rem;
+  color: var(--ds-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+[data-slot="message-footer"] {
+  min-height: 1.75rem;
+}
+
+[data-slot="message-footer"] button[aria-pressed="true"] {
+  color: var(--ds-accent);
+}
+
+[data-slot="message-footer"] button[aria-pressed="true"] svg {
+  fill: var(--ds-accent-soft);
+}

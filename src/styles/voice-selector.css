@@ -1,0 +1,79 @@
+/* Voice selector: a `<ui-command>` of voices in a `<ui-dialog>` */
+
+[data-slot="voice-selector"] button[data-slot="dialog-trigger"] {
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 16rem;
+  max-width: 100%;
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+}
+
+@media (hover: hover) {
+  [data-slot="voice-selector"] button[data-slot="dialog-trigger"]:hover {
+    background: var(--ds-paper-2);
+  }
+}
+
+[data-slot="voice-selector"] [data-slot="dialog-content"] {
+  box-sizing: border-box;
+  width: min(92vw, 30rem);
+}
+
+[data-slot="voice-selector"] [data-slot="dialog-title"] {
+  padding: 1rem 1rem 0.25rem;
+}
+
+[data-slot="voice-selector"] [data-slot="command-item"]:not([data-current]) > svg {
+  visibility: hidden;
+}
+
+[data-slot="voice-selector-about"] {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+
+[data-slot="voice-selector-about"] small {
+  font-weight: 400;
+}
+
+button[data-slot="voice-selector-sample"] {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  cursor: pointer;
+}
+
+button[data-slot="voice-selector-sample"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+button[data-slot="voice-selector-sample"] svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: currentColor;
+}
+
+/* Play turns into two pause bars. */
+button[data-slot="voice-selector-sample"][aria-pressed="true"] svg {
+  display: none;
+}
+
+button[data-slot="voice-selector-sample"][aria-pressed="true"]::before {
+  content: "";
+  width: 0.1875rem;
+  height: 0.625rem;
+  border: solid currentColor;
+  border-width: 0 0.1875rem;
+}

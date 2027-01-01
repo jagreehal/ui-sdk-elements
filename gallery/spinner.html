@@ -1,0 +1,33 @@
+<!-- Spinner | Feedback | A turning ring that says something is loading, for a button or a row. -->
+<div data-demo="spinner" style="display: grid; justify-items: center; gap: 1.5rem">
+  <div style="display: flex; align-items: center; gap: 1rem">
+    <output>Ferry tickets, $84.00</output>
+    <ui-button><button type="button" data-variant="solid" style="min-width: 6.25rem"><span data-slot="spinner" aria-hidden="true" hidden></span><span>Pay</span></button></ui-button>
+  </div>
+  <div style="display: flex; align-items: center; gap: 1rem">
+    <span data-slot="spinner" data-size="sm" role="status" aria-label="Loading"></span>
+    <span data-slot="spinner" role="status" aria-label="Loading"></span>
+    <span data-slot="spinner" data-size="lg" role="status" aria-label="Loading"></span>
+    <span data-slot="spinner" data-size="xl" role="status" aria-label="Loading"></span>
+  </div>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=spinner]")
+  const status = demo.querySelector("output")
+  const button = demo.querySelector("button")
+  const [ring, label] = button.children
+  button.addEventListener("click", async () => {
+    // One payment at a time.
+    if (button.getAttribute("aria-disabled") === "true") return
+    button.setAttribute("aria-disabled", "true")
+    ring.hidden = false
+    label.textContent = "Paying"
+    status.textContent = "Paying for ferry tickets…"
+    // Stands in for a real payment.
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+    button.removeAttribute("aria-disabled")
+    ring.hidden = true
+    label.textContent = "Pay again"
+    status.textContent = "Ferry tickets are paid"
+  })
+</script>

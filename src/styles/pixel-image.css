@@ -1,0 +1,69 @@
+ui-pixel-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--ds-radius-lg);
+}
+
+ui-pixel-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+ui-pixel-image[data-revealing] > img {
+  opacity: 0;
+}
+
+[data-slot="pixel-image-pieces"] {
+  position: absolute;
+  inset: 0;
+}
+
+[data-slot="pixel-image-pieces"] > img {
+  position: absolute;
+  inset: 0;
+}
+
+ui-pixel-image-replay button {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+}
+
+@keyframes pixel-image-piece {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pixel-image-gray {
+  from {
+    filter: grayscale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Waits for the script, so the picture doesn't show, go and come back. It shows by itself if no script comes. */
+  ui-pixel-image:not(:defined) > img {
+    animation: pixel-image-piece 1ms 1.5s backwards;
+  }
+
+  [data-slot="pixel-image-pieces"] {
+    animation: pixel-image-gray 1s 1.3s ease-out backwards;
+  }
+
+  [data-slot="pixel-image-pieces"] > img {
+    animation: pixel-image-piece 1s ease-out backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ui-pixel-image-replay {
+    display: none !important;
+  }
+}

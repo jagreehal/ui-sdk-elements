@@ -1,0 +1,27 @@
+<!-- Mic Selector | AI | A searchable list of your microphones that follows them as they come and go, and asks for access only when pressed. -->
+<ui-mic-selector>
+  <ui-popover>
+    <ui-popover-trigger><button type="button"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg><ui-mic-selector-value>Choose a microphone</ui-mic-selector-value><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg></button></ui-popover-trigger>
+    <ui-popover-content hidden aria-label="Microphones">
+      <ui-mic-selector-access>
+        <ui-mic-selector-notice></ui-mic-selector-notice>
+        <ui-mic-selector-allow><button type="button">Allow microphone</button></ui-mic-selector-allow>
+      </ui-mic-selector-access>
+      <ui-mic-selector-list hidden>
+        <ui-command>
+          <ui-command-input><input aria-label="Search microphones" placeholder="Search microphones…" /></ui-command-input>
+          <ui-command-empty>No microphone matches.</ui-command-empty>
+          <ui-command-list></ui-command-list>
+        </ui-command>
+      </ui-mic-selector-list>
+    </ui-popover-content>
+  </ui-popover>
+</ui-mic-selector>
+<p><output id="note">Nothing is recorded here.</output></p>
+<script type="module">
+  const selector = document.querySelector("ui-mic-selector")
+  selector.addEventListener("valuechange", (event) => {
+    const chosen = selector.api.microphones().find(({ deviceId }) => deviceId === event.detail.value)
+    document.querySelector("#note").textContent = `A recording would use ${chosen.label}.`
+  })
+</script>

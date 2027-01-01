@@ -1,0 +1,27 @@
+<!-- Announcement | Feedback | A one-line pill of news with a badge that names its kind, often a link to the details. -->
+<div style="display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0.75rem">
+  <a data-slot="announcement" href="#release-notes">
+    <span data-slot="badge" data-variant="solid">New</span>
+    <span data-slot="announcement-title">Offline maps, and routes you can share</span>
+    <svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+  </a>
+  <p data-slot="announcement" role="status">
+    <span data-slot="badge" data-variant="info">Notice</span>
+    <span data-slot="announcement-title">Maps are read-only on Sunday, 6 to 7 am</span>
+  </p>
+  <p data-slot="announcement" role="status">
+    <span data-slot="badge" data-variant="ok">Fixed</span>
+    <span data-slot="announcement-title">Photo uploads are quick again</span>
+  </p>
+  <p data-slot="announcement" role="status">
+    <span data-slot="badge" data-variant="warn">Trial</span>
+    <span data-slot="announcement-title">Three days left to pick a plan</span>
+  </p>
+  <p data-slot="announcement" role="status">
+    <span data-slot="badge" data-variant="danger">Outage</span>
+    <span data-slot="announcement-title">Search is down, and we're on it</span>
+  </p>
+  <p data-slot="announcement" role="status">
+    <span data-slot="announcement-title">Only a line of news, without a badge</span>
+  </p>
+</div>

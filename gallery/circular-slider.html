@@ -1,0 +1,30 @@
+<!-- Circular Slider | Controls | A knob whose ring fills as it turns, for an amount such as a volume or a temperature. -->
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 2.5rem; text-align: center">
+  <div style="display: grid; justify-items: center; gap: 0.75rem">
+    <ui-circular-slider id="volume" default-value="35" unit="%" aria-label="Volume">
+      <ui-circular-slider-value>35%</ui-circular-slider-value>
+    </ui-circular-slider>
+    <strong>Volume</strong>
+  </div>
+  <div style="display: grid; justify-items: center; gap: 0.75rem">
+    <!-- --ticks draws that many marks, which light up once the ring reaches them. -->
+    <ui-circular-slider id="heating" default-value="20" min="16" max="28" unit=" °C" aria-label="Heating" style="--size: 10rem; --thickness: 0.875rem; --ticks: 6">
+      <ui-circular-slider-value>20 °C</ui-circular-slider-value>
+    </ui-circular-slider>
+    <strong>Heating</strong>
+  </div>
+</div>
+<output id="knob-note" style="display: block; margin-top: 1.5rem; text-align: center; font-size: 0.875rem">The volume stops at 80% to protect your hearing.</output>
+<script type="module">
+  const note = document.getElementById("knob-note")
+  const volume = document.getElementById("volume")
+  volume.addEventListener("valuechange", (event) => {
+    const { value } = event.detail
+    if (value > 80) event.preventDefault()
+    note.textContent =
+      value > 80 ? `${value}% is over the 80% limit, so the volume stayed at ${volume.value}%.` : `Volume is ${value}%.`
+  })
+  document.getElementById("heating").addEventListener("valuechange", ({ detail }) => {
+    note.textContent = `Heating is set to ${detail.value} °C.`
+  })
+</script>

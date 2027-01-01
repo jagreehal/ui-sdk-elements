@@ -1,0 +1,54 @@
+<!-- QR Code | Media | A link or short text as a QR code, with four levels of error correction, a logo and downloads. -->
+<div style="display: grid; justify-items: center; gap: 1rem; max-width: 27rem; margin: 0 auto">
+  <ui-qr-code value="https://example.com/tickets/4821" level="M">
+    <span data-slot="qr-code-fallback">No code</span>
+    <span data-slot="qr-code-overlay" hidden><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" /><path d="M13 5v2" /><path d="M13 17v2" /><path d="M13 11v2" /></svg></span>
+  </ui-qr-code>
+  <ui-field style="width: 100%">
+    <ui-field-label>Link</ui-field-label>
+    <ui-input><input id="qr-link" value="https://example.com/tickets/4821" aria-describedby="qr-note" /></ui-input>
+  </ui-field>
+  <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.375rem">
+    <ui-toggle-group id="qr-level" default-value="M" deselectable="false" aria-label="Error correction"><ui-toggle value="L"><button type="button">L</button></ui-toggle><ui-toggle value="M"><button type="button">M</button></ui-toggle><ui-toggle value="Q"><button type="button">Q</button></ui-toggle><ui-toggle value="H"><button type="button">H</button></ui-toggle></ui-toggle-group>
+    <ui-toggle id="qr-logo"><button type="button">Logo</button></ui-toggle>
+    <ui-button><button type="button" data-download="png" aria-label="Download PNG"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>PNG</button></ui-button>
+    <ui-button><button type="button" data-download="svg" aria-label="Download SVG"><svg data-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>SVG</button></ui-button>
+  </div>
+  <output id="qr-note" style="font-size: 0.875rem">Point a phone's camera at it.</output>
+</div>
+<script type="module">
+  const code = document.querySelector("ui-qr-code")
+  const link = document.getElementById("qr-link")
+  const levels = document.getElementById("qr-level")
+  const logo = document.getElementById("qr-logo")
+  const overlay = code.querySelector("[data-slot=qr-code-overlay]")
+  const downloads = document.querySelectorAll("[data-download]")
+  const say = (note) => {
+    const problem = !code.value
+      ? "Type a link to see its code."
+      : code.over > 0 && `That's ${code.over} too many. Level ${code.level} holds ${code.room} bytes.`
+    document.getElementById("qr-note").textContent = problem || note
+    for (const button of downloads) button.disabled = Boolean(problem)
+  }
+  link.addEventListener("input", () => {
+    code.value = link.value
+    say("Point a phone's camera at it.")
+  })
+  levels.addEventListener("valuechange", (event) => {
+    const [level] = event.detail.value
+    if (!overlay.hidden && level !== "H") {
+      event.preventDefault()
+      say("With a logo in the middle, the code needs level H.")
+      return
+    }
+    code.level = level
+    say(`Error correction is ${level}.`)
+  })
+  // A logo hides squares that only H can spare.
+  logo.addEventListener("pressedchange", ({ detail }) => {
+    overlay.hidden = !detail.value
+    if (detail.value) levels.value = ["H"]
+    say(detail.value ? "Added a logo, and raised the level to H to make up for it." : "Took the logo off.")
+  })
+  for (const button of downloads) button.addEventListener("click", () => code.download(button.dataset.download))
+</script>

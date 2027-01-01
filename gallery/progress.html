@@ -1,0 +1,37 @@
+<!-- Progress | Feedback | A bar that fills as a task moves on, and sweeps while nobody knows how long it will take. -->
+<div data-demo="progress" style="display: grid; gap: 1rem; max-width: 24rem">
+  <ui-progress value="8" max="12">
+    <ui-progress-label>Holiday photos</ui-progress-label>
+    <ui-progress-value></ui-progress-value>
+    <ui-progress-track><ui-progress-indicator></ui-progress-indicator></ui-progress-track>
+  </ui-progress>
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem">
+    <output>Paused at 8 of 12 photos.</output>
+    <ui-button><button type="button" data-size="sm">Start over</button></ui-button>
+  </div>
+</div>
+<script type="module">
+  const demo = document.querySelector("[data-demo=progress]")
+  const bar = demo.querySelector("ui-progress")
+  const status = demo.querySelector("output")
+  const button = demo.querySelector("button")
+  const total = 12
+  // Stands in for a real upload.
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  button.addEventListener("click", async () => {
+    // One upload at a time.
+    if (button.getAttribute("aria-disabled") === "true") return
+    button.setAttribute("aria-disabled", "true")
+    // No value means nobody knows how far it is.
+    bar.removeAttribute("value")
+    status.textContent = "Counting the photos…"
+    await wait(1500)
+    for (let files = 0; files <= total; files++) {
+      bar.setAttribute("value", files)
+      status.textContent = files === total ? `All ${total} photos are up.` : `${files} of ${total} photos are up.`
+      await wait(250)
+    }
+    button.removeAttribute("aria-disabled")
+    button.textContent = "Upload again"
+  })
+</script>

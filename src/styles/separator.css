@@ -1,0 +1,11 @@
+[data-slot="separator"] {
+  flex-shrink: 0;
+  height: 1px;
+  background: var(--ds-line);
+}
+
+[data-slot="separator"][data-orientation="vertical"] {
+  align-self: stretch;
+  width: 1px;
+  height: auto;
+}

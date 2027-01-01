@@ -1,0 +1,90 @@
+/* Mic selector: a popover around a command */
+
+[data-slot="mic-selector"] button[data-slot="popover-trigger"] {
+  gap: 0.5rem;
+  width: 18rem;
+  max-width: 100%;
+}
+
+[data-slot="mic-selector-value"] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="mic-selector-value"][data-placeholder] {
+  color: var(--ds-ink-soft);
+  font-weight: 400;
+}
+
+[data-slot="mic-selector"] [data-slot="popover-content"] {
+  box-sizing: border-box;
+  width: 18rem;
+  max-width: calc(100vw - 1rem);
+  padding: 0;
+}
+
+[data-slot="mic-selector"] [data-slot="command"] {
+  border: 0;
+}
+
+[data-slot="mic-selector-access"]:not([hidden]) {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+:is([data-slot="mic-selector-access"], [data-slot="mic-selector-list"], button[data-slot="mic-selector-allow"])[hidden] {
+  display: none;
+}
+
+button[data-slot="mic-selector-allow"] {
+  height: 2rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--ds-radius);
+  background: var(--ds-accent);
+  color: var(--ds-on-accent);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button[data-slot="mic-selector-allow"]:hover {
+    background: var(--ds-accent-ink);
+  }
+}
+
+button[data-slot="mic-selector-allow"]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+button[data-slot="mic-selector-allow"][aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+[data-slot="mic-selector-name"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="mic-selector-id"] {
+  color: var(--ds-ink-soft);
+}
+
+[data-slot="mic-selector"] [data-slot="command-item"][aria-current="true"]::after {
+  content: "✓" / "";
+  margin-inline-start: auto;
+  color: var(--ds-accent);
+}

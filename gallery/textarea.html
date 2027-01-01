@@ -1,0 +1,22 @@
+<!-- Textarea | Inputs | A field for longer text that grows as it's written. -->
+<form data-demo="textarea" style="display: grid; justify-items: start; gap: 0.75rem; max-width: 22rem; font-size: 0.875rem">
+  <ui-field style="width: 100%">
+    <ui-field-label>What went wrong?</ui-field-label>
+    <ui-textarea auto-resize><textarea name="report" rows="3" required minlength="10" placeholder="The map stopped loading when…"></textarea></ui-textarea>
+    <div style="display: flow-root; min-height: 1.6rem">
+      <ui-field-error match="valueMissing">Say what happened.</ui-field-error>
+      <ui-field-error match="tooShort">Say a little more: at least 10 characters.</ui-field-error>
+    </div>
+  </ui-field>
+  <ui-button><button type="submit" data-variant="solid">Send report</button></ui-button>
+  <output></output>
+</form>
+<script type="module">
+  const form = document.querySelector("[data-demo=textarea]")
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault()
+    form.reset()
+    form.querySelector("output").textContent = "Sent. Thank you."
+  })
+</script>
