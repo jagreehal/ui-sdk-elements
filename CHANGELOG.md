@@ -1,5 +1,15 @@
 # ui-sdk-elements
 
+## 0.3.0
+
+### Minor Changes
+
+- 14fae1f: A gallery of 174 components with markup to copy: https://jagreehal.github.io/ui-sdk-elements/gallery/. New elements include `ui-gantt`, `ui-kanban`, `ui-timer`, `ui-chat`, `ui-canvas` and `ui-map`. You load the entries and the `styles/<name>.css` files your page uses, and each gallery page lists them. The theme adds `--ds-danger`, `--ds-ok` and `--ds-ease-out` tokens, and sizes fields and small controls for touch screens.
+
+### Patch Changes
+
+- f7fbe43: The README shows how to ask a browser's agent for a full-length song in Pulse, with its `write_score` and `edit_score` WebMCP tools.
+
 ## 0.2.0
 
 ### Minor Changes
